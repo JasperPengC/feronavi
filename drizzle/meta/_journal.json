@@ -603,6 +603,41 @@
       "when": 1795665600000,
       "tag": "0085_requirement_verified_terminal",
       "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1795737600000,
+      "tag": "0086_code_mode",
+      "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1795737600001,
+      "tag": "0087_code_record_policy",
+      "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1796256000000,
+      "tag": "0088_ai_call_ledger",
+      "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1796256000001,
+      "tag": "0089_ai_embedding_change",
+      "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "7",
+      "when": 1796256000002,
+      "tag": "0090_ai_provider_revision",
+      "breakpoints": true
     }
   ]
 }

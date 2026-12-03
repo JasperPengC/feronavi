@@ -96,7 +96,7 @@ export const TEST_EXECUTION_TOOLS: ToolDef[] = [
   tool(
     "testPlan.report",
     "read",
-    "读取全部尝试与每用例最新结果。passed仅在计划完成且最新结果全部通过时为true；来源仍为SELF_REPORTED，不能冒充可信CI证据。",
+    "读取全部尝试与每用例最新结果。计划关联缺陷总数直接使用linkedDefectCount。同一id的缺陷只计一次，执行详情用于核对具体执行及关联，不能把其缺陷数加到计划总数。cases[].runs按attempt升序，最后一项为最新执行。passed仅在计划完成且最新结果全部通过时为true；来源仍为SELF_REPORTED，不能冒充可信CI证据。",
     z.object(planRef).strict(),
     (ctx, a) =>
       execution.getTestPlanReport(
@@ -108,7 +108,7 @@ export const TEST_EXECUTION_TOOLS: ToolDef[] = [
   tool(
     "testRun.get",
     "read",
-    "读取执行、固定步骤、逐步实际结果、原始/复测链及关联缺陷。",
+    "读取执行、固定步骤、逐步实际结果、原始/复测链及关联缺陷。defects[].id是缺陷工作项ID；与报告或复测中相同id表示同一缺陷，重复核验读取不新增缺陷，统计独立缺陷按id去重。",
     z.object(runRef).strict(),
     (ctx, a) =>
       execution.getTestRun(ctx.actor, String(a.projectId), String(a.runId)),

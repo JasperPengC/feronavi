@@ -210,15 +210,18 @@ try {
 
   // ── M10：stdio 形态 ──
   const stdioToken = (await tokenService.createToken(admin, { name: "stdio", tier: "READ_ONLY" })).token;
-  const out = await new Promise<string>((resolve, reject) => {
+  const discovery = await (await fetch(`${BASE}/.well-known/mcp.json`)).json() as { url: string; toolsUrl: string; codeVersion: number };
+  ok("MCP自动发现默认Code并提供Tools入口", discovery.url === `${BASE}/api/v1/mcp/code` && discovery.toolsUrl === `${BASE}/api/v1/mcp` && discovery.codeVersion === 1);
+  for (const mode of [undefined, "tools"]) {
+    const out = await new Promise<string>((resolve, reject) => {
     const child = spawn(process.execPath, ["--experimental-strip-types", "src/server/cli/mcp-stdio.ts"], {
       cwd: process.cwd(),
-      env: { ...process.env, FERONAVI_TOKEN: stdioToken },
+      env: { ...process.env, FERONAVI_TOKEN: stdioToken, FERONAVI_MODE: mode },
       stdio: ["pipe", "pipe", "pipe"],
     });
     let buf = "";
     const timer = setTimeout(() => { child.kill(); resolve(buf); }, 12_000);
-    child.stdout.on("data", (d) => { buf += String(d); if (buf.includes("tools") && buf.includes("ping")) { clearTimeout(timer); child.kill(); resolve(buf); } });
+    child.stdout.on("data", (d) => { buf += String(d); if (buf.split("\n").some(line => { try { return JSON.parse(line).id === 2; } catch { return false; } })) { clearTimeout(timer); child.kill(); resolve(buf); } });
     child.stderr.on("data", () => { /* 协议流之外的日志 */ });
     child.on("error", reject);
     // stdio 模式：initialize → initialized 通知 → tools/list
@@ -228,7 +231,12 @@ try {
       child.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list" }) + "\n");
     }, 1200);
   });
-  ok("stdio 形态返回 tools/list", out.includes("tools") && out.includes("whoami"), out.slice(0, 90));
+    const listed = out.split("\n").filter(Boolean).map(line => JSON.parse(line)).find(message => message.id === 2)?.result?.tools ?? [];
+    const names = listed.map((tool: { name: string }) => tool.name);
+    ok(mode ? "显式Tools stdio保持传统工具" : "默认Code stdio仅开放三个入口", mode ? names.includes("whoami") : JSON.stringify(names) === JSON.stringify(["code.search", "code.execute", "code.commit"]));
+  }
+  const calls=await sql`select status,total_tokens,kind,mode from ai_call_record where source='MCP'`;
+  ok("传统Tools MCP请求单独落账且不伪造外部模型Token",calls.length>0&&calls.every(c=>c.kind==='TOOL'&&c.mode==='tools'&&c.total_tokens===null&&c.status!=='RUNNING'));
 } catch (e) {
   fail++; console.log(`  FAIL 链路异常: ${(e as Error).message}`);
 } finally {

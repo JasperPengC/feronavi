@@ -1,3 +1,7 @@
+import { randomUUID } from "node:crypto";
+import { emptyAiUsage, normalizeAiUsage, modelSnapshot } from "../../shared/ai-usage.ts";
+import { beginAiCall, settleAiCall } from "./ai-usage.service.ts";
+import { requireEmbeddingApproval } from "./ai-embedding-approval.ts";
 /**
  * AI 供应商配置与用量（第十三期，规范 9.1/9.2）
  *
@@ -8,9 +12,9 @@
  *      组织级上限属最终一致（worker 周期校验），本文件**不混用**两种语义。
  */
 import { safeOutboundFetch } from "../lib/safe-fetch.ts";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "../../db/index.ts";
-import { aiProviderConfig, aiUsageCounter } from "../../db/schema.ts";
+import { aiProviderConfig, aiUsageCounter, setting } from "../../db/schema.ts";
 import { DomainError, forbidden } from "../../shared/errors.ts";
 import type { Actor } from "../permission/actor.ts";
 import { can, type PermissionContext } from "../permission/engine.ts";
@@ -37,9 +41,17 @@ async function loadProvider(id: string) {
   return (await db.select().from(aiProviderConfig).where(eq(aiProviderConfig.id, id)).limit(1))[0] ?? null;
 }
 
-async function applyEffectiveProvider(row: typeof aiProviderConfig.$inferSelect): Promise<void> {
+async function applyEffectiveProvider(row: typeof aiProviderConfig.$inferSelect, previous?: typeof aiProviderConfig.$inferSelect): Promise<void> {
+  const sharedChanged = !previous || row.baseUrl!==previous.baseUrl || row.apiKeyEncrypted!==previous.apiKeyEncrypted || row.purpose!==previous.purpose || row.isActive!==previous.isActive;
+  if(previous?.purpose!=="LLM" && row.purpose==="LLM" && previous) { await putSettings({"ai.enabled":false}); }
+  if(previous?.purpose!=="EMBEDDING" && row.purpose==="EMBEDDING" && previous) { await deleteSettings(["ai.chatBaseUrl","ai.chatModel","ai.chatApiKey","ai.chatIdentity"]); }
+  const identity = async (kind:string,revision:string) => {
+    const key=`ai.${kind}Identity`,value={providerId:row.id,provider:row.provider,revision};
+    await db.insert(setting).values({key,value}).onConflictDoUpdate({target:setting.key,set:{value,updatedAt:new Date()}});
+  };
   const apiKey = row.apiKeyEncrypted ? decryptSecret(row.apiKeyEncrypted) : null;
-  if (row.purpose !== "LLM") {
+  if (row.purpose !== "LLM" && (sharedChanged || row.embeddingModel!==previous?.embeddingModel)) {
+    if(!apiKey)await deleteSettings(["ai.apiKey"]);
     await putSettings({
       "ai.enabled": row.isActive,
       "ai.baseUrl": row.baseUrl,
@@ -47,19 +59,23 @@ async function applyEffectiveProvider(row: typeof aiProviderConfig.$inferSelect)
       "ai.apiKey": apiKey,
       "ai.dimensions": 1024,
     });
+    await identity("embedding",row.embeddingRevision);
   }
-  if (row.purpose !== "EMBEDDING") {
+  if (row.purpose !== "EMBEDDING" && (sharedChanged || row.model!==previous?.model)) {
+    if(!apiKey)await deleteSettings(["ai.chatApiKey"]);
     await putSettings({
       "ai.chatBaseUrl": row.baseUrl,
       "ai.chatModel": row.model,
       "ai.chatApiKey": apiKey,
     });
+    await identity("chat",row.chatRevision);
   }
 }
 
 export async function createProvider(actor: Actor, input: {
   provider: string; baseUrl: string; model: string; embeddingModel: string; apiKey?: string | null; purpose?: string; note?: string | null;
 }) {
+  return db.transaction(async()=>{
   assertConfigure(actor);
   if (!(PROVIDERS as readonly string[]).includes(input.provider)) {
     throw new DomainError("VALIDATION", `供应商只支持 ${PROVIDERS.join(" / ")}`, null);
@@ -77,6 +93,7 @@ export async function createProvider(actor: Actor, input: {
   const [existingDefault] = await db.select({ id: aiProviderConfig.id }).from(aiProviderConfig)
     .where(and(eq(aiProviderConfig.isDefault, true), eq(aiProviderConfig.purpose, purpose))).limit(1);
   const isFirst = !existingDefault;
+  if (isFirst && purpose !== "LLM") requireEmbeddingApproval();
   const [row] = await db.insert(aiProviderConfig).values({
     provider: input.provider,
     baseUrl: input.baseUrl.replace(/\/+$/, ""),
@@ -90,6 +107,7 @@ export async function createProvider(actor: Actor, input: {
   // 只有默认供应商才成为检索生效配置（此前每次新建都覆盖 setting，多供应商下是错的）
   if (isFirst) await applyEffectiveProvider(row!);
   return { ...row!, apiKeyEncrypted: undefined };
+  });
 }
 
 export async function listProviders(actor: Actor) {
@@ -101,11 +119,17 @@ export async function listProviders(actor: Actor) {
 export async function updateProvider(actor: Actor, id: string, patch: {
   baseUrl?: string; model?: string; embeddingModel?: string; apiKey?: string | null; isActive?: boolean; purpose?: string; note?: string | null;
 }) {
+  return db.transaction(async()=>{
   assertConfigure(actor);
   const cur = await loadProvider(id);
   if (!cur) throw forbidden();
   if (patch.baseUrl) await assertSafeOutboundUrl(patch.baseUrl);
+  if (cur.isDefault && (cur.purpose !== "LLM" || patch.purpose && patch.purpose !== "LLM") &&
+      (patch.baseUrl !== undefined && patch.baseUrl.replace(/\/+$/, "") !== cur.baseUrl || patch.embeddingModel !== undefined && patch.embeddingModel !== cur.embeddingModel || patch.apiKey !== undefined || patch.isActive !== undefined && patch.isActive !== cur.isActive || patch.purpose !== undefined && patch.purpose !== cur.purpose)) requireEmbeddingApproval();
+  const sharedChanged = patch.baseUrl!==undefined && patch.baseUrl.replace(/\/+$/, "")!==cur.baseUrl || patch.apiKey!==undefined || patch.purpose!==undefined && patch.purpose!==cur.purpose;
   const [row] = await db.update(aiProviderConfig).set({
+    ...(sharedChanged || patch.model!==undefined && patch.model!==cur.model ? {chatRevision:randomUUID()} : {}),
+    ...(sharedChanged || patch.embeddingModel!==undefined && patch.embeddingModel!==cur.embeddingModel ? {embeddingRevision:randomUUID()} : {}),
     ...(patch.baseUrl ? { baseUrl: patch.baseUrl.replace(/\/+$/, "") } : {}),
     ...(patch.model ? { model: patch.model } : {}),
     ...(patch.embeddingModel ? { embeddingModel: patch.embeddingModel } : {}),
@@ -115,18 +139,21 @@ export async function updateProvider(actor: Actor, id: string, patch: {
     ...(patch.note !== undefined ? { note: patch.note?.trim() || null } : {}),
     updatedAt: new Date(),
   }).where(eq(aiProviderConfig.id, id)).returning();
-  if (row?.isDefault) await applyEffectiveProvider(row);
+  if (row?.isDefault && Object.keys(patch).some(key => key !== "note")) await applyEffectiveProvider(row,cur);
   return { ...row!, apiKeyEncrypted: undefined };
+  });
 }
 
 export async function deleteProvider(actor: Actor, id: string) {
+  return db.transaction(async()=>{
   assertConfigure(actor);
   const cur = await loadProvider(id);
   if (!cur) throw forbidden();
+  if (cur.isDefault && cur.purpose !== "LLM") requireEmbeddingApproval();
   await db.delete(aiProviderConfig).where(eq(aiProviderConfig.id, id));
   if (cur.isDefault) {
     const [next] = await db.select().from(aiProviderConfig)
-      .where(and(eq(aiProviderConfig.isActive, true), eq(aiProviderConfig.purpose, cur.purpose))).limit(1);
+      .where(and(eq(aiProviderConfig.isActive, true), eq(aiProviderConfig.purpose, cur.purpose))).orderBy(asc(aiProviderConfig.id)).limit(1);
     if (next) {
       await db.update(aiProviderConfig).set({ isDefault: true, updatedAt: new Date() }).where(eq(aiProviderConfig.id, next.id));
       await applyEffectiveProvider(next);
@@ -140,17 +167,21 @@ export async function deleteProvider(actor: Actor, id: string) {
       await deleteSettings(["ai.baseUrl", "ai.model", "ai.apiKey", "ai.chatBaseUrl", "ai.chatModel", "ai.chatApiKey"]);
     }
   }
+  });
 }
 
 export async function setDefaultProvider(actor: Actor, id: string) {
+  return db.transaction(async()=>{
   assertConfigure(actor);
   const cur = await loadProvider(id);
   if (!cur) throw forbidden();
   if (!cur.isActive) throw new DomainError("VALIDATION", "已停用的供应商不能设为默认", null);
+  if (cur.purpose !== "LLM") requireEmbeddingApproval();
   await db.update(aiProviderConfig).set({ isDefault: false, updatedAt: new Date() }).where(eq(aiProviderConfig.purpose, cur.purpose));
   const [row] = await db.update(aiProviderConfig).set({ isDefault: true, updatedAt: new Date() }).where(eq(aiProviderConfig.id, id)).returning();
   await applyEffectiveProvider(row!);
   return { ...row!, apiKeyEncrypted: undefined };
+  });
 }
 
 /** OpenAI兼容供应商按用途做最小真实推理；模型目录可访问不代表有余额或所选模型可用。 */
@@ -163,7 +194,11 @@ export async function testProvider(actor: Actor, id: string) {
   const started = Date.now();
   try {
     const signal = AbortSignal.timeout(12_000);
-    const probe = async (url: string, body?: object): Promise<unknown> => {
+    const probe = async (url: string, body?: {model:string;[key:string]:unknown}, validate?: (result:unknown)=>void): Promise<unknown> => {
+      const kind=url.endsWith('/embeddings')?'EMBEDDING':'CHAT';
+      const id=body?await beginAiCall({memberId:actor.memberId,kind,source:'MODEL_TEST',snapshot:modelSnapshot({baseUrl:base,model:body.model,providerId:cur.id,provider:cur.provider,revision:kind==='CHAT'?cur.chatRevision:cur.embeddingRevision,...(kind==='EMBEDDING'?{dimensions:1024}:{})})}):null;
+      let usage=emptyAiUsage(),status:'SUCCEEDED'|'FAILED'='FAILED',returnedModel:string|null=null;
+      try {
       const res = await safeOutboundFetch(url, {
         method: body ? "POST" : "GET",
         headers: { ...(key ? { authorization: `Bearer ${key}` } : {}), ...(body ? { "content-type": "application/json" } : {}) },
@@ -192,24 +227,33 @@ export async function testProvider(actor: Actor, id: string) {
         }
         raw += decoder.decode();
       } finally { reader.releaseLock(); }
-      try { return JSON.parse(raw); } catch { throw new Error("返回不是 JSON，模型测试不通过"); }
+      let result:unknown;
+      try {result=JSON.parse(raw);}catch{throw new Error("返回不是 JSON，模型测试不通过");}
+      const data=result as {usage?:Record<string,unknown>;model?:unknown}|null;
+      usage=normalizeAiUsage(data?.usage);returnedModel=typeof data?.model==='string'?data.model:null;
+      validate?.(result);status='SUCCEEDED';return result;
+      } finally { if(id)await settleAiCall(id,{...usage,status,returnedModel,errorCode:status==='FAILED'?'MODEL_TEST_FAILED':undefined}); }
     };
     if (cur.provider === "OLLAMA") {
       await probe(probeUrl(cur.provider, base));
     } else {
       if (cur.purpose !== "EMBEDDING") {
-        const result = await probe(`${base}/chat/completions`, {
+        await probe(`${base}/chat/completions`, {
           model: cur.model, messages: [{ role: "user", content: "这是连接测试，请只回复OK。" }], max_tokens: 256, stream: false,
-        }) as { choices?: { message?: { content?: unknown } }[] } | null;
+        },raw => {
+        const result=raw as { choices?: { message?: { content?: unknown } }[] } | null;
         const content = result?.choices?.[0]?.message?.content;
         if (typeof content !== "string" || !content.trim()) throw new Error("对话模型未返回有效回答，请检查所选模型");
+        });
       }
       if (cur.purpose !== "LLM") {
-        const result = await probe(`${base}/embeddings`, { model: cur.embeddingModel, input: ["Feronavi connection test"] }) as { data?: { embedding?: unknown }[] } | null;
+        await probe(`${base}/embeddings`, { model: cur.embeddingModel, input: ["Feronavi connection test"] },raw => {
+        const result=raw as { data?: { embedding?: unknown }[] } | null;
         const vector = result?.data?.[0]?.embedding;
         if (!Array.isArray(result?.data) || result.data.length !== 1 || !Array.isArray(vector)) throw new Error("向量模型未返回有效向量");
         if (vector.length !== 1024) throw new Error(`模型返回 ${vector.length} 维向量，与库内 vector(1024) 不一致`);
         if (!vector.every(value => typeof value === "number" && Number.isFinite(value))) throw new Error("向量模型返回了无效数值");
+        });
       }
     }
     const latencyMs = Date.now() - started;
@@ -298,7 +342,7 @@ export async function usageOf(memberId: string): Promise<UsageSnapshot[]> {
   const limitRaw = (await getSettingRaw("ai.limitTokensPerMonth")) as number | string | null;
   const limitTokens = limitRaw === null ? null : Number(limitRaw);
   const rows = await db.select().from(aiUsageCounter).where(eq(aiUsageCounter.memberId, memberId));
-  return rows.map((r) => ({
+  return rows.filter(r => String(r.periodStart) === periodStartOf(r.period as "DAY"|"MONTH")).map((r) => ({
     period: r.period, periodStart: String(r.periodStart),
     embeddingTokens: r.embeddingTokens, embeddingCalls: r.embeddingCalls, queryCount: r.queryCount,
     limitTokens,
@@ -313,7 +357,7 @@ export async function usageOf(memberId: string): Promise<UsageSnapshot[]> {
  */
 export async function canStartIndexing(memberId: string): Promise<{ ok: boolean; reason?: string }> {
   const snaps = await usageOf(memberId);
-  const month = snaps.find((s) => s.period === "MONTH");
+  const month = snaps.find((s) => s.period === "MONTH" && s.periodStart === periodStartOf("MONTH"));
   if (month?.exceeded) {
     return { ok: false, reason: `本月 embedding 用量已达上限（${month.embeddingTokens}/${month.limitTokens}），已暂停新建索引；检索不受影响` };
   }

@@ -1,3 +1,4 @@
+import { withToolMetering } from "../services/ai-metering.ts";
 /**
  * MCP 服务端（第六期 W3/W5，规范 4.9 节）
  *
@@ -12,7 +13,6 @@
  * 规范未要求 MCP 会话保持，SSE 推送走已有的 /api/v1/events。
  */
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
-import { AjvJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/ajv";
 import {
   CallToolRequestSchema,
   GetPromptRequestSchema,
@@ -23,17 +23,14 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import { DomainError } from "../../shared/errors.ts";
 import { DOCUMENT_LINK_GUIDANCE } from "../../shared/markdown-links.ts";
-import { TOOLS, ALL_TOOLS, assertToolAllowed, type ToolCtx } from "./tools.ts";
+import { TOOLS, ALL_TOOLS, type ToolCtx } from "./tools.ts";
 import { WRITE_TOOLS } from "./write-tools.ts";
 import { describeTool } from "./contracts.ts";
-import { assertToolPolicyAllowed, recordToolCall } from "../services/mcp-client.service.ts";
+import { invokeCapability } from "../application/tool-gateway.ts";
+import { tokenCapabilityAccess } from "../application/token-capability-access.ts";
 
 /** 读 + 写工具全集（写工具在 READ_ONLY 档会被档位守卫拒绝） */
 const TOOL_CATALOG = ALL_TOOLS.map(describeTool);
-const validator = new AjvJsonSchemaValidator();
-const outputValidators = new Map(TOOL_CATALOG.map(tool => [tool.name,
-  validator.getValidator<Record<string, unknown>>(tool.outputSchema!),
-]));
 
 export const SERVER_INFO = { name: "feronavi", version: "1.0.0" } as const;
 
@@ -96,6 +93,7 @@ export interface McpCallMetric { tokenId: string; toolName: string; success: boo
 
 export function buildMcpServer(ctx: ToolCtx, observeCall?: (metric: McpCallMetric) => void): Server {
   const server = new Server(SERVER_INFO, { capabilities: { tools: {}, resources: {}, prompts: {} } });
+  const access = tokenCapabilityAccess(ctx, metric => observeCall?.({ tokenId: ctx.token.tokenId, ...metric }));
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
     tools: TOOL_CATALOG,
@@ -126,7 +124,7 @@ export function buildMcpServer(ctx: ToolCtx, observeCall?: (metric: McpCallMetri
     return { description: prompt.description, messages: [{ role: "user" as const, content: { type: "text" as const, text } }] };
   });
 
-  server.setRequestHandler(CallToolRequestSchema, async (req) => {
+  server.setRequestHandler(CallToolRequestSchema, async (req) => withToolMetering(ctx.actor.memberId, "tools", req.params.name, async () => {
     const name = req.params.name;
     const tool = ALL_TOOLS.find((t) => t.name === name);
     if (!tool) {
@@ -143,32 +141,19 @@ export function buildMcpServer(ctx: ToolCtx, observeCall?: (metric: McpCallMetri
         }],
       };
     }
-    const startedAt = performance.now();
-    let success = false;
-    let errorCode: string | undefined;
     try {
-      assertToolAllowed(ctx, tool);
-      // 调用计数/最后活跃（观测）+ 工具级策略 DENY 优先于令牌档位（A39）
-      await recordToolCall(ctx.token.tokenId);
-      await assertToolPolicyAllowed(ctx.token.tokenId, tool.name);
-      const result = await tool.handler(ctx, (req.params.arguments ?? {}) as Record<string, unknown>);
+      const result = await invokeCapability(access, tool, (req.params.arguments ?? {}) as Record<string, unknown>);
       const text = JSON.stringify(result, null, 2);
       const structuredContent = JSON.parse(text) as Record<string, unknown>;
-      const parsed = outputValidators.get(tool.name)!(structuredContent);
-      if (!parsed.valid) throw new DomainError("INTERNAL", "工具结果不符合输出契约", { tool: tool.name });
-      success = true;
       return { content: [{ type: "text" as const, text }], structuredContent };
     } catch (e) {
-      errorCode = e instanceof DomainError ? e.code : "INTERNAL";
       // 权限拒绝不重试、按错误码分支 —— 规范护栏要求错误可被机器消费
       return {
         isError: true,
         content: [{ type: "text" as const, text: JSON.stringify(toEnvelope(e)) }],
       };
-    } finally {
-      try { observeCall?.({ tokenId: ctx.token.tokenId, toolName: tool.name, success, durationMs: Math.max(0, Math.round(performance.now() - startedAt)), ...(errorCode ? { errorCode } : {}) }); } catch { /* 观测不能影响业务结果。 */ }
     }
-  });
+  }, result => "isError" in result && result.isError === true));
 
   return server;
 }

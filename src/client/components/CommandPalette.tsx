@@ -61,6 +61,7 @@ function globalItems(permissions: string[]): PaletteItem[] {
   }
   if (has("member:manage")) items.push({ id: "organization", label: t("nav.organization"), to: "/admin/organization", keywords: "org 组织 部门 架构", icon: "grid" });
   if (has("role:manage")) items.push({ id: "roles", label: t("nav.roles"), to: "/admin/roles", keywords: "role 角色 权限 rbac", icon: "shield" });
+  if (has("ai:configure")) items.push({ id: "ai-usage", label: t("nav.aiUsage"), to: "/ai-usage", keywords: "ai 模型 调用 统计 token usage", icon: "chart" });
   if (has("audit:read")) items.push({ id: "audit", label: t("nav.audit"), to: "/admin/audit", keywords: "audit 审计 日志", icon: "audit" });
   return items;
 }

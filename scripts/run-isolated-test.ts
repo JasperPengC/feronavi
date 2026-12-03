@@ -70,9 +70,11 @@ try {
     // 持续压测默认10或20分钟；给建样本与清理留空间，不能被普通套件10分钟上限截断。
     const performanceSuite = /^perf-(load-10m|sse-10m|sustained)\.mjs$/u.test(basename(target));
     const agentBudget = Number(process.env.MCP_AGENT_TIMEOUT_MS ?? 1_200_000);
+    const codeBudget = Number(process.env.FERONAVI_CODE_TEST_TIMEOUT_MS ?? 600_000);
+    const longCodeSuite = basename(target) === "benchmark-code-mode.ts" || basename(target) === "e2e-assistant-business-workflows.ts" && process.env.FERONAVI_BUSINESS_TOOL_MODE === "code";
     const timeoutMs = performanceSuite ? Math.max(1_800_000, Number(process.env.PERF_DURATION_MS ?? 0) + 600_000)
       : basename(target) === "e2e-mcp-agent.ts" && Number.isInteger(agentBudget) && agentBudget >= 60_000 && agentBudget <= 1_800_000
-        ? agentBudget + 120_000 : 600_000;
+        ? agentBudget + 120_000 : longCodeSuite && Number.isSafeInteger(codeBudget) && codeBudget >= 600_000 && codeBudget <= (basename(target) === "benchmark-code-mode.ts" ? 28_800_000 : 7_200_000) ? codeBudget : 600_000;
     const timer = setTimeout(interrupt, timeoutMs);
     try {
       process.exitCode = await new Promise<number>((resolveExit, reject) => {

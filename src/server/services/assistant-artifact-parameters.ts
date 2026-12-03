@@ -1,6 +1,7 @@
 import { DomainError } from "../../shared/errors.ts";
 import type { AssistantAccess } from "./assistant-tool-authorization.ts";
 import type { ToolDef } from "../application/capabilities/tools.ts";
+import { readCapabilitySnapshot } from "../application/tool-gateway.ts";
 /** 模型/历史始终只保存opaque引用，解密只发生在当前授权执行边界。 */
 export async function hydrateAssistantParameters(
   access: AssistantAccess,
@@ -9,10 +10,11 @@ export async function hydrateAssistantParameters(
   projectId: string | null,
 ) {
   const parameters = { ...args };
+  if (!Object.hasOwn(tool.inputSchema.properties ?? {}, "projectId")) delete parameters.projectId;
   if (projectId && Object.hasOwn(tool.inputSchema.properties ?? {}, "projectId")) parameters.projectId = projectId;
   if (tool.name === "attachment.download") {
     const { getMetadata } = await import("./attachment.service.ts");
-    const attachment = await getMetadata(access.actor, String(args.attachmentId));
+    const attachment = await readCapabilitySnapshot(tool.name, { attachmentId: args.attachmentId }, () => getMetadata(access.actor, String(args.attachmentId)), "prepare");
     if ((args.targetId !== undefined && args.targetId !== attachment.targetId) || (args.targetType !== undefined && args.targetType !== attachment.targetType)) throw new DomainError("NOT_FOUND", "附件不属于指定业务对象", null);
     if (args.workItemId !== undefined && (attachment.targetType !== "WORK_ITEM" || args.workItemId !== attachment.targetId)) throw new DomainError("NOT_FOUND", "附件不属于指定工作项", null);
     delete parameters.workItemId;
@@ -30,12 +32,12 @@ export async function hydrateAssistantParameters(
       throw new DomainError("FORBIDDEN", "文件未附加到本次请求", null);
     const { resolveAssistantFile } =
       await import("./assistant-artifact.service.ts");
-    const file = await resolveAssistantFile(
+    const file = await readCapabilitySnapshot(tool.name, { artifactId: args.artifactId }, () => resolveAssistantFile(
       access.actor,
-      args.artifactId,
+      String(args.artifactId),
       projectId,
       access.token,
-    );
+    ), "prepare", value => ({ filename: value.filename, mimeType: value.mimeType, sizeBytes: Buffer.byteLength(value.contentBase64, "base64") }));
     const filenameKey =
       tool.name === "attachment.upload" ? "originalName" : "filename";
     if (args[filenameKey] !== file.filename)
@@ -61,7 +63,7 @@ export async function hydrateAssistantParameters(
       };
       if (tool.name === "integration.update") {
         const { listIntegrations } = await import("./integration.service.ts");
-        const current = (await listIntegrations(access.actor, projectId)).find(
+        const current = (await readCapabilitySnapshot("integration.list", { projectId }, () => listIntegrations(access.actor, projectId), "prepare")).find(
           (r) => r.id === args.integrationId,
         );
         if (!current) throw new DomainError("NOT_FOUND", "集成不可访问", null);
@@ -75,16 +77,16 @@ export async function hydrateAssistantParameters(
         await import("./assistant-artifact.service.ts");
       if (!["GITHUB", "GITLAB", "GITEE"].includes(destination.kind))
         throw new DomainError("VALIDATION", "不支持的集成服务", null);
-      parameters.token = await resolveAssistantCredential(
+      parameters.token = await readCapabilitySnapshot(tool.name, { credentialRef: args.credentialRef }, () => resolveAssistantCredential(
         access.actor,
-        args.credentialRef,
+        String(args.credentialRef),
         projectId,
         access.token,
         {
           ...destination,
           kind: destination.kind as "GITHUB" | "GITLAB" | "GITEE",
         },
-      );
+      ), "prepare", () => ({ resolved: true }));
       delete parameters.credentialRef;
     }
   }

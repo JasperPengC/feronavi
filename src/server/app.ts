@@ -41,6 +41,7 @@ import { registerCollabRoutes } from "./routes/collab.ts";
 import { registerCollaborationRoutes } from "./routes/collaboration.ts";
 import { registerTokenRoutes } from "./routes/tokens.ts";
 import { registerMcpRoutes } from "./routes/mcp.ts";
+import { registerCodeModeRoutes } from "./routes/code-mode.ts";
 import { registerSettingsRoutes } from "./routes/settings.ts";
 import { registerCustomFieldRoutes } from "./routes/custom-fields.ts";
 import { registerImportRoutes } from "./routes/imports.ts";
@@ -225,6 +226,7 @@ export async function buildApp(opts: { logger?: boolean | FastifyServerOptions["
   await registerCollaborationRoutes(app);
   await registerTokenRoutes(app);
   await registerMcpRoutes(app);
+  await registerCodeModeRoutes(app);
   await registerSettingsRoutes(app);
   await registerCustomFieldRoutes(app);
   await registerImportRoutes(app);

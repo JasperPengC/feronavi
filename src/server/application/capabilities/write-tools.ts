@@ -155,7 +155,7 @@ const WRITE_TOOLS_BASE: ToolDef[] = [
   },
   {
     name: "workitem.create",
-    description: "新建工作项。**幂等键**；返回完整行（含 key 与 id）。",
+    description: "新建工作项。SUBTASK必须提供同项目真实父项parentId；父项未创建时先准备并确认父项，再用真实回执准备子项。Code计划可用前序步骤的延迟引用。**幂等键**；返回完整行（含 key 与 id）。",
     kind: "write",
     inputSchema: {
       type: "object",
@@ -168,6 +168,10 @@ const WRITE_TOOLS_BASE: ToolDef[] = [
         iterationId: UUID, milestoneId: UUID, releaseId: UUID, moduleId: UUID, productId: UUID, ...IDEM_PROP,
       },
       required: ["projectId", "type", "title"],
+      allOf: [{ anyOf: [
+        { properties: { type: { enum: ["REQUIREMENT", "TASK", "DEFECT"] } } },
+        { required: ["parentId"] },
+      ] }],
       additionalProperties: false,
     },
     handler: async (ctx, args) => {

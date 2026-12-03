@@ -1,8 +1,23 @@
 /** Wiki 与事件投递共享的只读页面 ACL 判定。 */
-import { and, eq, exists, inArray, or, sql, type SQL } from "drizzle-orm";
+import { and, eq, exists, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
 import { db } from "../../db/index.ts";
 import { page, pagePermission, role } from "../../db/schema.ts";
 import type { Actor } from "../permission/actor.ts";
+import { forbidden } from "../../shared/errors.ts";
+import * as projects from "../repos/project.repo.ts";
+
+/** Recheck a complete outgoing page set without reloading any body. */
+export async function assertPagesReadable(actor: Actor, pageIds: readonly string[]) {
+  const ids = [...new Set(pageIds)];
+  if (!ids.length) return [];
+  const rows = await db.select({ id: page.id, projectId: page.projectId }).from(page)
+    .where(and(inArray(page.id, ids), isNull(page.deletedAt), await visiblePageCondition(actor)));
+  if (rows.length !== ids.length) throw forbidden();
+  for (const projectId of new Set(rows.map(row => row.projectId))) {
+    if (!await projects.findById(projectId) || !await projects.isVisibleTo(actor.memberId, projectId, actor.grants.some(grant => grant.scopeType === "ORG"))) throw forbidden();
+  }
+  return rows;
+}
 
 /** 我作为 ACL 主体的身份：本人 + 持有的角色 id + 被指派的团队 id */
 export async function aclPrincipals(actor: Actor): Promise<{ roleIds: string[]; teamIds: string[] }> {

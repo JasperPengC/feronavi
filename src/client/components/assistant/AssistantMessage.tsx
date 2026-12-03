@@ -9,6 +9,7 @@ import type { RagProject } from "../../../shared/rag.ts";
 import type { AssistantStreamState } from "./useRagConversation.ts";
 import { AssistantAction, BusinessEvidence, toolLabel } from "./AssistantBusiness.tsx";
 import { AssistantExecution } from "./AssistantExecution.tsx";
+import { CodePlanConfirmation } from "./CodePlanConfirmation.tsx";
 import { useCan } from "../../lib/actor.ts";
 
 function answerNote(reply: RagChatResult) {
@@ -42,6 +43,7 @@ export function AssistantMessage({ message, canRetry, onRetry, stream, projects 
     {message.status === "failed" && <Button variant="ghost" size="sm" className="assistant-retry" disabled={!canRetry} onClick={onRetry}><Icon name="refresh" size={14} />{t("assistant.retry")}</Button>}
     </div>
     {!!reply?.actions?.length && <><AssistantExecution message={message} onRefresh={onRefresh} /><div className="assistant-actions">{reply.actions.map(action => <div key={action.id} id={`assistant-action-${action.id}`} tabIndex={-1}><AssistantAction action={action} accountId={accountId} projects={projects} canAct={canAct} onDecide={(actionId, decision) => onDecide?.(actionId, decision) ?? Promise.resolve()} /></div>)}</div></>}
+    {message.status==="completed"&&reply?.codeExecutions?.some(execution=>execution.plan)&&<div className="assistant-actions">{reply.codeExecutions.flatMap(execution=>execution.plan?[<CodePlanConfirmation key={execution.plan.planId} reference={execution.plan} conversationId={message.conversationId} messageRequestId={message.requestId} accountId={accountId} canAct={canAct} projects={projects} onChanged={onRefresh} />]:[])}</div>}
     {!!reply?.evidence?.length && <BusinessEvidence evidence={reply.evidence} projects={projects} />}
     {!!reply?.citations.length && <details className="assistant-sources">
       <summary title={t(`assistant.mode.${reply.mode}`)}><Icon name="book" size={14} />{t("assistant.sources", { count: reply.citations.length })}<Icon name="chevron-down" size={12} /></summary>

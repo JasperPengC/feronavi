@@ -70,6 +70,8 @@ export interface RagSearchResult {
   scope: RagScope;
 }
 export interface RagChatResult {
+  usage?: import("./assistant-usage.ts").AssistantUsage;
+  codeExecutions?: { requestId: string; executionId: string; plan: import("./code-mode.ts").CodePlanReference | null }[];
   /** 服务端登记摘要，用于运行请求幂等；不从调用者接收。 */
   executionRequest?: { origin: "agent"; requestHash: string };
   evidence?: RagBusinessEvidence[];

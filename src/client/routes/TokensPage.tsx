@@ -8,7 +8,7 @@ import { TableScroll } from "../components/ui/TableScroll.tsx";
  */
 import { useId, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { tokens, type TokenRow } from "../lib/tokens-api.ts";
+import { tokens, type TokenRow, type McpConfig } from "../lib/tokens-api.ts";
 import { apiGet, ApiError } from "../lib/api.ts";
 import { t as tr, useLocale } from "../i18n/index.ts";   // ⚠️ 本文件里 t 是 TokenRow 行对象，i18n 的 t 必须别名
 import { DatePicker } from "../components/DatePicker.tsx";
@@ -44,6 +44,7 @@ export function TokensPage() {
   const [plaintext, setPlaintext] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [tab, setTab] = useState<"tokens" | "mcp">("tokens");
+  const [mcpMode, setMcpMode] = useState<"tools" | "code">("code");
   const formId = useId();
   const confirming = useRef(false);
   const dirty = !!(name || expiresAt || tier !== "READ_ONLY");
@@ -77,15 +78,15 @@ export function TokensPage() {
       setCreateOpen(false); setName(""); setExpiresAt(""); setTier("READ_ONLY"); create.reset();
     } finally { confirming.current = false; }
   };
-  const mcpConfig = useQuery({ queryKey: ["mcp-config"], queryFn: () => apiGet<{ url: string }>("/api/v1/mcp/config"), retry: false });
-  const mcpEndpoint = mcpConfig.data?.url || `${typeof window !== "undefined" ? window.location.origin : "https://feronavi.example.com"}/api/v1/mcp`;
-  const mcpBase = mcpEndpoint.replace(/\/api\/v1\/mcp\/?$/, "");
+  const mcpConfig = useQuery({ queryKey: ["mcp-config"], queryFn: () => apiGet<McpConfig>("/api/v1/mcp/config"), retry: false });
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://feronavi.example.com";
+  const mcpEndpoint = mcpMode === "code" ? mcpConfig.data?.codeUrl || `${origin}/api/v1/mcp/code` : mcpConfig.data?.url || `${origin}/api/v1/mcp`;
   const mcpSnippet = plaintext
     ? `# 推荐：任意 MCP 客户端（Claude Desktop / Cursor / VS Code / Windsurf / Cline）
-npx -y feronavi-mcp --url ${mcpBase} --token ${plaintext}
+npx -y feronavi-mcp --mode ${mcpMode} --endpoint ${mcpEndpoint} --token ${plaintext}
 
 # 生成客户端配置
-npx -y feronavi-mcp --print-config --client cursor --url ${mcpBase} --token ${plaintext}
+npx -y feronavi-mcp --print-config --client cursor --mode ${mcpMode} --endpoint ${mcpEndpoint} --token ${plaintext}
 
 # 或直接走 Streamable-HTTP
 Authorization: Bearer ${plaintext}
@@ -114,6 +115,7 @@ POST ${mcpEndpoint}`
           }}>{plaintext}</pre>
           <details>
             <summary style={{ cursor: "pointer", fontSize: "var(--text-sm)" }}>{tr("token.mcpHow")}</summary>
+            <Select ariaLabel={tr("token.mcpMode")} value={mcpMode} onChange={(value) => setMcpMode(value as "tools" | "code")} options={[{ value: "code", label: "Code Mode" }, { value: "tools", label: "Tools" }]} />
             <pre data-custom-scroll style={{
               padding: 12, marginTop: 8, borderRadius: "var(--radius-sm)", background: "var(--surface-raised)",
               fontSize: "var(--text-xs)", overflowX: "auto",

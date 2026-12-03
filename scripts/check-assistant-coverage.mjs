@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 // 只导入元数据；不连接或操作实例数据库。
 process.env.DATABASE_URL ??= "postgres://inventory:unused@127.0.0.1:1/inventory";
 await import("../src/server/application/capabilities/tools.ts");
-const { assistantRegistry, ASSISTANT_READ_TOOLS, ASSISTANT_WRITE_TOOLS,ASSISTANT_BASE_TOOLS } = await import("../src/server/services/assistant-tools.ts");
+const { assistantRegistry, ASSISTANT_READ_TOOLS, ASSISTANT_WRITE_TOOLS,ASSISTANT_INITIAL_TOOLS } = await import("../src/server/services/assistant-tools.ts");
 const {AssistantModelTools}=await import("../src/server/services/assistant-model-tools.ts");
 const { ASSISTANT_CLOSURE_POLICIES } = await import("../src/server/services/assistant-closure.ts");
 const { BUSINESS_WORKFLOWS } = await import("../src/server/application/capabilities/intelligence-tools.ts");
@@ -17,7 +17,7 @@ try {
     assert(ASSISTANT_WRITE_TOOLS.has(name), `Closure write not available: ${name}`);
     for (const read of policy.reads({}, "inventory", [])) assert(ASSISTANT_READ_TOOLS.has(read.toolName), `Missing reread for ${name}: ${read.toolName}`);
   }
-  const model=new AssistantModelTools(tools,ASSISTANT_BASE_TOOLS,true);
+  const model=new AssistantModelTools(tools,ASSISTANT_INITIAL_TOOLS,true);
   const activeToolCounts={initial:model.definitions().length};
   for(const flow of BUSINESS_WORKFLOWS){model.load(flow.id);activeToolCounts[flow.id]=model.definitions().length;assert(activeToolCounts[flow.id]<=128,`模型单轮工具超限 ${flow.id}`);}
   const workflows = BUSINESS_WORKFLOWS.map(flow => ({...flow, missingTools:[...new Set(flow.steps.filter(name=>!names.has(name)))]}));

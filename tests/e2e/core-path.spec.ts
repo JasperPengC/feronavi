@@ -560,7 +560,9 @@ test("登录改密、项目工作项、缺陷、Wiki 与 CSV 导入持久化", a
       }
       await link.click();
       await expect(page).toHaveURL(`${baseURL}${entry.path}`);
-      await expect(page.getByRole("main").locator(".page-header").getByRole("heading", { level: 1 })).toBeVisible();
+      const heading = page.getByRole("main").getByRole("heading", { level: 1 });
+      await expect(heading).toHaveCount(1);
+      await expect(heading).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       if (entry.path === `/projects/${project.id}`) {
         const panels = page.locator(".project-overview-page .dashboard-grid > div > .panel");

@@ -3,42 +3,25 @@
 ARG PG_MAJOR=16
 ARG ALPINE_VERSION=3.24
 
-FROM postgres:${PG_MAJOR}-alpine${ALPINE_VERSION} AS xml-toolchain
-RUN apk upgrade --no-cache && apk add --no-cache alpine-sdk openssl python3-dev zlib-dev xz-dev perl tar
-RUN apk add --no-cache curl
-FROM xml-toolchain AS xml-compiled
-COPY docker/db/libxml2/APKBUILD /work/libxml2/APKBUILD
-COPY docker/db/libxml2/patches/*.patch /work/libxml2/
+# Install and retain the official signed Alpine APK instead of maintaining a fork.
+FROM postgres:${PG_MAJOR}-alpine${ALPINE_VERSION} AS xml-package
 RUN set -eux; \
-    mkdir -p /root/.abuild /out/keys /out/apks; \
-    openssl genrsa -out /root/.abuild/feronavi.rsa 4096; \
-    openssl rsa -pubout -in /root/.abuild/feronavi.rsa -out /out/keys/feronavi.rsa.pub; \
-    cp /out/keys/feronavi.rsa.pub /root/.abuild/feronavi.rsa.pub; \
-    printf 'PACKAGER_PRIVKEY="/root/.abuild/feronavi.rsa"\nPACKAGER="Feronavi security backports"\n' > /root/.abuild/abuild.conf; \
-    cd /work/libxml2; \
-    mkdir -p /work/sources; \
-    curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 https://download.gnome.org/sources/libxml2/2.13/libxml2-2.13.9.tar.xz -o /work/sources/libxml2-2.13.9.tar.xz; \
-    SRCDEST=/work/sources REPODEST=/out/repository abuild -F validate fetch unpack prepare build
-FROM xml-compiled AS xml-builder
-COPY docker/db/libxml2/tests/ /work/libxml2/tests/
-RUN set -eux; \
-    cd /work/libxml2; \
-    SRCDEST=/work/sources REPODEST=/out/repository abuild -F check rootpkg; \
-    find /out/repository -type f -name '*.apk' -exec cp '{}' /out/apks/ ';'; \
-    test -s /out/apks/libxml2-2.13.9-r3.apk; \
-    cp /out/keys/*.pub /etc/apk/keys/; \
-    apk verify /out/apks/libxml2-2.13.9-r3.apk; \
-    apk add --no-cache /out/apks/libxml2-2.13.9-r3.apk; \
+    apk add --no-cache 'libxml2>=2.13.9-r5'; \
+    mkdir -p /out/apks; \
+    xml_version="$(apk info -v | sed -n 's/^libxml2-\([0-9].*\)$/\1/p')"; \
+    apk fetch --from repositories --output /out/apks libxml2; \
+    test -s "/out/apks/libxml2-$xml_version.apk"; \
+    apk verify /out/apks/libxml2-*.apk; \
     sha256sum /usr/lib/libxml2.so.2 > /out/libxml2-from-apk.sha256; \
-    cp src/libxml2-2.13.9/Copyright /out/libxml2-Copyright
+    sha256sum /out/apks/libxml2-*.apk > /out/libxml2-apk.sha256; \
+    printf '%s\n' "$xml_version" > /out/libxml2-version
 
 FROM postgres:${PG_MAJOR}-alpine${ALPINE_VERSION} AS extension-toolchain
 RUN apk upgrade --no-cache && apk add --no-cache build-base curl ca-certificates bzip2 clang21 llvm21-dev
 FROM extension-toolchain AS builder
-COPY --from=xml-builder /out/keys/ /etc/apk/keys/
-COPY --from=xml-builder /out/apks/ /tmp/xml-apks/
+COPY --from=xml-package /out/apks/ /tmp/xml-apks/
 RUN set -eux; \
-    apk add --no-cache /tmp/xml-apks/libxml2-2.13.9-r3.apk /tmp/xml-apks/libxml2-utils-2.13.9-r3.apk /tmp/xml-apks/libxml2-dev-2.13.9-r3.apk; \
+    apk add --no-cache /tmp/xml-apks/libxml2-*.apk 'libxml2-dev>=2.13.9-r5' 'libxml2-utils>=2.13.9-r5'; \
     rm -rf /tmp/xml-apks
 ARG PGVECTOR_VER=0.8.7
 ARG PGVECTOR_SHA256=cac0b10c360f05b2d521200105ba3697e773d4cd3731f5a915a7e37ebe0bea85
@@ -63,9 +46,8 @@ RUN set -eux; \
     cd "/tmp/zhparser-${ZHPARSER_VER#v}"; make -j4; make install
 
 FROM postgres:${PG_MAJOR}-alpine${ALPINE_VERSION} AS runtime
-COPY --from=xml-builder /out/keys/ /etc/apk/keys/
-COPY --from=xml-builder /out/apks/libxml2-2.13.9-r3.apk /tmp/libxml2-fixed.apk
-RUN set -eux; apk upgrade --no-cache; apk add --no-cache 'libcrypto3>=3.5.9-r1' 'libssl3>=3.5.9-r1' /tmp/libxml2-fixed.apk; rm /tmp/libxml2-fixed.apk
+COPY --from=xml-package /out/apks/ /tmp/xml-apks/
+RUN set -eux; apk upgrade --no-cache; apk add --no-cache 'libcrypto3>=3.5.9-r1' 'libssl3>=3.5.9-r1' /tmp/xml-apks/libxml2-*.apk; rm -rf /tmp/xml-apks
 COPY --from=builder /usr/local/lib/postgresql/vector.so /usr/local/lib/postgresql/zhparser.so /usr/local/lib/postgresql/
 COPY --from=builder /usr/local/lib/postgresql/bitcode/vector/ /usr/local/lib/postgresql/bitcode/vector/
 COPY --from=builder /usr/local/lib/postgresql/bitcode/zhparser/ /usr/local/lib/postgresql/bitcode/zhparser/
@@ -79,18 +61,17 @@ COPY --from=builder /usr/local/bin/scws /usr/local/bin/scws-gen-dict /usr/local/
 COPY LICENSE /usr/share/doc/feronavi/LICENSE
 COPY docker/db/NOTICE.alpine /usr/share/doc/feronavi/NOTICE
 COPY docker/db/licenses/ /usr/share/doc/feronavi/licenses/
-COPY --from=xml-builder /out/libxml2-Copyright /usr/share/doc/feronavi/licenses/libxml2-Copyright
-COPY docker/db/libxml2/security-backports.json /usr/share/doc/feronavi/security/libxml2-backports.json
-COPY docker/db/libxml2/patches/ /usr/share/doc/feronavi/security/libxml2-patches/
-COPY docker/db/libxml2/APKBUILD /usr/share/doc/feronavi/security/libxml2-APKBUILD
-COPY --from=xml-builder /out/libxml2-from-apk.sha256 /usr/share/doc/feronavi/security/libxml2-from-apk.sha256
+COPY docker/db/libxml2/alpine-package.json /usr/share/doc/feronavi/security/libxml2-alpine-package.json
+COPY --from=xml-package /out/libxml2-from-apk.sha256 /out/libxml2-apk.sha256 /out/libxml2-version /usr/share/doc/feronavi/security/
 COPY docker/db/initdb.d/ /docker-entrypoint-initdb.d/
 RUN set -eux; \
     test -s /usr/local/lib/postgresql/vector.so; test -s /usr/local/lib/postgresql/zhparser.so; \
     test -s /usr/local/share/postgresql/tsearch_data/dict.utf8.xdb; test -s /usr/local/etc/rules.utf8.ini; \
     test -s /usr/share/doc/feronavi/licenses/pgvector-LICENSE; test -s /usr/share/doc/feronavi/licenses/zhparser-COPYRIGHT; \
     test -s /usr/share/doc/feronavi/licenses/scws-COPYING; test -s /usr/share/doc/feronavi/licenses/libxml2-Copyright; \
-    apk info -e 'libxml2=2.13.9-r3'; \
+    xml_version="$(cat /usr/share/doc/feronavi/security/libxml2-version)"; \
+    apk info -e "libxml2=$xml_version"; \
+    test "$(apk version -t "$xml_version" 2.13.9-r5)" != '<'; \
     apk info -W /usr/lib/libxml2.so.2; \
     expected_xml_sha="$(cut -d ' ' -f1 /usr/share/doc/feronavi/security/libxml2-from-apk.sha256)"; \
     echo "$expected_xml_sha  /usr/lib/libxml2.so.2" | sha256sum -c -; \

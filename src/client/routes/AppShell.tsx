@@ -348,7 +348,7 @@ export function AppShell() {
     const group = pathname.startsWith("/projects")
       ? projectSettingsPath ? "projectSettings" : projectId ? "currentProject" : "project"
       : pathname === "/settings" || pathname.startsWith("/settings/") ? "settings"
-      : pathname.startsWith("/members") || pathname.startsWith("/admin/") || ["/system", "/tokens"].some((p) => pathname === p || pathname.startsWith(`${p}/`)) ? "manage"
+      : pathname.startsWith("/members") || pathname.startsWith("/admin/") || ["/system", "/tokens", "/ai-usage"].some((p) => pathname === p || pathname.startsWith(`${p}/`)) ? "manage"
       : ["/announcements", "/notifications", "/changelog"].some((p) => pathname === p || pathname.startsWith(`${p}/`)) ? "platform" : null;
     if (group) {
       setOpenGroups((prev) => {
@@ -491,7 +491,7 @@ export function AppShell() {
             )}
             {navItem("/issues", t("issues.title"), pathname === "/issues", { icon: "inbox" })}
             {navGroup("manage", t("nav.manage"), "shield",
-              pathname.startsWith("/members") || pathname.startsWith("/admin/") || pathname.startsWith("/system") || pathname.startsWith("/tokens"),
+              pathname.startsWith("/members") || pathname.startsWith("/admin/") || pathname.startsWith("/system") || pathname.startsWith("/tokens") || pathname.startsWith("/ai-usage"),
               <>
                 {navItem("/members", t("nav.members"), pathname.startsWith("/members"), { icon: "users" })}
                 {canManageOrgStructure && navItem("/admin/organization", t("nav.organization"), pathname.startsWith("/admin/organization"), { icon: "grid" })}
@@ -499,6 +499,7 @@ export function AppShell() {
                 {canReadAudit && navItem("/admin/audit", t("nav.audit"), pathname.startsWith("/admin/audit"), { icon: "audit" })}
                 {navItem("/system", t("nav.system"), pathname.startsWith("/system"), { icon: "system" })}
                 {navItem("/tokens", t("nav.tokens"), pathname.startsWith("/tokens"), { icon: "key" })}
+                {actor.permissions.includes("ai:configure") && actor.dataScopes.some(s => s.scopeType === "ORG") && navItem("/ai-usage", t("nav.aiUsage"), pathname === "/ai-usage", { icon: "chart" })}
               </>
             )}
             {navGroup("settings", t("nav.settings"), "settings",

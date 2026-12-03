@@ -264,6 +264,8 @@ try {
   assert.equal(report.allAttempts.FAILED, 1);
   assert.equal(report.passed, false);
   assert.equal(report.cases[0]!.runs[0]!.defects[0]!.id, defect.defect.id);
+  assert.equal(report.cases[0]!.runs[1]!.defects[0]!.id, defect.defect.id);
+  assert.equal(report.linkedDefectCount, 1, "原执行和复测中的同一缺陷只计一次");
   plan = await execution.transitionTestPlan(actor, p.id, plan.id, {
     expectedVersion: plan.version,
     action: "COMPLETE",

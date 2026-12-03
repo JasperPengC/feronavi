@@ -32,13 +32,17 @@ export async function registerMcpRoutes(app: FastifyInstance): Promise<void> {
    */
   app.get("/.well-known/mcp.json", async (req) => {
     const configured = ((await getSettingRaw("mcp.publicUrl")) as string | null) ?? "";
+    const configuredCode = ((await getSettingRaw("mcp.codePublicUrl")) as string | null) ?? "";
     const origin = `${req.protocol}://${req.host}`;
-    const url = configured || `${origin}/api/v1/mcp`;
+    const toolsUrl = configured || `${origin}/api/v1/mcp`;
+    const url = configuredCode || `${origin}/api/v1/mcp/code`;
     return {
       name: "feronavi",
       description: "Feronavi project delivery MCP server",
       transport: "streamable-http",
       url,
+      toolsUrl,
+      codeVersion: 1,
       authentication: { type: "bearer", tokenPrefix: "fero_" },
       docs: `${origin}/tokens`,
     };
@@ -47,22 +51,24 @@ export async function registerMcpRoutes(app: FastifyInstance): Promise<void> {
   /** MCP 自托管地址：Token 页生成客户端配置时使用；可配置为反代后的完整 endpoint。 */
   app.get("/api/v1/mcp/config", async () => ({
     url: ((await getSettingRaw("mcp.publicUrl")) as string | null) ?? "",
+    codeUrl: ((await getSettingRaw("mcp.codePublicUrl")) as string | null) ?? "",
+    codeVersion: 1,
   }));
 
   app.put("/api/v1/mcp/config", { onRequest: app.csrfProtection }, async (req) => {
     const actor = requireActor(req);
     const ctx: PermissionContext = { memberProjectIds: new Set(), memberTeamIds: new Set(), memberId: actor.memberId };
     if (!can(actor, "setting:manage", { projectId: null, teamId: null }, ctx)) throw new DomainError("FORBIDDEN", "无权修改 MCP 配置", null);
-    const body = z.object({ url: z.string().max(2000) }).safeParse(req.body);
+    const body = z.object({ url: z.string().max(2000), codeUrl: z.string().max(2000).optional() }).safeParse(req.body);
     if (!body.success) throw new DomainError("VALIDATION", "参数不合法", body.error.issues);
     const raw = body.data.url.trim();
-    if (raw) {
+    for (const address of [raw, body.data.codeUrl?.trim() ?? ""]) if (address) {
       let parsed: URL;
-      try { parsed = new URL(raw); } catch { throw new DomainError("VALIDATION", "MCP URL 不合法", null); }
-      if (!["http:", "https:"].includes(parsed.protocol)) throw new DomainError("VALIDATION", "MCP URL 必须是 http/https", null);
+      try { parsed = new URL(address); } catch { throw new DomainError("VALIDATION", "MCP URL 不合法", null); }
+      if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password || parsed.search || parsed.hash) throw new DomainError("VALIDATION", "MCP URL 必须是无凭据、查询和片段的 http/https 地址", null);
     }
-    await putSettings({ "mcp.publicUrl": raw });
-    return { url: raw };
+    await putSettings({ "mcp.publicUrl": raw, ...(body.data.codeUrl !== undefined ? { "mcp.codePublicUrl": body.data.codeUrl.trim() } : {}) });
+    return { url: raw, codeUrl: body.data.codeUrl?.trim() ?? ((await getSettingRaw("mcp.codePublicUrl")) as string | null) ?? "" };
   });
 
   app.post("/api/v1/mcp", { bodyLimit: 12 * 1024 * 1024 }, async (req, reply) => {

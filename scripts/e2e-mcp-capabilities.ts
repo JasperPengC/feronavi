@@ -21,6 +21,7 @@ import { readFile } from "node:fs/promises";
 import { ALL_TOOLS } from "../src/server/application/capabilities/tools.ts";
 import { assistantCapabilities } from "../src/server/services/assistant-capabilities.ts";
 import { assistantRegistry, ASSISTANT_READ_TOOLS, ASSISTANT_WRITE_TOOLS } from "../src/server/services/assistant-tool-catalogue.ts";
+import { prepareReadyRelease } from "../tests/support/release-ready-fixture.ts";
 
 const marker = randomUUID().replaceAll("-", "").slice(0, 10);
 const required = ["meta.capabilities", "meta.tool", "project.context", "workitem.children", "idea.list", "idea.get", "idea.update",
@@ -153,9 +154,12 @@ try {
       const saved = (await db.select().from(workItem).where(eq(workItem.id, task.id)))[0]!;
       check("完成迭代结转任务并增加版本；重复完成不再写入", complete.completedAt && complete.movedCount === 1 && repeat.alreadyCompleted && repeat.movedCount === 0 && saved.iterationId === next!.id && saved.version === task.version + 1);
     } else {
+      await call(rw.token, "plan.completeRelease", { releaseId: plan!.id }, "BLOCKED_BY_PREREQUISITE");
+      check("空版本仍须通过真实交付门禁", !(await plans.get(admin, plan!.id, "release")).completedAt);
+      await prepareReadyRelease(admin, inside.id, plan!.id);
       const complete = await call(rw.token, "plan.completeRelease", { releaseId: plan!.id });
       const repeat = await call(rw.token, "plan.completeRelease", { releaseId: plan!.id });
-      check("空版本可完成且重复完成幂等", complete.completedAt && repeat.alreadyCompleted && repeat.completedAt === complete.completedAt);
+      check("交付门禁通过后版本可完成且重复完成幂等", complete.completedAt && repeat.alreadyCompleted && repeat.completedAt === complete.completedAt);
     }
     await call(ro.token, `plan.complete${suffix}`, { [idField]: plan!.id }, "FORBIDDEN");
     await call(rw.token, `plan.archive${suffix}`, { [idField]: denied!.id }, "NOT_FOUND");
@@ -217,6 +221,10 @@ try {
         await command(created.id, "complete", { targetIterationId: foreign.id }, true, "NOT_FOUND");
       }
       await command(created.id, "complete", {}, false, "COMMAND_CONFIRMATION_REQUIRED");
+      if (kind === "release") {
+        await command(created.id, "complete", {}, true, "BLOCKED_BY_PREREQUISITE");
+        await prepareReadyRelease(admin, inside.id, created.id);
+      }
       await command(created.id, "complete");
     }
     await command(created.id, "archive", {}, false, "COMMAND_CONFIRMATION_REQUIRED");

@@ -22,6 +22,8 @@ const supportedFeatures = new Set([
   "requirement-changes",
   "test-case-library",
   "test-execution", "test-execution-builds", "delivery-evidence", "release-gate",
+  "code-mode-v1",
+  "ai-call-ledger",
 ]);
 const targetVersion = currentAppVersion;
 
@@ -67,6 +69,15 @@ const changeDatasets = ["projects.requirement_change", "projects.requirement_cha
 const testDatasets = ["projects.test_suite", "projects.test_case", "projects.test_case_revision", "projects.test_case_requirement"];
 const executionDatasets=["projects.test_plan","projects.test_plan_case","projects.test_run","projects.test_run_defect"];
 const gateDatasets=['projects.release_candidate','projects.release_verification','projects.release_feedback'];
+const codeDatasets = ["execution.code_request", "execution.code_plan", "execution.code_step"];
+const aiLedgerDatasets = ["operations.ai_call_record", "operations.ai_usage_legacy"];
+export function needsAiUsageHistory(manifest: SystemBackupManifest) {
+  const source = versionParts(manifest.sourceAppVersion);
+  return source?.[0] === 0 && source[1]! < 4
+    && !manifest.requiredFeatures.includes("ai-call-ledger")
+    && !manifest.datasets.some(dataset => aiLedgerDatasets.includes(dataset.name));
+}
+function withoutCodeMode(manifest: SystemBackupManifest) { return !manifest.requiredFeatures.includes("code-mode-v1") && !manifest.datasets.some(dataset => codeDatasets.includes(dataset.name)); }
 function withoutGate(manifest:SystemBackupManifest){return !manifest.requiredFeatures.includes('release-gate')&&!manifest.datasets.some(d=>gateDatasets.includes(d.name));}
 const deliveryDatasets=['projects.delivery_source','projects.delivery_evidence','projects.delivery_evidence_link','projects.delivery_receipt'];
 function withoutDelivery(manifest:SystemBackupManifest){return !manifest.requiredFeatures.includes('delivery-evidence')&&!manifest.datasets.some(d=>deliveryDatasets.includes(d.name));}
@@ -88,7 +99,7 @@ export function needsRequirementBaselines(manifest: SystemBackupManifest): boole
 
 /** 仅识别已交付的两种完整v1布局；当前包的功能标记禁止把损坏包误认成旧包。 */
 export function legacyDatasetLayout(manifest: SystemBackupManifest): boolean {
-  if (manifest.requiredFeatures.some(feature => ["persistent-collaboration-and-conversations", "requirement-history", "document-folders", "product-attribution", "requirement-changes", "test-case-library", "test-execution", "test-execution-builds", "delivery-evidence", "release-gate"].includes(feature))) return false;
+  if (manifest.requiredFeatures.some(feature => ["persistent-collaboration-and-conversations", "requirement-history", "document-folders", "product-attribution", "requirement-changes", "test-case-library", "test-execution", "test-execution-builds", "delivery-evidence", "release-gate", "code-mode-v1"].includes(feature))) return false;
   const present = new Set(manifest.datasets.map(entry => entry.name));
   const missing = orderedDatasets(manifest.mode).filter(entry => !present.has(entry.name)
     && !(entry.name === "projects.requirement_revision" && needsRequirementBaselines(manifest))
@@ -97,11 +108,14 @@ export function legacyDatasetLayout(manifest: SystemBackupManifest): boolean {
     && !(withoutExecution(manifest) && executionDatasets.includes(entry.name))
     && !(withoutDelivery(manifest) && deliveryDatasets.includes(entry.name))
     && !(withoutGate(manifest) && gateDatasets.includes(entry.name))
+    && !(withoutCodeMode(manifest) && codeDatasets.includes(entry.name))
+    && !(needsAiUsageHistory(manifest) && aiLedgerDatasets.includes(entry.name))
     && !(withoutProducts(manifest) && productDatasets.includes(entry.name))).map(entry => entry.name);
   return [collaborationNames, originalV1Additions].some(layout => missing.length === layout.length && layout.every(name => missing.includes(name)));
 }
 
 export function upgradeLegacyDatasetRow(manifest: SystemBackupManifest, name: string, row: Record<string, unknown>): Record<string, unknown> {
+  if (name === "operations.rag_conversation" && withoutCodeMode(manifest) && !Object.hasOwn(row, "tool_mode")) row = { ...row, tool_mode: "tools" };
   if (name === "projects.work_item" && withoutProducts(manifest)) row = { product_id: null, ...row };
   if (name === "content.page" && !manifest.requiredFeatures.includes("document-folders")) {
     row = { kind: "DOCUMENT", structure_version: 1, created_by: null, archived_at: null, ...row };
@@ -132,6 +146,8 @@ export function assertCompatibleManifest(manifest: SystemBackupManifest): void {
     && !(withoutExecution(manifest) && executionDatasets.includes(definition.name))
     && !(withoutDelivery(manifest) && deliveryDatasets.includes(definition.name))
     && !(withoutGate(manifest) && gateDatasets.includes(definition.name))
+    && !(withoutCodeMode(manifest) && codeDatasets.includes(definition.name))
+    && !(needsAiUsageHistory(manifest) && aiLedgerDatasets.includes(definition.name))
     && !(withoutProducts(manifest) && productDatasets.includes(definition.name))
     && (!legacy || manifest.datasets.some(entry => entry.name === definition.name)));
   const entries = new Map(

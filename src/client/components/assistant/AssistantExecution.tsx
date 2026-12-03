@@ -6,7 +6,7 @@ import { ApiError } from "../../lib/api.ts";
 import { Button } from "../ui/Button.tsx";
 import { Icon } from "../Icon.tsx";
 import { AssistantRunTag, useActionExpiryRefresh } from "./AssistantActionStatus.tsx";
-function stepTitle(toolName: string, title: string) {
+export function assistantStepTitle(toolName: string, title: string) {
   if (title !== toolName) return title;
   const work = /^workitem\.(create|update|assign|transition)$/.exec(toolName);
   if (work) return t(`assistant.action.${work[1]}`);
@@ -39,7 +39,7 @@ export function AssistantExecution({ message, onRefresh }: { message: RagMessage
     {error && <p role="alert" className="assistant-action-error">{error}</p>}
     <details className="assistant-execution-details"><summary>{t("assistant.run.steps", { count: run.steps.length })}</summary>
       <ol>{run.steps.map((step, index) => <li key={step.stepId}>
-        <a href={`#assistant-action-${step.stepId}`}>{t("assistant.run.step", { index: index + 1 })} · {stepTitle(step.toolName, step.title)}</a><AssistantRunTag status={step.status} />
+        <a href={`#assistant-action-${step.stepId}`}>{t("assistant.run.step", { index: index + 1 })} · {assistantStepTitle(step.toolName, step.title)}</a><AssistantRunTag status={step.status} />
       </li>)}</ol>
       <p>{t("assistant.run.id")} <code>{run.runId}</code></p>
       <p>{t("assistant.run.updated", { time: new Date(run.updatedAt).toLocaleString(getLocale()) })}</p>

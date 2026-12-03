@@ -4,6 +4,7 @@ import { db } from "../../db/index.ts";
 import { approvalRequest, timeLog, workItemRelation } from "../../db/schema.ts";
 import type { RagActionProposal, RagResourceRef } from "../../shared/rag.ts";
 import { DomainError } from "../../shared/errors.ts";
+import { readCapabilitySnapshot } from "../application/tool-gateway.ts";
 
 type Args = Record<string, unknown>;
 export interface AssistantClosureRead {
@@ -185,21 +186,21 @@ export async function assistantClosureReferences(
     const table =
       typeof args.timeLogId === "string" ? timeLog : approvalRequest;
     const id = String(args.timeLogId ?? args.approvalId);
-    const [row] = await db
+    const [row] = await readCapabilitySnapshot(name, { resourceId: id }, async () => db
       .select({ workItemId: table.workItemId })
       .from(table)
       .where(eq(table.id, id))
-      .limit(1);
+      .limit(1));
     if (!row)
       throw new DomainError("NOT_FOUND", "业务记录不存在或不可访问", null);
     return [{ kind: "workItem", id: row.workItemId }];
   }
   if (name === "workitem.unlink" && typeof args.relationId === "string") {
-    const [row] = await db
+    const [row] = await readCapabilitySnapshot(name, { relationId: args.relationId }, async () => db
       .select()
       .from(workItemRelation)
-      .where(eq(workItemRelation.id, args.relationId))
-      .limit(1);
+      .where(eq(workItemRelation.id, String(args.relationId)))
+      .limit(1));
     if (!row || ![row.sourceId, row.targetId].includes(String(args.workItemId)))
       throw new DomainError("NOT_FOUND", "关联不存在或不可访问", null);
     return [

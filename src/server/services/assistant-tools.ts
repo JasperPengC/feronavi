@@ -30,23 +30,50 @@ import { assistantInputSchema } from "./assistant-model-tools.ts";
 import { assistantRegistry } from "./assistant-tool-catalogue.ts";
 import {
   authorizeAssistantTool,
+  revalidateAssistantWrite,
   type AssistantAccess,
 } from "./assistant-tool-authorization.ts";
 import { hydrateAssistantParameters } from "./assistant-artifact-parameters.ts";
 import { workflowPresentation } from "./assistant-workflow-presentation.ts";
+import { invokeCapability } from "../application/tool-gateway.ts";
+import { assertCapabilityReadResult } from "./capability-read-access.ts";
+import { recordToolCall } from "./mcp-client.service.ts";
 export async function executeAssistantTool(
   access: AssistantAccess,
   tool: ToolDef,
   args: Record<string, unknown>,
 ) {
-  const authorized = await authorizeAssistantTool(access, tool, args);
+  // Resolve the current resource scope before filling required projectId.
+  // Plain reads reuse this authorization at the gateway; protected byte
+  // hydration and writes still require a fresh check after hydration.
+  let authorized = await authorizeAssistantTool(access, tool, args);
+  const protectedHydration = tool.kind === "write" || tool.name === "attachment.download";
   const hydrated = await hydrateAssistantParameters(
     access,
     tool,
     args,
-    authorized.projectId,
+    authorized?.projectId ?? null,
   );
-  const result = await tool.handler(authorized.ctx, hydrated);
+  const result = await invokeCapability({
+    authorize: async (nestedTool, nestedArgs) => {
+      if (nestedTool !== tool) {
+        const nested = await authorizeAssistantTool(access, nestedTool, nestedArgs);
+        if (access.token) await recordToolCall(nested.ctx.token.tokenId);
+        return nested.ctx;
+      }
+      const current = protectedHydration ? await authorizeAssistantTool(access, tool, args) : authorized;
+      authorized = current;
+      if (access.token) await recordToolCall(current.ctx.token.tokenId);
+      return current.ctx;
+    },
+    revalidate: async (nestedTool, nestedArgs, value) => {
+      if (nestedTool.kind === "read") {
+        const current = await authorizeAssistantTool(access, nestedTool, nestedTool === tool ? args : nestedArgs);
+        await assertCapabilityReadResult(current.ctx, nestedTool, nestedArgs, value);
+      } else await revalidateAssistantWrite(access, nestedTool, authorized!);
+    },
+  }, tool, hydrated);
+  if (!authorized) throw new DomainError("INTERNAL", "工具授权结果缺失", null);
   const raw = tool.resultEnvelope ? (result as { result: unknown }).result : result;
   // 二进制报告保持在下载端点，不占用模型上下文；外部MCP仍返回原有base64契约。
   const value =
@@ -72,6 +99,8 @@ export async function proposeAssistantAction(
   access: AssistantAccess,
   tool: ToolDef,
   args: Record<string, unknown>,
+  preparation?: { validatedTemplate: true; deferredKeys: string[] },
+  observe?: (reads: Awaited<ReturnType<typeof observeAssistantReads>>) => void,
 ): Promise<RagActionProposal> {
   if (Object.hasOwn(args, "userConfirmed")) throw new DomainError("VALIDATION", "确认状态只能由服务端记录", null);
   if (tool.kind !== "write")
@@ -87,7 +116,7 @@ export async function proposeAssistantAction(
   const validated = new AjvJsonSchemaValidator().getValidator<
     Record<string, unknown>
   >(assistantInputSchema(tool) as typeof tool.inputSchema)(args);
-  if (!validated.valid)
+  if (!validated.valid && !preparation?.validatedTemplate)
     throw new DomainError("VALIDATION", "操作参数不合法", null);
   await hydrateAssistantParameters(access, tool, args, projectId);
   const { authorizeMcpOperation } =
@@ -97,7 +126,7 @@ export async function proposeAssistantAction(
     assistantActionTarget(tool.name, args) ??
     (ASSISTANT_CLOSURE_POLICIES[tool.name] ? resources[0] : undefined);
   const snapshot = target
-    ? await readAssistantResource(ctx.actor, target)
+    ? await readAssistantResource(ctx.actor, target, "prepare")
     : null;
   if (
     snapshot &&
@@ -121,8 +150,11 @@ export async function proposeAssistantAction(
   const reads = workflow
     ? assistantWorkflowReads(tool.name, args, projectId)
     : assistantClosureReads(tool.name, args, projectId!, resources);
-  const observations = reads
-    ? await observeAssistantReads(access, withResourceReads(reads, resources))
+  const effectiveReads = preparation
+    ? reads?.filter(read => Object.values(read.parameters).every(value => value !== undefined))
+    : reads;
+  const observations = effectiveReads
+    ? await observeAssistantReads(access, withResourceReads(effectiveReads, resources))
     : undefined;
   const references = [];
   if (reads && !workflow) {
@@ -253,6 +285,7 @@ export async function proposeAssistantAction(
       references.push({ key, label: `${member.name}（${member.username}）` });
     }
   }
+  observe?.(observations ?? []);
   return {
     ...(observations
       ? {
@@ -312,7 +345,7 @@ export async function proposeAssistantAction(
 }
 
 /** 为每个被确认引用保留当前领域读取，而不是只对主对象做版本检查。 */
-function withResourceReads(
+export function withResourceReads(
   reads: AssistantClosureRead[],
   resources: RagBusinessEvidence["resources"],
 ) {
@@ -531,6 +564,8 @@ export {
   ASSISTANT_READ_TOOLS,
   ASSISTANT_WRITE_TOOLS,
   ASSISTANT_BASE_TOOLS,
+  ASSISTANT_INITIAL_TOOLS,
+  ASSISTANT_QUALITY_READ_TOOLS,
 } from "./assistant-tool-catalogue.ts";
 export {
   authorizeAssistantTool,

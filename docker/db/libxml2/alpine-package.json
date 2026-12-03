@@ -1,0 +1,9 @@
+{
+  "component": "libxml2",
+  "distribution": "Alpine 3.24",
+  "minimumVersion": "2.13.9-r5",
+  "abi": "libxml2.so.2",
+  "source": "https://gitlab.alpinelinux.org/alpine/aports/-/tree/3.24-stable/main/libxml2",
+  "packageVerification": "Alpine repository signing keys; apk verify and installed library SHA256",
+  "customBackports": false
+}

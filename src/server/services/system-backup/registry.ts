@@ -2,6 +2,7 @@ import { and, eq, isNull, like } from "drizzle-orm";
 import type { BackupMode } from "../../../shared/schemas/system-backup.ts";
 import { contentDatasets } from "./datasets/content.ts";
 import { collaborationDatasets } from "./datasets/collaboration.ts";
+import { codeModeDatasets } from "./datasets/code-mode.ts";
 import { identityDatasets } from "./datasets/identity.ts";
 import { operationDatasets } from "./datasets/operations.ts";
 import { projectDatasets } from "./datasets/projects.ts";
@@ -22,6 +23,7 @@ export const datasetRegistry: readonly DatasetDefinition[] = [
   ...collaborationDatasets,
   ...operationDatasets,
   ...securityDatasets,
+  ...codeModeDatasets,
 ];
 
 export const tableClassifications = {
@@ -36,11 +38,16 @@ export const tableClassifications = {
   sync_cursor: "exclude",
   idempotency_key: "exclude",
   job: "exclude",
+  ai_embedding_change: "exclude",
   assistant_artifact: "exclude",
   collab_member: "exclude",
   setup_state: "control",
   system_backup: "control",
   system_restore: "control",
+  code_control: "control",
+  code_subject: "control",
+  code_lease: "exclude",
+  code_cancel: "exclude",
 } as const satisfies Readonly<
   Record<string, Exclude<TableDisposition, "migrate">>
 >;

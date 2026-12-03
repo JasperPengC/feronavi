@@ -27,7 +27,7 @@ export const REQUIREMENT_CHANGE_TOOLS: ToolDef[] = [
   tool(
     "requirementChange.context",
     "read",
-    "读取需求当前正文基线、工作项version与同项目任务/计划影响指纹。提案必须携带读取到的三项基线；用例影响在测试域开放后提供。",
+    "读取需求当前正文基线、工作项version与同项目任务/计划/用例影响指纹。impacts是异构集合，kind区分WORK_ITEM、MILESTONE、ITERATION、RELEASE、TEST_CASE；统计指定类型须按kind筛选，不能把总长度当任务数。提案必须携带读取到的三项基线。",
     z.object({ workItemId: uuid }).strict(),
     (ctx, a) => changes.getChangeContext(ctx.actor, String(a.workItemId)),
   ),

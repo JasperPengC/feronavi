@@ -24,9 +24,12 @@ import type { Actor } from "../permission/actor.ts";
 import { loadActor } from "../auth/actor-loader.ts";
 import * as repo from "../repos/rag-conversation.repo.ts";
 import { chatRag, listRagProjects } from "./rag.service.ts";
+import { appendAssistantContinuation, type AssistantContinuation } from "./assistant-continuation.ts";
 import { getPage } from "./wiki.service.ts";
 import { publishWorkspaceInvalidation } from "./workspace-events.service.ts";
 import { projectAgentExecution } from "../../shared/agent-execution.ts";
+import { CodeModeError } from "../application/code-mode/limits.ts";
+import { summarizeAssistantUsage } from "../../shared/assistant-usage.ts";
 
 const notFound = () =>
   new DomainError("NOT_FOUND", "会话不存在或不可访问", null);
@@ -60,6 +63,7 @@ function conversationDto(
   return {
     id: row.id,
     title: row.title,
+    toolMode: row.toolMode ?? "tools",
     projectId: row.projectId,
     projectName: project?.name ?? null,
     available: !row.projectId || !!project,
@@ -74,6 +78,7 @@ async function messageDto(
   row: repo.MessageRow,
   projects: RagProject[],
   conversationAvailable: boolean,
+  token?: import("./token.service.ts").TokenContext,
 ): Promise<RagMessage> {
   let readable = conversationAvailable;
   if (row.reply) {
@@ -97,6 +102,7 @@ async function messageDto(
           actor,
           row.reply,
           projects.map((p) => p.id),
+          token,
         );
       } catch (error) {
         if (
@@ -104,6 +110,30 @@ async function messageDto(
           (error.code === "FORBIDDEN" || error.code === "NOT_FOUND")
         )
           readable = false;
+        else throw error;
+      }
+    }
+    if (readable && row.reply.codeExecutions?.length) {
+      try {
+        const { readCodePlan } = await import("./assistant-code-plan.service.ts");
+        const { assistantCodeAccess } = await import("./code-mode-access.ts");
+        const { assistantRegistry } = await import("./assistant-tools.ts");
+        const { codeMode } = await import("../application/code-mode/service.ts");
+        const conversation = await repo.findConversation(actor.memberId, row.conversationId);
+        if (!conversation || conversation.toolMode !== "code") throw notFound();
+        const access = await assistantCodeAccess({ actor, token, projectIds: row.reply.scope.projectIds,
+          allowAccount: !conversation.projectId && !token?.projectWhitelist.length,
+          artifactIds: row.requestMetadata?.artifactIds, credentialRefs: row.requestMetadata?.credentialRefs,
+          check: async () => { await activeActor(actor); } }, { namespace: row.conversationId, tools: await assistantRegistry() });
+        for (const link of row.reply.codeExecutions) {
+          if (link.plan) await readCodePlan(actor, row.conversationId, row.requestId, link.plan.planId, undefined, token, false);
+          else {
+            const execution = await codeMode.readRequest(access, link.requestId, false);
+            if (execution.execution.executionId !== link.executionId) throw notFound();
+          }
+        }
+      } catch (error) {
+        if (error && typeof error === "object" && "code" in error && ["FORBIDDEN", "NOT_FOUND", "POLICY_CHANGED"].includes(String(error.code))) readable = false;
         else throw error;
       }
     }
@@ -173,7 +203,7 @@ async function resultDto(
   const dto = conversationDto(conversation, projects);
   return {
     conversation: dto,
-    message: await messageDto(actor, message, projects, dto.available),
+    message: await messageDto(actor, message, projects, dto.available, token),
   };
 }
 /** 直接读取一轮，复用完整身份/资料投影；恢复运行无需重新发送模型请求。 */
@@ -233,6 +263,7 @@ export async function createConversation(
     projectId: parsed.projectId ?? null,
     title: parsed.title ?? "新对话",
     titleIsDefault: parsed.title === undefined,
+    toolMode: parsed.toolMode ?? "tools",
   });
   await conversationChanged(row);
   return conversationDto(row, projects);
@@ -296,7 +327,7 @@ export async function getConversation(
       rows
         .slice(0, 100)
         .reverse()
-        .map((row) => messageDto(actor, row, projects, dto.available)),
+        .map((row) => messageDto(actor, row, projects, dto.available, token)),
     ),
     hasMore: rows.length > 100,
   };
@@ -316,6 +347,10 @@ export async function updateConversation(
       const existing = requireConversation(current, allowedProjectIds);
       if (parsed.deleted) {
         await repo.cancelPending(id);
+        if (existing.toolMode === "code") {
+          const { discardAssistantMessagePlans } = await import("../repos/code-mode.repo.ts");
+          await discardAssistantMessagePlans(actor.memberId, id);
+        }
         for (const [key, controller] of activeGenerations)
           if (key.startsWith(`${id}:`)) controller.abort();
       }
@@ -340,6 +375,8 @@ async function historyFor(
   actor: Actor,
   id: string,
   projects: RagProject[],
+  token?: import("./token.service.ts").TokenContext,
+  continuation?: AssistantContinuation,
 ): Promise<NonNullable<RagChatInput["history"]>> {
   const turns: RagMessage[] = [];
   let before: string | undefined;
@@ -347,15 +384,25 @@ async function historyFor(
     const rows = await repo.listMessages(id, 100, before);
     for (const row of rows) {
       if (row.status !== "completed" || !row.reply?.answer) continue;
-      const message = await messageDto(actor, row, projects, true);
-      if (message.status === "completed" && message.reply?.answer)
+      const message = await messageDto(actor, row, projects, true, token);
+      if (message.status === "completed" && message.reply?.answer) {
         turns.push(message);
+      }
       if (turns.length === 6) break;
     }
     if (turns.length === 6 || rows.length < 100) break;
     before = rows.at(-1)!.id;
   }
-  return turns.reverse().flatMap((message) => [
+  turns.reverse();
+  if (continuation) for (const message of turns) {
+    appendAssistantContinuation(continuation, message.reply?.actions ?? []);
+    for (const link of message.reply?.codeExecutions ?? []) if (link.plan) {
+      const { readCodePlan } = await import("./assistant-code-plan.service.ts");
+      const plan = await readCodePlan(actor, id, message.requestId, link.plan.planId, undefined, token, false);
+      appendAssistantContinuation(continuation, [], plan);
+    }
+  }
+  return turns.flatMap((message) => [
     { role: "user" as const, content: message.question },
     {
       role: "assistant" as const,
@@ -443,12 +490,20 @@ export async function sendMessage(
     controller = new AbortController();
   activeGenerations.set(generationKey, controller);
   let reply: RagChatResult | null = null;
+  const usageAttempts: import("../../shared/assistant-usage.ts").AssistantUsageAttempt[] = [];
+  const failedUsageReply = (): RagChatResult | null => {
+    const usage = usageAttempts.length ? summarizeAssistantUsage(usageAttempts) : reply?.usage;
+    return usage ? { ok: false, answer: null, citations: [], mode: "none", scope: { projectIds: [], projectCount: 0 }, usage, note: "本轮回答未完成" } : null;
+  };
   try {
     const generationActor = await activeActor(actor);
+    const continuation: AssistantContinuation = { actions: [], truncated: false };
     const history = await historyFor(
       generationActor,
       id,
       await listRagProjects(generationActor, allowedProjectIds, true),
+      options.token,
+      continuation,
     );
     reply = await chatRag(
       generationActor,
@@ -473,15 +528,22 @@ export async function sendMessage(
       },
       {
         ...options,
+        continuation,
+        usage: async attempt => { usageAttempts.push({ ...attempt }); },
         signal: AbortSignal.any([
           controller.signal,
           ...(options.signal ? [options.signal] : []),
         ]),
         persistent: true,
+        toolMode: claim.conversation.toolMode ?? "tools",
+        conversationId: id,
+        messageRequestId: parsed.requestId,
       },
     );
-  } catch {
+  } catch (error) {
+    console.warn("[assistant] persistent completion failed", { stage: "generation", code: error instanceof CodeModeError || error instanceof DomainError ? error.code : "INTERNAL" });
     await options.emit?.({ type: "reset" });
+    reply = failedUsageReply();
     // 供应商异常只改变本轮状态；问题留存便于使用新requestId重试，内部异常内容不写历史。
   }
   activeGenerations.delete(generationKey);
@@ -492,7 +554,27 @@ export async function sendMessage(
       const conversation = requireConversation(row, allowedProjectIds);
       let message = await repo.findMessage(id, parsed.requestId);
       if (!message) throw notFound();
+      if (conversation.toolMode === "code" && (!reply?.ok || conversation.deletedAt || message.status !== "pending")) {
+        const { discardAssistantMessagePlans } = await import("../repos/code-mode.repo.ts");
+        await discardAssistantMessagePlans(actor.memberId, id, parsed.requestId);
+      }
       if (message.status === "pending") {
+        if (reply?.codeExecutions?.length) {
+          const { assistantCodeScope } = await import("./code-mode-access.ts");
+          const { validateAssistantExecutions, discardAssistantPlans } = await import("../repos/code-mode.repo.ts");
+          const principal = { memberId: actor.memberId, origin: "assistant" as const, credentialScope: assistantCodeScope(id, options.token), projectIds: reply.scope.projectIds };
+          if (reply.ok && !conversation.deletedAt) {
+            try { await validateAssistantExecutions(principal, reply.codeExecutions); }
+            catch (error) {
+              if (!(error instanceof CodeModeError || error instanceof DomainError)) throw error;
+              console.warn("[assistant] persistent completion failed", { stage: "execution-binding", code: error.code });
+              await discardAssistantPlans(principal, reply.codeExecutions);
+              const { discardAssistantMessagePlans } = await import("../repos/code-mode.repo.ts");
+              await discardAssistantMessagePlans(actor.memberId, id, parsed.requestId);
+              reply = failedUsageReply();
+            }
+          } else await discardAssistantPlans(principal, reply.codeExecutions);
+        }
         message = await repo.updateMessage(message.id, {
           status: conversation.deletedAt
             ? "cancelled"
@@ -547,6 +629,10 @@ export async function cancelMessage(
               reply: null,
             })
           : current;
+      if (conversation.toolMode === "code" && message.status === "cancelled") {
+        const { discardAssistantMessagePlans } = await import("../repos/code-mode.repo.ts");
+        await discardAssistantMessagePlans(actor.memberId, id, requestId);
+      }
       return { conversation, message };
     },
   );
@@ -601,12 +687,10 @@ export async function decideAction(
   token?: import("./token.service.ts").TokenContext,
 ): Promise<RagMessageResult> {
   actor = await activeActor(actor);
-  const { assistantRegistry, executeAssistantTool, authorizeAssistantTool, assertAssistantObservationsCurrent, rereadAssistantClosureResult } =
+  const { assistantRegistry, authorizeAssistantTool, assertAssistantObservationsCurrent } =
     await import("./assistant-tools.ts");
   const { refreshAssistantToken, assertAssistantReplyReadable } =
     await import("./assistant-access.ts");
-  const { lockAssistantResources, assertAssistantActionCurrent, rereadAssistantActionResult } = await import("./assistant-resource.ts");
-  const { withIdempotency } = await import("./idempotency.service.ts");
   const result = await repo.withConversationLock(
     actor.memberId,
     id,
@@ -671,53 +755,13 @@ export async function decideAction(
         await queueAssistantExternalAction({ownerId:actor.memberId,conversationId:id,requestId,action,projectIds:access.projectIds,token});
         return {conversation,message:await repo.updateMessage(message.id,{reply})};
       }
-      const targets = action.target ? [action.target] : action.targetId ? [{ kind: "workItem" as const, id: action.targetId }] : [];
-      const { lockAssistantClosureRecords } = await import("./assistant-closure.ts");
-      await lockAssistantClosureRecords(action);
-      const {lockAssistantWorkflowRecords}=await import("./assistant-tools.ts");
-      await lockAssistantWorkflowRecords(action);
-      if(action.projectId) await lockAssistantResources(action.projectId, [...targets, ...(action.resources ?? [])]);
-      await assertAssistantActionCurrent(actor, action);
-      const execution = await withIdempotency(
-        {
-          actorId: actor.memberId,
-          key: action.id,
-          scope: "assistant.action",
-          body: { toolName: action.toolName, parameters: action.parameters },
-        },
-        async () => {
-          // 服务器确认ID拥有幂等键；模型提供的键不能重放另一条业务建议。
-          const parameters: Record<string, unknown> = { ...action.parameters, userConfirmed: true };
-          if (Object.hasOwn((tool.inputSchema.properties ?? {}) as object, "idempotencyKey")) parameters.idempotencyKey = action.id;
-          const access = {
-            actor,
-            projectIds: conversation.projectId ? [conversation.projectId] : reply.scope.projectIds,
-            allowAccount: !conversation.projectId && !token?.projectWhitelist.length,
-            artifactIds:message.requestMetadata?.artifactIds,
-            credentialRefs:message.requestMetadata?.credentialRefs,
-            token,
-            check: async () => { await activeActor(actor); },
-          };
-          const before = await assertAssistantObservationsCurrent(access,action);
-          try {
-            const executed = await executeAssistantTool(access, tool, parameters);
-            return (await rereadAssistantClosureResult(access,action,executed.value,{before})) ?? rereadAssistantActionResult(executed.ctx.actor, tool.name, executed.value, action.projectId!);
-          } catch (error) {
-            // 审批边已经产生待审记录；只保留经过授权复核的该工作项PENDING结果。
-            // 其它业务失败必须继续抛出，确保事务不会误提交部分写入。
-            if (tool.name !== "workitem.transition" || !(error instanceof DomainError) || error.code !== "BLOCKED_BY_PREREQUISITE") throw error;
-            const approvalId = (error.details as { approvalId?: unknown } | null)?.approvalId;
-            if (typeof approvalId !== "string" || typeof parameters.workItemId !== "string") throw error;
-            const authorized = await authorizeAssistantTool(access, tool, parameters);
-            const { listForItem } = await import("./approval.service.ts");
-            const pending = (await listForItem(authorized.ctx.actor, parameters.workItemId))
-              .find(item => item.id === approvalId && item.workItemId === parameters.workItemId && item.status === "PENDING");
-            if (!pending) throw error;
-            const current = await rereadAssistantActionResult(authorized.ctx.actor, tool.name, { id: parameters.workItemId }, action.projectId!);
-            return { ...current, outcome: "approval_pending" as const, approval: { status: "PENDING" as const } };
-          }
-        },
-      );
+      const { executePreparedCapability } = await import("../application/capability-execution.ts");
+      const execution = await executePreparedCapability({
+        actor, projectIds: conversation.projectId ? [conversation.projectId] : reply.scope.projectIds,
+        allowAccount: !conversation.projectId && !token?.projectWhitelist.length,
+        artifactIds: message.requestMetadata?.artifactIds, credentialRefs: message.requestMetadata?.credentialRefs,
+        token, check: async () => { await activeActor(actor); },
+      }, tool, action);
       action.result = execution.value;
       action.status = "confirmed";
       delete action.lastFailure;

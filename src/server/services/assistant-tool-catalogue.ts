@@ -8,7 +8,17 @@ import {
   ASSISTANT_WORKFLOW_CONTRACTS,
   ASSISTANT_WORKFLOW_READ_TOOLS,
 } from "./assistant-workflow-contracts.ts";
+/** Quality evidence needs its own final domain recheck even when available in the base catalogue. */
+export const ASSISTANT_QUALITY_READ_TOOLS = new Set([
+  "product.list", "product.get",
+  "requirementChange.context", "requirementChange.list", "requirementChange.get",
+  "testSuite.list", "testSuite.get",
+  "testCase.list", "testCase.get", "testCase.revisions", "testCase.getRevision",
+  "testPlan.list", "testPlan.get", "testPlan.report", "testRun.get",
+  "delivery.sources", "delivery.listEvidence", "delivery.getEvidence", "delivery.releaseGate",
+]);
 export const ASSISTANT_READ_TOOLS = new Set([
+  ...ASSISTANT_QUALITY_READ_TOOLS,
   ...ASSISTANT_CLOSURE_READ_TOOLS,
   "project.get",
   "project.context",
@@ -53,6 +63,11 @@ export const ASSISTANT_WRITE_TOOLS = new Set([
 export const ASSISTANT_BASE_TOOLS = new Set([
   ...ASSISTANT_READ_TOOLS,
   ...ASSISTANT_WRITE_TOOLS,
+]);
+/** Model exposure is independent of evidence/authorization catalogue membership. */
+export const ASSISTANT_INITIAL_TOOLS = new Set([
+  "project.get", "workitem.list", "workitem.get", "workitem.children",
+  "knowledge.search", "page.get",
 ]);
 for (const name of ASSISTANT_WORKFLOW_READ_TOOLS)
   ASSISTANT_READ_TOOLS.add(name);

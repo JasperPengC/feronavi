@@ -83,6 +83,7 @@ export async function putSettings(patch: Record<string, unknown>): Promise<Setti
     }
   }
   return inTransaction(async () => {
+    if(Object.keys(patch).some(key=>['ai.chatBaseUrl','ai.chatModel','ai.chatApiKey'].includes(key))) await db.delete(setting).where(eq(setting.key,'ai.chatIdentity'));
     for (const [k, v] of Object.entries(patch)) {
       const secret = SECRET_KEYS.has(k);
       // 掩码值与 null 视为"不改动"：界面回显掩码后原样提交不应把密码清空

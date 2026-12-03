@@ -12,6 +12,7 @@ export interface TokenRow {
   lastUsedAt: string | null;
   revokedAt: string | null;
 }
+export interface McpConfig { url: string; codeUrl?: string; codeVersion?: number }
 
 export const tokens = {
   list: () => apiGet<TokenRow[]>("/api/v1/tokens"),

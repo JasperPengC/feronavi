@@ -1,6 +1,6 @@
 /* global self, caches, fetch, URL */
 /* Feronavi PWA service worker：只缓存静态壳；API/SSE/SCIM/MCP 一律不缓存。 */
-const CACHE = "feronavi-shell-v1";
+const CACHE = "feronavi-shell-v2";
 const SHELL = ["/", "/offline.html", "/site.webmanifest", "/favicon.svg", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {

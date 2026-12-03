@@ -368,11 +368,13 @@ export async function getTestPlanReport(
   const entries: TestPlanReport["cases"] = [];
   let totalAttempts = 0;
   const allRuns = await planRuns(actor, projectId, plan);
+  const defectIds = new Set<string>();
   for (const entry of plan.cases) {
     const runs = allRuns.filter((r) => r.planCaseId === entry.id);
     for (const run of runs) {
       allAttempts[run.status]++;
       totalAttempts++;
+      for (const defect of run.defects) defectIds.add(defect.id);
     }
     const latestStatus = runs.at(-1)?.status ?? "NOT_RUN";
     latestResults[latestStatus]++;
@@ -405,6 +407,7 @@ export async function getTestPlanReport(
     plan: planSummary,
     totalCases: entries.length,
     totalAttempts,
+    linkedDefectCount: defectIds.size,
     latestResults,
     allAttempts,
     testedBuild,

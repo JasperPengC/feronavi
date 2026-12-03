@@ -1,12 +1,26 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
+vi.mock('../src/server/services/ai-usage.service.ts',()=>({beginAiCall:async()=>"call",settleAiCall:async()=>{}}));
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { Actor } from "../src/server/permission/actor.ts";
 
 // 外部数据库及副作用不属于协议边界测试；保留真实注册表、引擎和服务输入解析。
 vi.mock("../src/db/index.ts", () => ({ db: {}, sql: {} }));
+vi.mock("../src/server/auth/actor-loader.ts", () => ({ loadActor: async () => actor }));
+vi.mock("../src/server/services/token.service.ts", async importOriginal => ({
+  ...await importOriginal<typeof import("../src/server/services/token.service.ts")>(),
+  refreshTokenContext: async (token: unknown) => token,
+}));
 vi.mock("../src/server/services/mcp-client.service.ts", () => ({ recordToolCall: async () => {}, assertToolPolicyAllowed: async () => {} }));
+vi.mock("../src/server/repos/project.repo.ts", () => ({
+  listVisible: async () => ({ rows: ["aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"].map(id => ({ id, key: id, name: id })), total: 2 }),
+  findById: async (id: string) => ({ id }), isVisibleTo: async () => true,
+}));
+vi.mock("../src/server/services/assistant-resource.ts", async importOriginal => ({
+  ...await importOriginal<typeof import("../src/server/services/assistant-resource.ts")>(),
+  readAssistantResource: async (_actor: unknown, resource: { id: string }) => ({ id: resource.id, projectId: resource.id === "11111111-1111-4111-8111-111111111111" ? "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" : "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", version: 1 }),
+}));
 const collabRoomMock = vi.hoisted(() => {
   const room = {
     id: "44444444-4444-4444-8444-444444444444",
@@ -35,6 +49,10 @@ vi.mock("../src/server/services/work-item.service.ts", () => ({
 }));
 import { AGENT_TOOLS } from "../src/server/mcp/tools.ts";
 import { buildMcpServer, TOOLS, WRITE_TOOLS } from "../src/server/mcp/server.ts";
+import { AjvJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/ajv";
+import { assistantInputSchema } from "../src/server/services/assistant-model-tools.ts";
+import { proposalSchema } from "../src/server/application/code-mode/catalogue.ts";
+import { codeSchemaAtPath, makeCodeRef, substituteCodeReferences } from "../src/server/application/code-mode/references.ts";
 
 const projectA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const projectB = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
@@ -109,6 +127,22 @@ describe("MCP 服务端执行声明的输入契约", () => {
     const result = await (await connect()).callTool({ name: "workitem.create", arguments: { projectId: projectA, type: "TASK", title: "valid", userConfirmed: true } });
     expect(result.isError).not.toBe(true);
     expect(envelope(result).result).toMatchObject({ projectId: projectA, title: "valid" });
+  });
+  it("子任务的父项前提同时约束外部执行、模型建议和Code延迟计划", async () => {
+    const tool = WRITE_TOOLS.find(tool => tool.name === "workitem.create")!;
+    const validator = new AjvJsonSchemaValidator();
+    for (const schema of [tool.inputSchema, assistantInputSchema(tool), proposalSchema(tool)]) {
+      const validate = validator.getValidator(schema);
+      const args = { projectId: projectA, type: "SUBTASK", title: "child", ...(schema.required?.includes("userConfirmed") ? { userConfirmed: true } : {}) };
+      expect(validate(args).valid).toBe(false);
+      expect(validate({ ...args, parentId: inside }).valid).toBe(true);
+      expect(validate({ ...args, type: "TASK" }).valid).toBe(true);
+      const deferred = { ...args, parentId: makeCodeRef({ stepId: "parent" }, ["id"]) };
+      expect(codeSchemaAtPath(schema, ["parentId"])).toMatchObject({ type: "string", format: "uuid" });
+      expect(validate(substituteCodeReferences(deferred, () => inside)).valid).toBe(true);
+    }
+    const result = await (await connect()).callTool({ name: tool.name, arguments: { projectId: projectA, type: "SUBTASK", title: "child", userConfirmed: true } });
+    expect(envelope(result).code).toBe("VALIDATION");
   });
   it("项目白名单之外的创建拒绝，即使账号是组织管理员", async () => {
     const result = await (await connect([projectA])).callTool({ name: "workitem.create", arguments: { projectId: projectB, type: "TASK", title: "outside", userConfirmed: true } });

@@ -27,7 +27,7 @@ const runCodex = (args, { cwd, env, timeout }) => new Promise((resolve, reject) 
   });
 });
 const root = resolve(import.meta.dirname, "..");
-const packageSpec = process.env.MCP_PACKAGE_SPEC ?? "feronavi-mcp@0.1.0";
+const packageSpec = process.env.MCP_PACKAGE_SPEC ?? "feronavi-mcp@0.2.0";
 const localPackage = packageSpec.endsWith(".tgz") && packageSpec.startsWith("/");
 const packageSource = localPackage ? "local-candidate" : "npm-registry";
 const out = resolve(process.env.NPX_DOCKER_OUT ?? ".cache/published-npx-docker-acceptance");
@@ -36,6 +36,7 @@ const temp = await mkdtemp(join(out, "compose-"));
 const project = `feronavi-npx-${randomBytes(6).toString("hex")}`;
 const image = process.env.DEPLOY_IMAGE ?? "feronavi-npx-accept:20261118";
 const dbImage = process.env.DEPLOY_DB_IMAGE ?? "feronavi-db:npx-accept-20261118";
+const cacheImage = process.env.DEPLOY_CACHE_IMAGE;
 const password = randomBytes(24).toString("hex");
 const initialPassword = randomBytes(24).toString("hex");
 const env = { ...process.env, DB_PASSWORD: randomBytes(24).toString("hex"), APP_PORT: "0" };
@@ -44,7 +45,7 @@ await writeFile(override, JSON.stringify({ services: {
   app: { image, environment: { IPGEO_UPDATE_INTERVAL_MS: "0", UPDATE_CHECK_INTERVAL_MS: "0" }, healthcheck: { interval: "2s" } },
   worker: { image, environment: { JOB_WORKER_INTERVAL_MS: "1000" } },
   db: { image: dbImage, healthcheck: { interval: "2s" } },
-  cache: { healthcheck: { interval: "2s" } },
+  cache: { ...(cacheImage ? { image: cacheImage } : {}), healthcheck: { interval: "2s" } },
 } }));
 const composeArgs = ["compose", "--project-name", project, "--env-file", "/dev/null", "-f", join(root, "compose.yaml"), "-f", override];
 const compose = async (...args) => {
@@ -88,8 +89,8 @@ try {
   credentials = [await json("/tokens", post({ name: "发布 npx 读写 Key", tier: "READ_WRITE", projectWhitelist: [projectRow.id] })), await json("/tokens", post({ name: "发布 npx 只读 Key", tier: "READ_ONLY", projectWhitelist: [projectRow.id] }))];
   check("Docker 初始化后生成 API Key", credentials.every(credential => credential.token?.startsWith("fero_")));
 
-  async function connect(token) {
-    const transport = new StdioClientTransport({ command: "npx", args: ["--yes", ...(localPackage ? ["--offline"] : []), "--package", packageSpec, "feronavi-mcp"], cwd: temp, stderr: "pipe", env: { PATH: process.env.PATH, HOME: temp, FERONAVI_URL: base, FERONAVI_TOKEN: token } });
+  async function connect(token, mode = "tools") {
+    const transport = new StdioClientTransport({ command: "npx", args: ["--yes", ...(localPackage ? ["--offline"] : []), "--package", packageSpec, "feronavi-mcp", ...(mode ? ["--mode", mode] : [])], cwd: temp, stderr: "pipe", env: { PATH: process.env.PATH, HOME: temp, FERONAVI_URL: base, FERONAVI_TOKEN: token } });
     const client = new Client({ name: "published-npx-docker-acceptance", version: "1.0.0" });
     clients.push(client); await client.connect(transport, { timeout: 60000 }); return client;
   }
@@ -122,6 +123,10 @@ try {
   const readOnly = await connect(credentials[1].token);
   const denied = await call(readOnly, "workitem.create", { projectId: projectRow.id, type: "TASK", title: "只读不得写入" }, true);
   check("只读 API Key 经发布 npx 包拒绝写入", denied.result.isError && denied.data.code === "FORBIDDEN");
+  const defaultClient = await connect(credentials[0].token, null);
+  check("默认 npx 入口启用 Code Mode v1", defaultClient.getServerVersion()?.name === "feronavi-code" && defaultClient.getServerCapabilities()?.experimental?.feronaviCodeMode?.version === 1);
+  check("默认 Code Mode 工具目录完整", JSON.stringify((await defaultClient.listTools()).tools.map(tool => tool.name).sort()) === JSON.stringify(["code.commit", "code.execute", "code.search"]));
+  check("默认 Code Mode 可读取使用指南", (await defaultClient.readResource({ uri: "feronavi://code/guide" })).contents.length === 1);
   await json(`/tokens/${credentials[0].row.id}`, { method: "DELETE", body: "{}" });
   await assert.rejects(() => call(client, "whoami", {}));
   check("Docker 吊销 API Key 后发布 npx 连接立即失效", true);

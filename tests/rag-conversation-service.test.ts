@@ -8,8 +8,14 @@ import type { RagProject } from "../src/shared/rag.ts";
 import type { RagChatResult } from "../src/shared/rag.ts";
 
 const state = vi.hoisted(() => ({ conversations: new Map<string, ConversationRow>(), messages: new Map<string, MessageRow>(), projects: [] as RagProject[], deniedPages: new Set<string>(), chat: vi.fn(), publish: vi.fn(), loadActor: vi.fn(), currentActor: undefined as Actor | null | undefined, requiredGrant: undefined as string | undefined, sequence: Promise.resolve() }));
+const codeStore = vi.hoisted(() => ({ validate: vi.fn(), discard: vi.fn() }));
+const accessGuard = vi.hoisted(() => vi.fn(async (..._args: unknown[]) => {}));
+vi.mock("../src/server/services/assistant-access.ts", () => ({ assertAssistantReplyReadable: accessGuard, refreshAssistantToken: async (token: unknown) => token }));
 vi.mock("../src/server/services/workspace-events.service.ts", () => ({ publishWorkspaceInvalidation: state.publish }));
 vi.mock("../src/server/auth/actor-loader.ts", () => ({ loadActor: state.loadActor }));
+// This suite isolates message storage; real Code Mode plan invalidation is covered by the isolated assistant e2e.
+vi.mock("../src/server/repos/code-mode.repo.ts", () => ({ discardAssistantMessagePlans: async () => {}, validateAssistantExecutions: codeStore.validate, discardAssistantPlans: codeStore.discard }));
+vi.mock("../src/server/services/code-mode-access.ts", () => ({ assistantCodeScope: (id: string, token?: { tokenId: string }) => `${id}:${token?.tokenId ?? "cookie"}` }));
 vi.mock("../src/server/services/rag.service.ts", () => ({ listRagProjects: async (_actor: unknown, allowed?: string[]) => state.projects.filter(p => !allowed?.length || allowed.includes(p.id)), chatRag: state.chat }));
 vi.mock("../src/server/services/wiki.service.ts", () => ({ getPage: async (actor: Actor, id: string) => { if (state.deniedPages.has(id) || (state.requiredGrant && !actor.grants?.some(grant => grant.scopeId === state.requiredGrant))) throw new DomainError("FORBIDDEN", "无权访问"); return { projectId: state.projects[0]?.id }; } }));
 vi.mock("../src/server/repos/rag-conversation.repo.ts", () => ({
@@ -35,6 +41,67 @@ const reply = (): RagChatResult => ({ ok: true, answer: "服务器答案", citat
 const input = () => ({ requestId: randomUUID(), question: "第一个问题" });
 beforeEach(() => { state.conversations.clear(); state.messages.clear(); state.projects = [project]; state.deniedPages.clear(); state.chat.mockReset(); state.chat.mockResolvedValue(reply()); state.publish.mockReset(); state.sequence = Promise.resolve(); state.currentActor = undefined; state.requiredGrant = undefined; state.loadActor.mockReset(); state.loadActor.mockImplementation(async (memberId: string) => state.currentActor === undefined ? { ...actor, memberId } : state.currentActor); });
 describe("持久RAG会话服务", () => {
+  it("新会话省略模式时保存Tools，显式Code及历史会话保持原模式", async () => {
+    const normal = await service.createConversation(actor, {});
+    expect(normal.toolMode).toBe("tools");
+    expect((await service.getConversation(actor, normal.id)).conversation.toolMode).toBe("tools");
+    const code = await service.createConversation(actor, { toolMode: "code" });
+    expect(code.toolMode).toBe("code");
+    await service.updateConversation(actor, code.id, { title: "多步任务" });
+    expect((await service.getConversation(actor, code.id)).conversation.toolMode).toBe("code");
+  });
+  it("服务端确认回执单独进入续接状态，不要求用户再次填写结果ID，也不传递完整敏感结果", async () => {
+    const c = await service.createConversation(actor, {});
+    const first = await service.sendMessage(actor, c.id, input());
+    const row = state.messages.get(first.message.id)!;
+    row.reply = { ...reply(), actions: [{ id: randomUUID(), toolName: "workitem.create", projectId: project.id, targetId: null, expectedVersion: null,
+      parameters: { title: "父任务", credentialRef: "不要注入", contentBase64: "不要注入" }, status: "confirmed", createdAt: new Date().toISOString(), expiresAt: new Date().toISOString(),
+      result: { observedAt: new Date().toISOString(), resources: [{ kind: "workItem", id: pageId }], value: { id: pageId, title: "父任务", secret: "不要注入" } } }] };
+    await service.sendMessage(actor, c.id, { ...input(), question: "继续创建子任务" });
+    const continuation = state.chat.mock.calls.at(-1)![4].continuation;
+    expect(continuation.actions).toEqual([expect.objectContaining({ toolName: "workitem.create", status: "confirmed", result: expect.objectContaining({ identity: { id: pageId, title: "父任务" } }) })]);
+    expect(JSON.stringify(continuation)).not.toContain("不要注入");
+    accessGuard.mockImplementation(async (_actor, reply, _ids, token) => {
+      if (token && (reply as RagChatResult).actions?.length) throw new DomainError("FORBIDDEN", "令牌已撤销该工具", null);
+    });
+    await service.sendMessage(actor, c.id, input(), undefined, { token: { tokenId: "limited", projectWhitelist: [] } as never });
+    expect(state.chat.mock.calls.at(-1)![4].continuation.actions).toEqual([]);
+    accessGuard.mockReset();
+    state.projects = [];
+    await service.sendMessage(actor, c.id, input());
+    expect(state.chat.mock.calls.at(-1)![4].continuation.actions).toEqual([]);
+  });
+  it("最终权限复核抛错时仍保存已消耗计量，不保存受保护答案或证据", async () => {
+    state.chat.mockImplementation(async (_actor, _input, _allowed, _guard, options) => {
+      await options.usage({ inputTokens: 7, outputTokens: 3, cachedInputTokens: 0, totalTokens: 10, outcome: "completed" });
+      throw new DomainError("FORBIDDEN", "机密答案不能返回", null);
+    });
+    const c = await service.createConversation(actor, {});
+    const result = await service.sendMessage(actor, c.id, input());
+    expect(result.message).toMatchObject({ status: "failed", reply: { ok: false, answer: null, citations: [], usage: { inputTokens: 7, outputTokens: 3, totalTokens: 10, complete: true } } });
+    expect(JSON.stringify(result)).not.toContain("机密答案");
+  });
+  it("消息保存前准备计划已失效时终结为failed，不留下pending消息或确认卡", async () => {
+    const c = await service.createConversation(actor, {});
+    const link = { requestId: randomUUID(), executionId: randomUUID(), plan: null };
+    codeStore.validate.mockRejectedValueOnce(new DomainError("CONFLICT", "执行计划已失效", null));
+    state.chat.mockResolvedValue({ ...reply(), codeExecutions: [link] });
+    const result = await service.sendMessage(actor, c.id, input());
+    expect(result.message).toMatchObject({ status: "failed", reply: null });
+    expect([...state.messages.values()].every(message => message.status !== "pending")).toBe(true);
+  });
+  it("消息保存前计划冲突仍保留模型消耗，清空正文、来源和计划", async () => {
+    const c = await service.createConversation(actor, {});
+    codeStore.validate.mockRejectedValueOnce(new DomainError("CONFLICT", "执行计划已失效", null));
+    state.chat.mockImplementation(async (_actor, _input, _allowed, _guard, options) => {
+      await options.usage({ inputTokens: 11, outputTokens: 4, cachedInputTokens: 0, totalTokens: 15, outcome: "completed" });
+      return { ...reply(), codeExecutions: [{ requestId: randomUUID(), executionId: randomUUID(), plan: null }] };
+    });
+    const result = await service.sendMessage(actor, c.id, input());
+    expect(result.message).toMatchObject({ status: "failed", reply: { ok: false, answer: null, citations: [], scope: { projectIds: [], projectCount: 0 }, usage: { totalTokens: 15, complete: true } } });
+    expect(result.message.reply?.codeExecutions).toBeUndefined();
+    expect(JSON.stringify(result)).not.toContain("秘密");
+  });
   it("会话和消息变更只发布所有者缓存定位，幂等发送不重复发布", async () => {
     const c = await service.createConversation(actor, { projectId: project.id });
     const event = { domain: "ragConversation", resourceType: "RAG_CONVERSATION", resourceId: c.id, memberId: actor.memberId };

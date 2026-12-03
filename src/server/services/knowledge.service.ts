@@ -28,12 +28,11 @@ import * as projectRepo from "../repos/project.repo.ts";
 import { getSettingRaw } from "./setting.service.ts";
 import * as wiki from "./wiki.service.ts";
 import { visiblePageCondition } from "./wiki.service.ts";
-import { addUsage, canStartIndexing } from "./ai-config.service.ts";
+import { canStartIndexing } from "./ai-config.service.ts";
 
 export const EMBEDDING_DIM = 1024;
 
 /** 三次45s对话尝试加退避仍低于会话pending的3分钟回收窗口。 */
-const AI_TIMEOUT_MS = 30_000;
 const CHAT_TIMEOUT_MS = 45_000;
 const CHUNK_MAX_CHARS = 1200;                // 按字符切，近似 token
 const ACTIVE_GEN_KEY = "knowledge.active_generation";
@@ -98,74 +97,18 @@ export function chunkMarkdown(content: string): Chunk[] {
 
 // ── BYOK 配置与调用 ─────────────────────────────────────────
 
-export interface AiConfig { baseUrl: string; apiKey: string; model: string; dimensions: number }
-
-/** 读 BYOK 配置；未配置返回 null（**不是错误**） */
+export type AiConfig = import("./ai-effective-config.service.ts").EffectiveEmbeddingConfig;
 export async function loadAiConfig(): Promise<AiConfig | null> {
-  const enabled = (await getSettingRaw("ai.enabled")) as boolean | null;
-  if (enabled === false) return null;
-  const baseUrl = (await getSettingRaw("ai.baseUrl")) as string | null;
-  const model = (await getSettingRaw("ai.model")) as string | null;
-  if (!baseUrl || !model) return null;
-  const key = (await getSettingRaw("ai.apiKey")) as string | null;
-  const dimRaw = (await getSettingRaw("ai.dimensions")) as number | string | null;
-  const dimensions = Number(dimRaw ?? EMBEDDING_DIM);
-  if (dimensions !== EMBEDDING_DIM) {
-    // 规范：非 1024 维模型必须在设置阶段被拒绝
-    throw new DomainError("VALIDATION",
-      `embedding 维度必须是 ${EMBEDDING_DIM}（当前配置为 ${dimensions}）；维度与库内 vector(${EMBEDDING_DIM}) 必须一致`,
-      { dimensions });
-  }
-  return { baseUrl, apiKey: key ?? "", model, dimensions };
+ const {readEffectiveModel}=await import("./ai-effective-config.service.ts");
+ return await readEffectiveModel("embedding") as AiConfig|null;
+}
+export async function loadChatConfig(): Promise<import("./ai-effective-config.service.ts").EffectiveModelConfig|null> {
+ const {readEffectiveModel}=await import("./ai-effective-config.service.ts");
+ return readEffectiveModel("chat");
 }
 
-/** 对话模型配置（与 embedding 分开；未配置返回 null） */
-export async function loadChatConfig(): Promise<{ baseUrl: string; apiKey: string; model: string } | null> {
-  const baseUrl = (await getSettingRaw("ai.chatBaseUrl")) as string | null;
-  const model = (await getSettingRaw("ai.chatModel")) as string | null;
-  if (!baseUrl || !model) return null;
-  const apiKey = (await getSettingRaw("ai.chatApiKey")) as string | null;
-  return { baseUrl, apiKey: apiKey ?? "", model };
-}
-
-export interface EmbedResult { ok: boolean; vectors?: number[][]; reason?: string; tokens?: number }
-
-/**
- * 调 BYOK 的 embeddings 接口（OpenAI 兼容）。
- * **未配置 → `{ok:false, reason}` 而不抛错**（BYOK 是增强，不是前置条件）。
- */
-export async function embed(texts: string[], opts: { fetchImpl?: typeof fetch } = {}): Promise<EmbedResult> {
-  const cfg = await loadAiConfig();
-  if (!cfg) return { ok: false, reason: "未配置 AI（BYOK）" };
-  if (texts.length === 0) return { ok: true, vectors: [], tokens: 0 };
-
-  const fetchImpl: typeof fetch = (input, init) => safeOutboundFetch(String(input), init, opts.fetchImpl);
-  try {
-    const res = await fetchImpl(`${cfg.baseUrl.replace(/\/$/, "")}/embeddings`, {
-      method: "POST",
-      headers: { "content-type": "application/json", ...(cfg.apiKey ? { authorization: `Bearer ${cfg.apiKey}` } : {}) },
-      body: JSON.stringify({ model: cfg.model, input: texts }),
-      /**
-       * ⚠️ **必须带超时**：AI 供应商慢或挂死时，没有超时的 fetch 会让索引请求无限等待，
-       * 且挂起的 socket 会让进程无法退出（实测：e2e 套件跑完断言后不退出、被超时杀掉）。
-       */
-      signal: AbortSignal.timeout(AI_TIMEOUT_MS),
-    });
-    if (!res.ok) return { ok: false, reason: `模型服务返回 ${res.status}` };
-    const body = (await res.json()) as { data?: { embedding: number[] }[]; usage?: { total_tokens?: number } };
-    const vectors = (body.data ?? []).map((d) => d.embedding);
-    if (vectors.length !== texts.length) return { ok: false, reason: "模型返回的向量条数与输入不一致" };
-    for (const v of vectors) {
-      if (v.length !== EMBEDDING_DIM) {
-        // 早失败：不写库、不浪费配额，并把维度差说清楚
-        return { ok: false, reason: `模型返回 ${v.length} 维向量，与库内 vector(${EMBEDDING_DIM}) 不一致` };
-      }
-    }
-    return { ok: true, vectors, tokens: body.usage?.total_tokens ?? 0 };
-  } catch (e) {
-    return { ok: false, reason: `调用失败：${(e as Error).message}` };
-  }
-}
+export { embed, type EmbedResult } from "./ai-embedding.service.ts";
+import { embed } from "./ai-embedding.service.ts";
 
 // ── 索引任务 ────────────────────────────────────────────────
 
@@ -229,7 +172,7 @@ export async function withKnowledgeIndexLock<T>(run: () => Promise<T>): Promise<
  * 建切片并尽量写向量。**可重入**：按 `content_hash` 判重，同内容不重复产出；
  * 未配置 AI 时照常建切片（关键词检索可用），只是没有向量。
  */
-type IndexOptions = { generation?: number; activate?: boolean; skipEmbedding?: boolean };
+export type IndexOptions = { generation?: number; activate?: boolean; skipEmbedding?: boolean; config?: AiConfig | null; beforeEmbedding?: () => Promise<void> };
 
 export async function reindexPage(actor: Actor, pageId: string, mode: "INCREMENTAL" | "FULL" = "INCREMENTAL", options: IndexOptions = {}) {
   return withKnowledgeIndexLock(() => reindexPageAuthorized(actor, pageId, mode, false, undefined, options));
@@ -274,8 +217,8 @@ async function reindexPageAuthorized(actor: Actor, pageId: string, mode: "INCREM
     .where(eq(pageChunk.pageId, pageId)).orderBy(desc(pageChunk.generation));
   const known = new Map<string, string>();
   for (const row of existing) if (!known.has(row.h)) known.set(row.h, row.id);
-  const cfg = options.skipEmbedding ? null : await loadAiConfig();
-  const model = `${cfg?.model ?? "unknown"}-${EMBEDDING_DIM}`;
+  const cfg = options.skipEmbedding ? null : options.config === undefined ? await loadAiConfig() : options.config;
+  const model = cfg?.space ?? "unknown-1024";
 
   let processed = 0, reused = 0, failed = 0, embedded = 0;
   const insertedIds: string[] = [];
@@ -306,10 +249,9 @@ async function reindexPageAuthorized(actor: Actor, pageId: string, mode: "INCREM
   // 有 AI 配置就写向量；没有就跳过（关键词检索仍可用）
   let embedReason: string | null = null;
   if (insertedIds.length && !options.skipEmbedding) {
-    const r = await embed(pendingTexts);
+    await options.beforeEmbedding?.();
+    const r = await embed(pendingTexts, { config: cfg, memberId: actor.memberId, source: "INDEX" });
     if (r.ok && r.vectors) {
-      // 用量累加：原子 ON CONFLICT（并发下不丢计数）
-      await addUsage(actor.memberId, { tokens: r.tokens ?? 0, calls: 1 });
       for (let i = 0; i < insertedIds.length; i++) {
         const vec = r.vectors[i]!;
         await db.insert(chunkEmbedding).values({
@@ -338,7 +280,7 @@ async function reindexPageAuthorized(actor: Actor, pageId: string, mode: "INCREM
       `);
     });
   }
-  return { jobId: job!.id, generation, total: chunks.length, inserted: processed, reused, failed, embedded, embedReason, activeGeneration: await activeGeneration() };
+  return { jobId: job!.id, revisionId: rev.id, generation, total: chunks.length, inserted: processed, reused, failed, embedded, embedReason, activeGeneration: await activeGeneration() };
 }
 
 // ── 检索（无 key 也能用）──────────────────────────────────────
@@ -380,16 +322,27 @@ export interface ProjectKnowledgeHit extends KnowledgeHit { projectId: string; p
 
 /** 仅接受调用方已校验的项目范围；单次 embedding 在整个授权集合内排序。 */
 export async function searchKnowledgeInProjects(actor: Actor, projectIds: string[], q: string, limit = 10): Promise<{ mode: "vector" | "keyword"; hits: ProjectKnowledgeHit[]; note?: string }> {
+ const {beginAiCall,settleAiCall}=await import("./ai-usage.service.ts");
+ const {currentAiMetering}=await import("./ai-metering.ts");
+ const {emptyAiUsage,modelSnapshot}=await import("../../shared/ai-usage.ts");
+ const context=currentAiMetering();
+ const id=await beginAiCall({memberId:actor.memberId,requestId:context?.requestId,kind:"RETRIEVAL",source:context?.source??"KNOWLEDGE",mode:context?.mode,snapshot:modelSnapshot({baseUrl:"",model:""})});
+ let status:"SUCCEEDED"|"FAILED"="FAILED";
+ try {const result=await searchKnowledgeSnapshot(actor,projectIds,q,limit);status="SUCCEEDED";return result;}
+ finally {await settleAiCall(id,{...emptyAiUsage(),status,errorCode:status==="FAILED"?"RETRIEVAL_FAILED":undefined});}
+}
+async function searchKnowledgeSnapshot(actor: Actor, projectIds: string[], q: string, limit = 10): Promise<{ mode: "vector" | "keyword"; hits: ProjectKnowledgeHit[]; note?: string }> {
   if (!projectIds.length) return { mode: "keyword", hits: [], note: "没有可访问的非归档项目" };
   const visible = await visiblePageCondition(actor);
-  const gen = await activeGeneration();
+  const cfg = await loadAiConfig().catch(() => null);
+  const gen = cfg?.generation ?? await activeGeneration();
   const withPaths = async (hits: ProjectKnowledgeHit[]) => {
     const paths = await visibleDocumentPaths(projectIds, visible, hits.map(hit => hit.pageId));
     return hits.map(hit => ({ ...hit, directoryPath: paths.get(hit.pageId) ?? "" }));
   };
 
   // 检索计数与超限无关：规范要求超限不阻断检索（这是读行为）
-  await addUsage(actor.memberId, { queries: 1 });
+
 
   /**
    * 关键词检索。
@@ -441,12 +394,11 @@ export async function searchKnowledgeInProjects(actor: Actor, projectIds: string
     })));
   };
 
-  const cfg = await loadAiConfig().catch(() => null);
   if (!cfg) {
     // 未配置 AI：**这不是错误**，退化为关键词（BYOK 是增强不是前置条件）
     return { mode: "keyword", hits: await keyword(), note: "未配置 AI（BYOK），已退化为关键词检索" };
   }
-  const qv = await embed([q]);
+  const qv = await embed([q], { config: cfg, memberId: actor.memberId });
   if (!qv.ok || !qv.vectors?.[0]) {
     return { mode: "keyword", hits: await keyword(), note: `向量检索不可用（${qv.reason}），已退化为关键词检索` };
   }
@@ -461,7 +413,7 @@ export async function searchKnowledgeInProjects(actor: Actor, projectIds: string
     .innerJoin(project, eq(project.id, page.projectId))
     .where(and(
       inArray(page.projectId, projectIds), effectiveChunkGeneration(gen),
-      eq(chunkEmbedding.model, `${cfg.model}-${EMBEDDING_DIM}`),
+      eq(chunkEmbedding.model, cfg.space),
       eq(pageChunk.revisionId, page.currentRevisionId),
       searchablePage(), visible,
     ))
@@ -583,6 +535,12 @@ export async function generateKnowledgeAnswer(actor: Actor, question: string, hi
     }
     // 在异常转换之外运行，取消/删除/失权不能被当成供应商临时故障重试。
     await beforeAttempt?.();
+    const {beginAiCall,settleAiCall}=await import("./ai-usage.service.ts");
+    const {currentAiMetering}=await import("./ai-metering.ts");
+    const {emptyAiUsage,modelSnapshot,normalizeAiUsage}=await import("../../shared/ai-usage.ts");
+    const metering=currentAiMetering();
+    const callId=await beginAiCall({memberId:actor.memberId,requestId:metering?.requestId,kind:"CHAT",source:metering?.source??"KNOWLEDGE",mode:metering?.mode,snapshot:modelSnapshot(cfg)});
+    let meter=emptyAiUsage(),callStatus:"SUCCEEDED"|"FAILED"="FAILED";
     try {
     const res = await safeOutboundFetch(`${cfg.baseUrl.replace(/\/$/, "")}/chat/completions`, {
       method: "POST",
@@ -604,7 +562,8 @@ export async function generateKnowledgeAnswer(actor: Actor, question: string, hi
     }
     const body = (await res.json()) as { choices?: { message?: { content?: string } }[]; usage?: { total_tokens?: number } };
     const answer = body.choices?.[0]?.message?.content ?? null;
-    await addUsage(actor.memberId, { tokens: body.usage?.total_tokens ?? 0, calls: 1 });
+    meter=normalizeAiUsage(body.usage);
+    callStatus="SUCCEEDED";
     return { ok: true, answer };
     } catch (e) {
       const error = e as Error;
@@ -612,7 +571,7 @@ export async function generateKnowledgeAnswer(actor: Actor, question: string, hi
       const transient = error.name === "TimeoutError" || (error instanceof TypeError && (/fetch failed|failed to fetch|network|socket/i.test(error.message) || ["UND_ERR_SOCKET", "ECONNRESET", "ETIMEDOUT", "UND_ERR_HEADERS_TIMEOUT", "UND_ERR_BODY_TIMEOUT"].includes(causeCode ?? "")));
       if (attempt < 2 && transient) continue;
       return { ok: false, answer: null, note: `调用失败：${error.message}${attempt ? `（已自动重试 ${attempt} 次）` : ""}` };
-    }
+    } finally { await settleAiCall(callId,{...meter,status:callStatus,errorCode:callStatus==="FAILED"?"PROVIDER_REQUEST_FAILED":undefined}); }
   }
   throw new Error("对话尝试次数异常");
 }

@@ -6,7 +6,7 @@ import { resolve, dirname } from 'node:path';
 const output = resolve(process.argv[2] ?? '.cache/source-package/feronavi-source.tar.gz');
 // Keep this explicit: newly added plans, reviews and agent files are private by default.
 const publicFiles = new Set([
-  'README.md', 'README.en.md', 'CHANGELOG.md', 'UPGRADING.md', 'LICENSE', 'NOTICE', 'SECURITY.md',
+  'README.md', 'README.en.md', 'CHANGELOG.md', 'UPGRADING.md', 'CODE_MODE.md', 'LICENSE', 'NOTICE', 'SECURITY.md',
   'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'index.html',
   'Dockerfile', 'compose.yaml', 'compose.ci.yaml', 'compose.dev.yaml', 'compose.source.yaml',
   'tsconfig.json', 'tsconfig.server.json', 'vite.config.ts', 'vitest.config.ts',
@@ -23,6 +23,10 @@ const sourceDirectory = /^(src|tests|scripts|drizzle|docker|public|packages|patc
 const excluded = /(?:^|\/)(?:\.cache|\.git|node_modules|dist(?:-server)?|data|logs|\.claude|\.codex|\.agents)(?:\/|$)|(?:^|\/)\.env(?:\.|$)|(?:^|\/)(?:AGENTS|AGENT_RULES|CLAUDE|CONTRIBUTING|CLA)\.md$/;
 const credentialPath = /(?:^|\/)secrets(?:\/|$)|\.(?:pem|key)$/i;
 const names = [...new Set(execFileSync('git', ['ls-files', '-c', '-o', '--exclude-standard', '-z'], { encoding: 'utf8' }).split('\0').filter(Boolean))]
+  .filter(name => {
+    try { lstatSync(name); return true; }
+    catch (error) { if (error.code === 'ENOENT') return false; throw error; }
+  })
   .filter(name => publicFiles.has(name) || sourceDirectory.test(name))
   .filter(name => !excluded.test(name) || name === '.env.example')
   .filter(name => !credentialPath.test(name))
@@ -36,8 +40,8 @@ if (names.includes('src/server/app.ts')) {
     'src/server/application/capabilities/tools.ts', 'src/server/services/assistant-tools.ts',
     'src/server/services/collab-document.service.ts', 'src/server/services/system-backup/registry.ts',
     'src/server/routes/system-backups.ts', 'drizzle/meta/_journal.json',
-    'docker/db/Dockerfile', 'docker/db/NOTICE.alpine', 'docker/db/libxml2/APKBUILD',
-    'docker/db/libxml2/security-backports.json', 'patches/postgres@3.4.9.patch',
+    'docker/db/Dockerfile', 'docker/db/NOTICE.alpine', 'docker/db/libxml2/alpine-package.json',
+    'docker/db/licenses/libxml2-Copyright', 'CODE_MODE.md', 'patches/postgres@3.4.9.patch',
     'public/THIRD_PARTY_NOTICES.txt', 'public/licenses/shadcn-ui-LICENSE.txt',
     'src/db/migrate-cli.ts', 'scripts/build-tools/mermaid-parser-grammars.ts',
   ];

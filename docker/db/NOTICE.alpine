@@ -51,11 +51,12 @@ pgvector-LICENSE、zhparser-COPYRIGHT、scws-COPYING。
 本目录 LICENSE 为项目整体 AGPL-3.0-only 许可证。
 
 
-libxml2 2.13.9 + Feronavi security revision 3
--------------------------------------------
+libxml2 2.13.9-r5 或更高安全修订（Alpine 官方包）
+-----------------------------------------------
 许可证：MIT
-说明：保留 Alpine 3.24 的 CVE-2026-6732 修复，回移上游六项安全修复，
-      保留 libxml2.so.2 ABI，使 PostgreSQL、libxslt、LLVM 使用同一个修复库。
-      原始源码、补丁上游提交和校验和见随镜像的 security/libxml2-backports.json。
+说明：使用 Alpine 3.24 官方签名 APK，保留 libxml2.so.2 ABI，
+      PostgreSQL、libxslt、LLVM 共用同一安全修复库。
+      构建时验证官方签名，记录实际 APK、安装版本及运行库 SHA256。
+      版本下限与上游来源见 security/libxml2-alpine-package.json。
 完整版权与许可见 licenses/libxml2-Copyright。
 源码：https://gitlab.gnome.org/GNOME/libxml2

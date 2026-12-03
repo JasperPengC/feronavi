@@ -55,6 +55,17 @@ export interface TokenContext {
   tier: Tier;
   projectWhitelist: string[];
   tokenId: string;
+  /** Trusted transport IP for checks while a request is running; never a script parameter. */
+  requestIp?: string | null;
+}
+
+export async function refreshTokenContext(token: TokenContext): Promise<TokenContext> {
+  const [row] = await db.select().from(apiToken).where(eq(apiToken.id, token.tokenId)).limit(1);
+  if (!row || row.memberId !== token.memberId || row.revokedAt
+    || (row.expiresAt && row.expiresAt.getTime() <= Date.now())
+    || !ipAllowed(token.requestIp ?? null, (row.allowedIpCidrs ?? []) as string[]))
+    throw new DomainError("FORBIDDEN", "令牌已失效", null);
+  return { ...token, tier: row.tier as Tier, projectWhitelist: (row.projectWhitelist ?? []) as string[] };
 }
 
 /** 创建（返回明文一次）。仅本人可建：权限 apikey:manage_own */
@@ -136,6 +147,7 @@ export async function authenticateToken(rawToken: string, ip: string | null): Pr
       tier: row.tier as Tier,
       projectWhitelist: (row.projectWhitelist ?? []) as string[],
       tokenId: row.id,
+      requestIp: ip,
     },
   };
 }

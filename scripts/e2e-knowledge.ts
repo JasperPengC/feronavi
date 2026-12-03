@@ -54,8 +54,9 @@ try {
   ok("未配置 AI 时 embed 返回 ok:false 而不抛错", emb.ok === false && /未配置/.test(emb.reason ?? ""), JSON.stringify(emb));
 
   const pg = await wiki.createPage(admin, pid, { title: "部署指南", content: md });
+  const [initialChunks]=await sql<{n:number}[]>`select count(*)::int n from page_chunk where page_id=${pg!.id}`;
   const idx1 = await knowledge.reindexPage(admin, pg!.id);
-  ok("无 AI 配置也能建索引（切片照建）", idx1.inserted === 3 && idx1.failed === 0, JSON.stringify(idx1));
+  ok("无 AI 配置也能建索引（切片照建）", idx1.inserted + idx1.reused === 3 && idx1.failed === 0, JSON.stringify(idx1));
   ok("索引任务标记 embedReason 为未配置（不假装有向量）", /未配置/.test(idx1.embedReason ?? ""), String(idx1.embedReason));
   const kw = await knowledge.searchKnowledge(admin, pid, "反向代理");
   ok("**无 key 时检索仍可用**（退化为关键词）", kw.mode === "keyword" && kw.hits.length >= 1, JSON.stringify(kw).slice(0, 90));
@@ -72,7 +73,7 @@ try {
   const idx3 = await knowledge.reindexPage(admin, pg!.id, "FULL");
   ok("FULL 模式强制重建", idx3.inserted === 3, JSON.stringify(idx3));
   const chunkCount = await sql<{ n: number }[]>`select count(*)::int as n from page_chunk where page_id = ${pg!.id}`;
-  ok("四次重建各保留完整三切片快照，当前预览只有三片", chunkCount[0]!.n === 12 && (await knowledge.listPageChunks(admin, pg!.id)).chunks.length === 3, String(chunkCount[0]!.n));
+  ok("四次重建各保留完整三切片快照，当前预览只有三片", chunkCount[0]!.n === initialChunks!.n + 12 && (await knowledge.listPageChunks(admin, pg!.id)).chunks.length === 3, String(chunkCount[0]!.n));
 
   // ── 生效代：只有成功才切换 ──
   const gen1 = idx3.activeGeneration;

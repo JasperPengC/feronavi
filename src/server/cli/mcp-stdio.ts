@@ -11,6 +11,16 @@ import { bootstrapBusinessEffects } from "../application/bootstrap-business-effe
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { buildMcpServer } from "../mcp/server.ts";
 import { authenticateToken } from "../services/token.service.ts";
+import { buildCodeMcpServer } from "../mcp/code-server.ts";
+import { tokenCodeAccess } from "../services/code-mode-access.ts";
+import { assertToolPolicyAllowed } from "../services/mcp-client.service.ts";
+import { ALL_TOOLS } from "../application/capabilities/tools.ts";
+
+const mode = process.env.FERONAVI_MODE ?? "code";
+if (mode !== "tools" && mode !== "code") {
+  process.stderr.write("[feronavi-mcp] FERONAVI_MODE 必须为 tools 或 code\n");
+  process.exit(1);
+}
 
 const raw = process.env.FERONAVI_TOKEN ?? "";
 if (!raw) {
@@ -25,6 +35,9 @@ if (!auth) {
 }
 
 await bootstrapBusinessEffects();
-const server = buildMcpServer({ actor: auth.actor, token: auth.ctx });
+const context = { actor: auth.actor, token: auth.ctx };
+const server = mode === "code"
+  ? buildCodeMcpServer(await tokenCodeAccess(context, ALL_TOOLS), name => assertToolPolicyAllowed(auth.ctx.tokenId, name))
+  : buildMcpServer(context);
 await server.connect(new StdioServerTransport());
 process.stderr.write(`[feronavi-mcp] 已连接：${auth.actor.name}（档位 ${auth.ctx.tier}）\n`);

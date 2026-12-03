@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+vi.mock('../src/server/services/ai-usage.service.ts',()=>({beginAiCall:async()=>"call",settleAiCall:async()=>{}}));
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { Actor } from "../src/server/permission/actor.ts";
@@ -14,7 +15,16 @@ const mocks = vi.hoisted(() => {
   };
 });
 vi.mock("../src/db/index.ts", () => ({ db: {}, sql: {} }));
+vi.mock("../src/server/auth/actor-loader.ts", () => ({ loadActor: async () => actor }));
+vi.mock("../src/server/services/token.service.ts", async importOriginal => ({
+  ...await importOriginal<typeof import("../src/server/services/token.service.ts")>(),
+  refreshTokenContext: async (token: unknown) => token,
+}));
 vi.mock("../src/server/services/mcp-client.service.ts", () => ({ recordToolCall: async () => {}, assertToolPolicyAllowed: async () => {} }));
+vi.mock("../src/server/repos/project.repo.ts", () => ({
+  listVisible: async () => ({ rows: [{ id: mocks.item.projectId, key: "P", name: "Project" }], total: 1 }),
+  findById: async (id: string) => ({ id }), isVisibleTo: async () => true,
+}));
 vi.mock("../src/server/services/mcp-resource.service.ts", () => ({ projectForMcpResource: async () => mocks.item.projectId }));
 vi.mock("../src/server/services/work-item.service.ts", () => ({ getWorkItem: async () => mocks.item, transitionWorkItem: mocks.transition }));
 vi.mock("../src/server/services/comment.service.ts", () => ({ listComments: mocks.comments }));

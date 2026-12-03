@@ -57,6 +57,12 @@ export async function assertToolPolicyAllowed(tokenId: string, toolName: string)
     throw new DomainError("FORBIDDEN", `工具「${toolName}」已被管理员策略禁用（DENY 优先于令牌档位）`, { tool: toolName });
   }
 }
+/** Catalogue filtering uses one current snapshot; actual invocations still recheck each tool. */
+export async function deniedMcpTools(tokenId: string): Promise<Set<string>> {
+  const rows = await db.select({ name: mcpToolPolicy.toolName }).from(mcpToolPolicy)
+    .where(and(eq(mcpToolPolicy.tokenId, tokenId), eq(mcpToolPolicy.effect, "DENY")));
+  return new Set(rows.map(row => row.name));
+}
 
 export interface McpClientView {
   id: string; tokenId: string; tokenName: string; tier: string;

@@ -64,17 +64,18 @@ try {
     execFileSync("docker", ["exec", container!, "dpkg", "--compare-versions", line!.split("\t")[1]!, "ge", minimum!], { stdio: "pipe" });
   }
   if (alpine) {
-    execFileSync("docker", ["exec", container!, "apk", "info", "-e", "libxml2=2.13.9-r3"], { stdio: "pipe" });
     const securityRoot = "/usr/share/doc/feronavi/security";
-    const manifest = JSON.parse(execFileSync("docker", ["exec", container!, "cat", `${securityRoot}/libxml2-backports.json`], { encoding: "utf8" }));
-    assert.equal(manifest.upstreamVersion, "2.13.9");
-    assert.equal(manifest.feronaviRevision, 3);
-    assert.deepEqual(manifest.backports.map((row: { cve: string }) => row.cve).sort(), ["CVE-2026-74860", "CVE-2026-86138", "CVE-2026-86140", "CVE-2026-86142", "CVE-2026-86143", "CVE-2026-86144"]);
-    for (const patch of [...manifest.backports, ...manifest.preservedAlpinePatches]) {
-      assert.match(patch.patch, /^CVE-\d+-\d+[-a-z]*\.patch$/u);
-      const content = execFileSync("docker", ["exec", container!, "cat", `${securityRoot}/libxml2-patches/${patch.patch}`]);
-      assert.equal(createHash("sha512").update(content).digest("hex"), patch.sha512, `实际分发补丁 ${patch.patch}`);
-    }
+    const manifest = JSON.parse(execFileSync("docker", ["exec", container!, "cat", `${securityRoot}/libxml2-alpine-package.json`], { encoding: "utf8" }));
+    assert.equal(manifest.distribution, "Alpine 3.24");
+    assert.equal(manifest.minimumVersion, "2.13.9-r5");
+    assert.equal(manifest.customBackports, false);
+    const xmlVersion = execFileSync("docker", ["exec", container!, "cat", `${securityRoot}/libxml2-version`], { encoding: "utf8" }).trim();
+    assert.match(xmlVersion, /^\d+\.\d+\.\d+-r\d+$/u);
+    execFileSync("docker", ["exec", container!, "apk", "info", "-e", `libxml2=${xmlVersion}`], { stdio: "pipe" });
+    const comparison = execFileSync("docker", ["exec", container!, "apk", "version", "-t", xmlVersion, manifest.minimumVersion], { encoding: "utf8" }).trim();
+    assert.ok(comparison === "=" || comparison === ">", "运行库须满足官方安全版本下限");
+    const apkHash = execFileSync("docker", ["exec", container!, "cat", `${securityRoot}/libxml2-apk.sha256`], { encoding: "utf8" }).trim();
+    assert.match(apkHash, /^[a-f0-9]{64}\s+\/out\/apks\/libxml2-[\d.a-z-]+\.apk$/u);
     const library = execFileSync("docker", ["exec", container!, "cat", "/usr/lib/libxml2.so.2"], { maxBuffer: 8 * 1024 * 1024 });
     const actualHash = createHash("sha256").update(library).digest("hex");
     const expectedHash = execFileSync("docker", ["exec", container!, "cat", `${securityRoot}/libxml2-binary.sha256`], { encoding: "utf8" }).split(/\s+/u)[0];
@@ -82,7 +83,7 @@ try {
     const packageHash = execFileSync("docker", ["exec", container!, "cat", `${securityRoot}/libxml2-from-apk.sha256`], { encoding: "utf8" }).split(/\s+/u)[0];
     assert.equal(actualHash, packageHash, "运行库与签名APK实际安装产物一致");
     const owner = execFileSync("docker", ["exec", container!, "apk", "info", "-W", "/usr/lib/libxml2.so.2"], { encoding: "utf8" });
-    assert.match(owner, /libxml2-2\.13\.9-r3/u);
+    assert.ok(owner.includes(`libxml2-${xmlVersion}`), "运行库由记录的官方APK管理");
     const bindir = execFileSync("docker", ["exec", container!, "pg_config", "--bindir"], { encoding: "utf8" }).trim();
     for (const consumer of [`${bindir}/postgres`, "/usr/lib/libxslt.so.1", "/usr/lib/libLLVM.so.21.1"]) {
       const linkage = execFileSync("docker", ["exec", container!, "ldd", consumer], { encoding: "utf8" });
@@ -90,7 +91,7 @@ try {
     }
     const names = new Set(execFileSync("docker", ["exec", container!, "apk", "info"], { encoding: "utf8" }).split("\n"));
     for (const absent of ["acl", "acl-libs", "sqlite", "sqlite-libs", "py3-libxml2"]) assert.ok(!names.has(absent), `运行层不分发 ${absent}`);
-    console.log(`PASS signed libxml2 r3; 8 distributed patch SHA512; installed library SHA256=${actualHash}; PostgreSQL/libxslt/LLVM share patched ABI; XML/XSLT; no ACL/SQLite/Python binding runtime packages`);
+    console.log(`PASS official Alpine libxml2 ${xmlVersion}; signed APK digest retained; installed library SHA256=${actualHash}; PostgreSQL/libxslt/LLVM share patched ABI; XML/XSLT; no ACL/SQLite/Python binding runtime packages`);
   }
   if (process.env.DB_IMAGE_EXPECT_NO_GPG === "1") {
     const names = alpine ? new Set(execFileSync("docker", ["exec", container!, "apk", "info"], { encoding: "utf8" }).split("\n")) : new Set(installed.split("\n").map(line => line.split("\t")[0]));

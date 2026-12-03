@@ -1,0 +1,31 @@
+// @vitest-environment node
+import { expect, it, vi } from "vitest";
+vi.mock('../src/server/services/ai-usage.service.ts',()=>({beginAiCall:async()=>"call",settleAiCall:async()=>{}}));
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { buildCodeMcpServer } from "../src/server/mcp/code-server.ts";
+import type { CodeAccess } from "../src/server/application/code-mode/types.ts";
+vi.mock("../src/server/application/code-mode/service.ts", () => ({ codeMode: { search: async () => ({ version: 1, candidates: [] }), readRequest: async () => { throw Error("secret"); } } }));
+it("Code MCP 握手版本明确且只开放三个工具", async () => {
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  const server = buildCodeMcpServer({principal:{memberId:"actor"}} as CodeAccess);
+  const client = new Client({ name: "test", version: "1" });
+  await server.connect(serverTransport); await client.connect(clientTransport);
+  expect(client.getServerCapabilities()?.experimental?.feronaviCodeMode).toMatchObject({ version: 1 });
+  expect((await client.listTools()).tools.map(tool => tool.name)).toEqual(["code.search", "code.execute", "code.commit"]);
+  expect(client.getInstructions()).toContain("脚本结果不等于已经向用户答复");
+  expect(client.getInstructions()).toMatch(/最终.*正文/u);
+  const guide = await client.readResource({ uri: "feronavi://code/guide" });
+  expect((guide.contents[0] as { text: string }).text).toBe(client.getInstructions());
+  const searched = await client.callTool({ name: "code.search", arguments: {} });
+  expect(searched.isError).not.toBe(true);
+  const bad = await client.callTool({ name: "code.commit", arguments: { userConfirmed: false } });
+  expect(bad.isError).toBe(true);
+  const error = await client.callTool({ name: "unknown", arguments: {} });
+  expect(error.isError).toBe(true);
+  expect(JSON.stringify(error)).not.toContain("secret");
+  await expect(client.readResource({ uri: "feronavi://code/requests/r1" })).rejects.toThrow("INTERNAL");
+  await expect(client.readResource({ uri: "feronavi://code/requests/r1" })).rejects.not.toThrow("secret");
+  await expect(client.readResource({ uri: "feronavi://code/plans/%zz" })).rejects.toThrow("VALIDATION");
+  await client.close(); await server.close();
+});

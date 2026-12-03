@@ -51,6 +51,7 @@ export const changeListSchema = z
 
 export interface RequirementImpactSnapshot {
   kind: ImpactKind;
+  /** @description 由kind指定类型的受影响对象ID；WORK_ITEM时为关联工作项ID，不是源需求ID。 */
   targetId: string;
   title: string;
   key: string | null;
@@ -98,11 +99,13 @@ export interface RequirementChangeDetail extends RequirementChangeSummary {
   stale: boolean;
 }
 export interface RequirementChangeContext {
+  /** @description 本次查询的源需求ID；impacts已经限定为该需求的当前影响集合。 */
   workItemId: string;
   projectId: string;
   workItemVersion: number;
   baseRevision: RequirementRevision;
   impactFingerprint: string;
+  /** @description 属于源需求的异构影响集合，按kind区分对象类型；统计WORK_ITEM数量时仅按kind筛选。 */
   impacts: RequirementImpactSnapshot[];
   canCreate: boolean;
 }

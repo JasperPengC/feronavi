@@ -40,6 +40,7 @@ const allowedSeedTables = [
   "workflow",
   "workflow_state",
   "workflow_transition",
+  "code_control",
 ];
 // 精确允许的本地安装事件；不能把整张audit_entry当作空表。
 export const SETUP_RESTORE_AUDIT_ACTIONS = [
@@ -86,6 +87,8 @@ export async function assertBusinessEmpty(): Promise<BusinessEmptyCheck> {
     if (table === "setup_state") {
       rows =
         await query`select count(*)::int as count from setup_state where initialized_at is not null`;
+    } else if (table === "code_control") {
+      rows = await query`select count(*)::int as count from code_control where id <> 'current'`;
     } else if (
       ["permission", "role", "role_permission", "project_status_def"].includes(
         table,

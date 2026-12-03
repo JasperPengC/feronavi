@@ -152,6 +152,10 @@ jobs:
         run: pnpm test:assistant-business
       - name: 产品整改故障与并发门禁
         run: pnpm test:product-regressions
+      - name: Code Mode、模型统计补记与向量变更隔离回归
+        run: pnpm test:ai-release
+      - name: 新业务与 AI 调用账本完整备份恢复
+        run: pnpm test:system-backup-full
       - name: 产品开发测试独立身份交接、并发与撤权
         run: pnpm test:team-handoff
       - name: 已发布0.2.1及历史迁移升级、失败回滚与幂等
@@ -185,12 +189,22 @@ jobs:
             org.opencontainers.image.version=${{ steps.candidate_meta.outputs.version }}
           cache-from: type=gha,scope=app
           cache-to: type=gha,scope=app,mode=max
-      - name: 导出本次应用与数据库镜像供OS扫描
+      - name: 构建带系统安全更新的缓存镜像
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/cache/Dockerfile
+          load: true
+          tags: feronavi-cache:ci
+          cache-from: type=gha,scope=cache
+          cache-to: type=gha,scope=cache,mode=max
+      - name: 导出本次应用、数据库和缓存镜像供OS扫描
         id: container_os_inputs
         run: |
           mkdir -p "$RUNNER_TEMP/container-os-inputs" "$RUNNER_TEMP/trivy-cache" container-vulnerability-reports
           docker save --output "$RUNNER_TEMP/container-os-inputs/database.tar" feronavi-db:ci
           docker save --output "$RUNNER_TEMP/container-os-inputs/application.tar" feronavi-app:ci
+          docker save --output "$RUNNER_TEMP/container-os-inputs/cache.tar" feronavi-cache:ci
       - name: 缓存Trivy漏洞数据库
         id: trivy_cache
         uses: actions/cache/restore@v4
@@ -199,10 +213,10 @@ jobs:
           path: ${{ runner.temp }}/trivy-cache
           key: trivy-os-db-v1-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: trivy-os-db-v1-${{ runner.os }}-
-      - name: 扫描两镜像OS完整漏洞报告（含未修复项）
+      - name: 扫描三镜像OS完整漏洞报告（含未修复项）
         run: |
           scan_status=0
-          for image in database application; do
+          for image in database application cache; do
             if docker run --rm \
               --mount "type=bind,src=$RUNNER_TEMP/container-os-inputs,dst=/input,readonly" \
               --mount "type=bind,src=$RUNNER_TEMP/trivy-cache,dst=/cache" \
@@ -230,6 +244,7 @@ jobs:
           node scripts/check-container-vulnerabilities.mjs \
             container-vulnerability-reports/database.json \
             container-vulnerability-reports/application.json \
+            container-vulnerability-reports/cache.json \
             > container-vulnerability-reports/summary.json
       - name: 始终保留完整OS漏洞报告和门禁统计
         uses: actions/upload-artifact@v4
@@ -245,7 +260,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/feronavi-mcp-package"
           npm pack ./packages/feronavi-mcp --pack-destination "$RUNNER_TEMP/feronavi-mcp-package"
           MCP_PACKAGE_SPEC="$RUNNER_TEMP/feronavi-mcp-package/feronavi-mcp-$(node -p "require('./packages/feronavi-mcp/package.json').version").tgz" \
-            DEPLOY_IMAGE=feronavi-app:ci DEPLOY_DB_IMAGE=feronavi-db:ci \
+            DEPLOY_IMAGE=feronavi-app:ci DEPLOY_DB_IMAGE=feronavi-db:ci DEPLOY_CACHE_IMAGE=feronavi-cache:ci \
             NPX_DOCKER_OUT=.cache/candidate-package-acceptance \
             node scripts/accept-published-npx-docker.mjs
       - uses: actions/upload-artifact@v4

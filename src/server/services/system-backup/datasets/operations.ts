@@ -28,7 +28,9 @@ const operations = (
   });
 
 export const operationDatasets = [
-  operations("rag_conversation", ["id", "owner_id", "title", "title_is_default", "project_id", "created_at", "updated_at", "deleted_at"], ["created_at", "updated_at", "deleted_at"], ["id"], ["identity.member", "projects.project"]),
+  operations("ai_call_record",["id","member_id","request_id","kind","source","mode","snapshot","operation","status","input_tokens","output_tokens","cached_input_tokens","total_tokens","returned_model","error_code","started_at","finished_at"],["started_at","finished_at"],["id"],[],{safeTransform:row=>({...row,status:row.status==="RUNNING"?"INTERRUPTED":row.status})}),
+  operations("ai_usage_legacy",["id","member_id","period","period_start","tokens","calls","queries","captured_at"],["captured_at"],["id"],[]),
+  operations("rag_conversation", ["id", "owner_id", "title", "title_is_default", "tool_mode", "project_id", "created_at", "updated_at", "deleted_at"], ["created_at", "updated_at", "deleted_at"], ["id"], ["identity.member", "projects.project"]),
   operations("rag_message", ["id", "conversation_id", "request_id", "request_metadata", "question", "status", "reply", "created_at", "updated_at"], ["created_at", "updated_at"], ["id"], ["operations.rag_conversation"]),
   operations(
     "time_log",
@@ -294,6 +296,8 @@ export const operationDatasets = [
       "base_url",
       "model",
       "embedding_model",
+      "chat_revision",
+      "embedding_revision",
       "purpose",
       "note",
       "api_key_encrypted",

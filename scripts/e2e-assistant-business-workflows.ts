@@ -22,12 +22,29 @@ import { BUSINESS_WORKFLOWS } from "../src/server/application/capabilities/intel
 import type { RagActionProposal } from "../src/shared/rag.ts";
 import { createFullBusinessWorkflows } from "./support/full-business-workflows.ts";
 import { ensureInitialized } from "./_test-helpers.ts";
+import { assistantCodeAccess } from "../src/server/services/code-mode-access.ts";
+import { codeMode } from "../src/server/application/code-mode/service.ts";
+import { codeStepExecutor } from "../src/server/application/code-mode/plans.ts";
+import { getRequest as getCodeRequest } from "../src/server/repos/code-mode.repo.ts";
+import { setTimeout as delay } from "node:timers/promises";
 
 type Json = Record<string, any>;
 type Evidence = { id: string; calls: { tool: string; ok: boolean; kind: string; expectedError?: string }[]; assertions: number; status: string; error?: string };
 const evidence: Evidence[] = [];
 let active: Evidence;
 let assertions = 0, httpConfirmations = 0, proposals = 0, downloads = 0, uploads = 0;
+const codeModeEnabled = process.env.FERONAVI_BUSINESS_TOOL_MODE === "code";
+const codeBudgets: { toolName: string; bound: number; actual: number }[] = [];
+const originalStepExecute = codeStepExecutor.execute;
+if (codeModeEnabled) codeStepExecutor.execute = async (...args) => {
+  const before = args[3].budget.used;
+  try { return await originalStepExecute(...args); }
+  finally {
+    const bound = codeStepExecutor.commitCost(args[1]), actual = args[3].budget.used - before;
+    codeBudgets.push({ toolName: args[1].toolName, bound, actual });
+    assert.ok(actual <= bound, `${args[1].toolName}实际${actual}次读取/写入超过声明上界${bound}`);
+  }
+};
 const proof = (condition: unknown, label: string) => { assert.ok(condition, `${active.id}: ${label}`); assertions++; active.assertions++; };
 const equal = (actual: unknown, expected: unknown, label: string) => { assert.deepEqual(actual, expected, `${active.id}: ${label}`); assertions++; active.assertions++; };
 const username = "assistant-full-admin", password = "isolated-workflows-password-12345";
@@ -61,6 +78,7 @@ for (const tool of registry.filter(t => t.kind === "write")) {
 }
 type Stored = { conversationId: string; requestId: string; action: RagActionProposal; raw: any };
 const idempotent = new Map<string, Stored>();
+const codeIdempotent = new Map<string, Json>();
 async function confirm(stored: Pick<Stored, "conversationId" | "requestId" | "action">, token: string) {
   httpConfirmations++;
   const response = await fetch(`${base}/api/v1/rag/conversations/${stored.conversationId}/requests/${stored.requestId}/actions/${stored.action.id}`, {
@@ -117,6 +135,51 @@ async function invoke(name: string, input: Json = {}, token = bearer): Promise<J
     return value as Json;
   }
   const key = input.idempotencyKey ? `${name}:${input.idempotencyKey}` : undefined;
+  if (codeModeEnabled) {
+    if (key && codeIdempotent.has(key)) return codeIdempotent.get(key)!;
+    // Respect the same per-subject control gate as real clients; never change its counters.
+    const [window] = await sql<{ wait_ms: number; controls: number }[]>`select controls,greatest(0,extract(epoch from (window_at+interval '1 minute'-now()))*1000)::int as wait_ms from code_subject where member_id=${access.actor.memberId}::uuid`;
+    if (window && window.controls >= 25) await delay(Number(window.wait_ms) + 100);
+    const clean = { ...args }; delete clean.idempotencyKey;
+    const namespace = randomUUID();
+    const codeAccess = await assistantCodeAccess(access, { namespace, tools: registry });
+    const count = captures.get(name)!.length, allWrites = writeCount();
+    const requestId = randomUUID();
+    let prepared: Awaited<ReturnType<typeof codeMode.execute>>;
+    try { prepared = await codeMode.execute(codeAccess, { requestId, code: "await api.propose(input.name,input.args); return true;", input: { name, args: clean } }); }
+    catch (error) {
+      // The sandbox exposes safe runtime errors. Check the durable host fact to
+      // assess each negative business scenario without trusting guest claims.
+      const failed = await getCodeRequest(codeAccess.principal, requestId);
+      const fact = (failed.reply as unknown as import("../src/shared/code-mode.ts").CodeReply)?.facts?.find(fact => fact.error && fact.toolName === name);
+      if (fact?.error) throw Object.assign(new Error(fact.error.message), { code: fact.error.code });
+      console.error("Code负向诊断", { name, status: failed.status, originalCode: (error as { code?: string }).code, facts: (failed.reply as unknown as import("../src/shared/code-mode.ts").CodeReply)?.facts?.map(fact => ({ toolName: fact.toolName, code: fact.error?.code })) });
+      throw error;
+    }
+    equal(writeCount(), allWrites, "Code准备阶段不执行业务写入"); proposals++;
+    proof(prepared.plan, "Code准备保留固定计划");
+    const committed = await codeMode.commit(codeAccess, { requestId: randomUUID(), planId: prepared.plan!.planId, hash: prepared.plan!.hash, version: prepared.plan!.version, userConfirmed: true });
+    if (committed.execution.status !== "succeeded") {
+      const plan = await codeMode.readPlan(codeAccess, prepared.plan!.planId);
+      console.error("Code提交诊断", { name, status: committed.execution.status, steps: plan.steps.map(step => ({ status: step.status, code: step.error?.code })), facts: committed.facts.filter(fact => fact.error).map(fact => ({ toolName: fact.toolName, code: fact.error?.code })) });
+      if (committed.execution.status === "blocked" && plan.steps.some(step => step.status === "approval_pending"))
+        throw Object.assign(new Error("Code已持久化待审批"), { code: "BLOCKED_BY_PREREQUISITE" });
+      throw Object.assign(new Error(`Code提交${committed.execution.status}/${plan.steps[0]?.error?.code ?? "UNKNOWN"}`), { code: plan.steps[0]?.error?.code ?? "UNKNOWN" });
+    }
+    equal(captures.get(name)!.length, count + 1, "Code提交仅调用一次真实写handler");
+    try {
+      await codeMode.commit(codeAccess, { requestId: randomUUID(), planId: prepared.plan!.planId, hash: prepared.plan!.hash, version: prepared.plan!.version, userConfirmed: true });
+    } catch (error) {
+      console.error("Code重复提交诊断", { name, code: (error as { code?: string }).code });
+      throw error;
+    }
+    equal(captures.get(name)!.length, count + 1, "重复Code提交不重放写handler");
+    const capture = captures.get(name)![count]!;
+    if (capture.error) throw capture.error;
+    const raw = tool.resultEnvelope || capture.value?.replayed !== undefined ? capture.value.result : capture.value;
+    if (key) codeIdempotent.set(key, raw);
+    return raw;
+  }
   const previous = key ? idempotent.get(key) : undefined;
   if (previous) {
     const count = captures.get(name)!.length;
@@ -172,22 +235,24 @@ async function denied(name: string, args: Json, code: string, token = bearer) {
 try {
   const workflows = createFullBusinessWorkflows({ call, denied, proof, equal, base, username, password, readOnly, adminId: admin!.id, colleagueId: colleague!.id, memberRoleId: memberRole!.id });
   assert.deepEqual(Object.keys(workflows).sort(), BUSINESS_WORKFLOWS.map(f => f.id).sort());
-  console.log("助手全21业务闭环：共享业务场景；真实持久化proposal→HTTP确认；固定业务输入；不覆盖自然语言规划质量。");
+  console.log(codeModeEnabled ? "Code全21业务闭环：真实沙箱准备→固定计划提交→重复提交；逐步骤核对调用上界；不覆盖自然语言规划质量。" : "助手全21业务闭环：共享业务场景；真实持久化proposal→HTTP确认；固定业务输入；不覆盖自然语言规划质量。");
   for (const flow of BUSINESS_WORKFLOWS) {
+    if (process.env.FERONAVI_BUSINESS_FLOW && process.env.FERONAVI_BUSINESS_FLOW !== flow.id) continue;
     active = { id: flow.id, calls: [], assertions: 0, status: "RUNNING" }; evidence.push(active);
     console.log(`开始 ${flow.id} ${flow.purpose}`);
     try {
       await workflows[flow.id]();
       for (const name of new Set(flow.steps)) proof(active.calls.filter(c => c.tool === name && c.ok).length >= flow.steps.filter(s => s === name).length, `${name}实际完成声明步骤`);
       active.status = "PASS"; console.log(`通过 ${flow.id}：${active.calls.length}次助手调用、${active.assertions}断言`);
-    } catch (error) { active.status = "FAIL"; active.error = error instanceof Error ? error.message : String(error); console.error(`失败 ${flow.id}: ${active.error}`); }
+    } catch (error) { active.status = "FAIL"; active.error = error instanceof Error ? error.message : String(error); console.error(`失败 ${flow.id}: ${active.error}`, { code: (error as { code?: string }).code }); }
   }
   const failures = evidence.filter(e => e.status !== "PASS");
   console.log(`结果：${evidence.length - failures.length}/21流程通过；${proposals}建议；${httpConfirmations}次真实HTTP确认；${downloads}安全下载；${uploads}专用上传；${assertions}断言；失败${failures.length}。`);
   assert.equal(failures.length, 0, `失败流程：${failures.map(f => f.id).join(", ")}`);
 } finally {
   await mkdir(".cache/full-business-closure", { recursive: true });
-  await writeFile(".cache/full-business-closure/assistant-workflows.json", JSON.stringify({ transport: "real socket HTTP confirmation; assistant authorized read executor", modelPlanning: "not tested", outbound: "local fixture only", flows: evidence, proposals, httpConfirmations, downloads, uploads, assertions }, null, 2));
+  await writeFile(`.cache/full-business-closure/${codeModeEnabled ? "code" : "assistant"}-workflows.json`, JSON.stringify({ transport: codeModeEnabled ? "real sandbox, durable fixed plan and domain commit" : "real socket HTTP confirmation; assistant authorized read executor", modelPlanning: "not tested", outbound: "local fixture only", flows: evidence, proposals, httpConfirmations, downloads, uploads, assertions, codeBudgets }, null, 2));
+  codeStepExecutor.execute = originalStepExecute;
   for (const [tool, handler] of originals) tool.handler = handler;
   await app.close(); await closeCache(); await sql.end();
 }

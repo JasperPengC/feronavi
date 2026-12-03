@@ -403,7 +403,12 @@ export async function importDatasets(
       manifest,
       baseline.map((row) => row.id),
     );
-    const { needsRequirementBaselines } = await import("./compatibility.ts");
+    const { needsRequirementBaselines, needsAiUsageHistory } = await import("./compatibility.ts");
+    if (needsAiUsageHistory(manifest)) {
+      await sql`insert into ai_usage_legacy(id,member_id,period,period_start,tokens,calls,queries)
+        select id,member_id,period,period_start,embedding_tokens,embedding_calls,query_count from ai_usage_counter
+        on conflict(id) do nothing`;
+    }
     const { captureRestoredBaselines, restoredHistoryIsConsistent } = await import("../../repos/requirement-revision.repo.ts");
     if (needsRequirementBaselines(manifest)) await captureRestoredBaselines();
     if (!(await restoredHistoryIsConsistent())) throw new DomainError("INVALID_BACKUP", messages.INVALID_BACKUP, null);

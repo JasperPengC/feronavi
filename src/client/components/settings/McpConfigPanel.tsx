@@ -8,19 +8,23 @@ import { Button } from "../ui/Button.tsx";
 import { TextInput } from "../ui/TextInput.tsx";
 import { SettingsSection } from "./SettingsSection.tsx";
 import { toast } from "../ui/Toast.tsx";
+import { Select } from "../Select.tsx";
+import type { McpConfig } from "../../lib/tokens-api.ts";
 
 export function McpConfigPanel({ defaultApiKey = "" }: { defaultApiKey?: string }) {
   const qc = useQueryClient();
   const canManage = useCan("setting:manage");
-  const config = useQuery({ queryKey: ["mcp-config"], queryFn: () => apiGet<{ url: string }>("/api/v1/mcp/config"), retry: false });
+  const config = useQuery({ queryKey: ["mcp-config"], queryFn: () => apiGet<McpConfig>("/api/v1/mcp/config"), retry: false });
   const fallback = typeof window !== "undefined" ? `${window.location.origin}/api/v1/mcp` : "https://feronavi.example.com/api/v1/mcp";
   const [url, setUrl] = useState("");
+  const [codeUrl, setCodeUrl] = useState("");
+  const [mode, setMode] = useState<"tools" | "code">("code");
   const [apiKey, setApiKey] = useState(defaultApiKey);
-  useEffect(() => { if (config.data) setUrl(config.data.url || fallback); }, [config.data, fallback]);
+  useEffect(() => { if (config.data) { setUrl(config.data.url || fallback); setCodeUrl(config.data.codeUrl || `${fallback}/code`); } }, [config.data, fallback]);
   useEffect(() => { if (defaultApiKey) setApiKey(defaultApiKey); }, [defaultApiKey]);
 
   const save = useMutation({
-    mutationFn: () => apiPut<{ url: string }>("/api/v1/mcp/config", { url: url.trim() }),
+    mutationFn: () => apiPut<McpConfig>("/api/v1/mcp/config", { url: url.trim(), codeUrl: codeUrl.trim() }),
     onSuccess: async () => { toast.success(t("se.mcpConfigSaved")); await qc.invalidateQueries({ queryKey: ["mcp-config"] }); },
     onError: (e) => toast.error((e as Error).message || t("se.mcpConfigSaveFailed")),
   });
@@ -28,7 +32,7 @@ export function McpConfigPanel({ defaultApiKey = "" }: { defaultApiKey?: string 
   const snippet = JSON.stringify({
     mcpServers: {
       feronavi: {
-        url: url.trim() || fallback,
+        url: mode === "code" ? codeUrl.trim() || `${fallback}/code` : url.trim() || fallback,
         headers: { Authorization: `Bearer ${apiKey || "<API_KEY>"}` },
       },
     },
@@ -45,12 +49,15 @@ export function McpConfigPanel({ defaultApiKey = "" }: { defaultApiKey?: string 
       <div className="mcp-config-grid">
         <TextInput label={t("se.mcpEndpoint")} placeholder="https://your-host/api/v1/mcp"
           value={url} onChange={(e) => setUrl(e.target.value)} hint={t("se.mcpEndpointHint")} />
+        <TextInput label={t("se.mcpCodeEndpoint")} placeholder="https://your-host/api/v1/mcp/code"
+          value={codeUrl} onChange={(e) => setCodeUrl(e.target.value)} hint={t("se.mcpEndpointHint")} />
         <TextInput label={t("se.mcpApiKey")} type="password" placeholder={t("se.mcpApiKeyHint")}
           value={apiKey} onChange={(e) => setApiKey(e.target.value)} />
       </div>
       <div className="mcp-config-snippet">
         <div className="mcp-config-snippet-head">
           <strong>{t("se.mcpConfigSnippet")}</strong>
+          <Select ariaLabel={t("token.mcpMode")} value={mode} onChange={(value) => setMode(value as "tools" | "code")} options={[{ value: "code", label: "Code Mode" }, { value: "tools", label: "Tools" }]} />
           <Button size="sm" onClick={() => void copy(snippet)}>{t("common.copy")}</Button>
         </div>
         <pre>{snippet}</pre>

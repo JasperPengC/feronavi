@@ -66,3 +66,58 @@ it("HTTPS解析遵守调用者取消信号", async () => {
   controller.abort(new Error("cancelled"));
   await expect(pending).rejects.toThrow("cancelled");
 });
+
+it("固定HTTPS解析器首次连接异常后有限恢复，仍逐一校验真实地址", async () => {
+  vi.stubEnv("OUTBOUND_DNS_MODE", "cloudflare");
+  const counts = { A: 0, AAAA: 0 };
+  vi.stubGlobal("fetch", async (input: string | URL, init: RequestInit) => {
+    const url = new URL(String(input));
+    expect(url.origin + url.pathname).toBe("https://1.1.1.1/dns-query");
+    expect(new Headers(init.headers).has("authorization")).toBe(false);
+    const type = url.searchParams.get("type") as keyof typeof counts;
+    counts[type]++;
+    if (type === "A" && counts.A === 1) throw new TypeError("fetch failed", { cause: Object.assign(new Error("connect"), { code: "UND_ERR_CONNECT_TIMEOUT" }) });
+    return Response.json({ Status: 0, Answer: type === "A" ? [{ type: 1, data: "1.1.1.1" }] : [] });
+  });
+  await expect(assertSafeOutboundUrl("https://vendor.example/v1")).resolves.toMatchObject({ addresses: ["1.1.1.1"] });
+  expect(counts).toEqual({ A: 2, AAAA: 1 });
+});
+
+it("持续DNS网络失败有限结束并保留底层原因，统一VALIDATION契约不变", async () => {
+  vi.stubEnv("OUTBOUND_DNS_MODE", "cloudflare");
+  const failure = new TypeError("fetch failed", { cause: Object.assign(new Error("connect"), { code: "UND_ERR_CONNECT_TIMEOUT" }) });
+  const counts = { A: 0, AAAA: 0 };
+  vi.stubGlobal("fetch", async (input: string | URL) => {
+    const type = new URL(String(input)).searchParams.get("type") as keyof typeof counts;
+    counts[type]++;
+    if (type === "A") throw failure;
+    return Response.json({ Status: 0, Answer: [] });
+  });
+  await expect(assertSafeOutboundUrl("https://vendor.example/v1")).rejects.toMatchObject({ code: "VALIDATION", cause: failure });
+  expect(counts).toEqual({ A: 2, AAAA: 1 });
+});
+
+it("连接恢复后返回保留地址仍拒绝，不以重试结果绕过安全检查", async () => {
+  vi.stubEnv("OUTBOUND_DNS_MODE", "cloudflare");
+  let queries = 0;
+  vi.stubGlobal("fetch", async (input: string | URL) => {
+    if (new URL(String(input)).searchParams.get("type") === "AAAA") return Response.json({ Status: 0, Answer: [] });
+    if (++queries === 1) throw new TypeError("fetch failed", { cause: Object.assign(new Error("reset"), { code: "ECONNRESET" }) });
+    return Response.json({ Status: 0, Answer: [{ type: 1, data: "198.18.0.1" }] });
+  });
+  await expect(assertSafeOutboundUrl("https://vendor.example/v1")).rejects.toMatchObject({ code: "VALIDATION", message: "该域名解析到内网或保留地址，已拒绝" });
+  expect(queries).toBe(2);
+});
+
+it("首次DNS连接失败时已经取消则立即结束，不发恢复请求", async () => {
+  vi.stubEnv("OUTBOUND_DNS_MODE", "cloudflare");
+  const controller = new AbortController();
+  let queries = 0;
+  vi.stubGlobal("fetch", async () => {
+    queries++;
+    controller.abort(new Error("cancelled"));
+    throw new TypeError("fetch failed", { cause: Object.assign(new Error("reset"), { code: "ECONNRESET" }) });
+  });
+  await expect(assertSafeOutboundUrl("https://vendor.example/v1", { signal: controller.signal })).rejects.toThrow("cancelled");
+  expect(queries).toBe(1);
+});

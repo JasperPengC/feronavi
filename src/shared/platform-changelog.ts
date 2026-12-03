@@ -19,11 +19,26 @@ export interface PlatformChangelogEntry {
 
 export const PLATFORM_CHANGELOG: PlatformChangelogEntry[] = [
   {
-    version: "v0.3.0 候选",
+    version: "v0.4.0",
+    date: "2026-12-03",
+    title: "Code Mode 与独立 AI 调用统计",
+    kind: "feature",
+    summary: "外部 Agent 默认使用 Code Mode，内置助手默认使用 Tools；模型调用按实际版本记录，用量统计支持筛选、趋势和故障补记。",
+    highlights: [
+      "Code Mode 聚合业务读取，写入前展示完整固定计划，确认后执行并复读结果",
+      "独立 AI 调用与统计页面展示请求、Token、耗时、成功率、模型与入口分布",
+      "模型切换保留历史版本；向量模型变更需预览和再次确认，重建失败保留旧配置",
+      "用量结算先持久化日志，数据库故障与重启后自动补记，重复恢复不重复累计",
+      "完善权限撤销、并发、取消与模型重试处理，未知用量明确标记",
+      "提供配套 MCP 0.2.0、PostgreSQL 16 镜像及安装、升级、备份恢复说明",
+    ],
+  },
+  {
+    version: "v0.3.0",
     date: "2026-11-26",
     title: "把研发过程与 Agent 的工作记录连起来",
     kind: "feature",
-    summary: "本地候选验收中：补齐需求变更、任务拆分、正式测试、缺陷复测与交付证据。远端 CI、部署和正式发布尚待验收。",
+    summary: "补齐需求变更、任务拆分、正式测试、缺陷复测与交付证据，连接软件研发团队与 Agent 的日常协作。",
     highlights: [
       "需求正文独立保存历史版本，变更记录任务、计划及用例影响与确认",
       "测试计划固定用例版本、构建和环境；失败关联缺陷，新构建复测保留原记录",

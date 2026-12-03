@@ -14,7 +14,7 @@ interface RequestState { requestId: string; question: string; references?: RagRe
 
 /** 草稿与请求按会话隔离；切换路由不取消服务端正在执行的回答。 */
 export function useRagConversation(id: string | undefined, project: string | undefined,
-  open: (conversation: RagConversation) => Promise<void>, accountId: string) {
+  open: (conversation: RagConversation) => Promise<void>, accountId: string, toolMode: "tools" | "code" = "tools") {
   const client = useQueryClient();
   // 身份变化由外层key重挂载；正常切换会话保留同一世代。
   const generation = useRef({ active: true }).current;
@@ -106,7 +106,7 @@ export function useRagConversation(id: string | undefined, project: string | und
     let targetId = id;
     try {
       if (!targetId) {
-        const created = await apiPost<RagConversation>(base, project ? { projectId: project } : {});
+        const created = await apiPost<RagConversation>(base, { ...(project ? { projectId: project } : {}), toolMode });
         if (!isCurrent()) return;
         targetId = created.id;
         if (cancelled.current.has(requestId)) return;

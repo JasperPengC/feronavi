@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { ALL_TOOLS } from "../src/server/application/capabilities/tools.ts";
 
 const base = process.env.BASE;
 const output = resolve(process.env.MCP_PACKAGE_OUT ?? ".cache/mcp-package-acceptance");
@@ -23,11 +24,11 @@ async function api(path, method = "GET", data) {
   assert.ok(response.ok, `${method} ${path}: HTTP ${response.status}`);
   return response.json();
 }
-async function connect(tarball, token) {
+async function connect(tarball, token, mode = "tools") {
   // 空目录、独立 npm cache；不能复用仓库 node_modules 或源码 bin。
   const transport = new StdioClientTransport({ command: "npx", args: ["--yes", "--cache", join(temp, "npm-cache"), "--package", tarball, "--", "feronavi-mcp"],
-    cwd: temp, stderr: "pipe", env: { PATH: process.env.PATH, HOME: temp,
-      FERONAVI_URL: base, FERONAVI_TOKEN: token } });
+    cwd: temp, stderr: "pipe", env: { PATH: process.env.PATH,
+      FERONAVI_URL: base, FERONAVI_TOKEN: token, FERONAVI_MODE: mode } });
   const client = new Client({ name: "feronavi-package-acceptance", version: "1.0.0" });
   clients.push(client);
   await client.connect(transport, { timeout: 60000 });
@@ -36,8 +37,9 @@ async function connect(tarball, token) {
 }
 async function call(client, name, args, allowError = false) {
   const result = await client.callTool({ name, arguments: args });
-  if (!allowError) assert.ok(!result.isError, `工具 ${name} 执行成功`);
-  return { error: result.isError, data: JSON.parse(result.content.find(part => part.type === "text")?.text ?? "null") };
+  const data = JSON.parse(result.content.find(part => part.type === "text")?.text ?? "null");
+  if (!allowError) assert.ok(!result.isError, `工具 ${name} 执行成功（${data?.code ?? "无错误码"}）`);
+  return { error: result.isError, data };
 }
 try {
   const packed = JSON.parse(execFileSync("npm", ["pack", "--json", "--pack-destination", output], {
@@ -68,7 +70,7 @@ try {
   const tools = (await client.listTools()).tools;
   const requiredTools = ["ping", "whoami", "project.list", "workitem.get", "workitem.create", "workitem.transition", "page.update"];
   check("工具发现含完整业务契约",
-    tools.length === 54 && tools.every(tool => tool.inputSchema?.type === "object") && requiredTools.every(name => tools.some(tool => tool.name === name)),
+    tools.length === ALL_TOOLS.length && tools.every(tool => tool.inputSchema?.type === "object") && requiredTools.every(name => tools.some(tool => tool.name === name)),
     `${tools.length} 个工具；关键工具与 inputSchema 齐全`);
   const resources = (await client.listResources()).resources;
   check("业务指南和工具目录可发现",
@@ -84,18 +86,37 @@ try {
   check("交付提示词注入范围与请求", deliveryPrompt.messages.some(message => message.content.type === "text"
     && message.content.text.includes("项目 A") && message.content.text.includes("创建一个任务")));
   check("whoami 真实鉴权成功", Boolean((await call(client, "whoami", {})).data.member?.username));
-  const created = (await call(client, "workitem.create", { projectId: project.id, type: "TASK", title: "npx 安装包创建的工作项" })).data;
+  const created = (await call(client, "workitem.create", { projectId: project.id, type: "TASK", title: "npx 安装包创建的工作项", userConfirmed: true })).data;
   const workItem = created.result ?? created;
   check("安装包可创建业务工作项", Boolean(workItem.id));
   const fetched = (await call(client, "workitem.get", { workItemId: workItem.id })).data;
   check("REST 复读 npx 写入结果一致", (await api(`/work-items/${workItem.id}`)).title === fetched.workItem.title);
   const transition = fetched.allowedTransitions?.[0];
   assert.ok(transition, "工作项提供可用迁移边");
-  await call(client, "workitem.transition", { workItemId: workItem.id, version: fetched.workItem.version, toStateKey: transition.toStateKey });
+  await call(client, "workitem.transition", { workItemId: workItem.id, version: fetched.workItem.version, toStateKey: transition.toStateKey, userConfirmed: true });
   check("MCP 流转后版本递增且 REST 可见", (await api(`/work-items/${workItem.id}`)).version > fetched.workItem.version);
   const readonly = await connect(tarball, credentials[1].token);
-  const denied = await call(readonly, "workitem.create", { projectId: project.id, type: "TASK", title: "不得创建" }, true);
+  const denied = await call(readonly, "workitem.create", { projectId: project.id, type: "TASK", title: "不得创建", userConfirmed: true }, true);
   check("安装包只读令牌无法写入", denied.error && denied.data.code === "FORBIDDEN");
+  const code = await connect(tarball, credentials[0].token, "code");
+  assert.ok(code.getInstructions()?.includes("脚本结果不等于已经向用户答复"), "已打包npm桥接必须透传同一最终正文指引");
+  const codeGuide = await code.readResource({ uri: "feronavi://code/guide" });
+  assert.equal(codeGuide.contents[0].text, code.getInstructions());
+  check("真实安装包Code Mode版本握手", code.getServerCapabilities()?.experimental?.feronaviCodeMode?.version === 1);
+  check("Code Mode仅暴露三个入口", JSON.stringify((await code.listTools()).tools.map(tool => tool.name)) === JSON.stringify(["code.search", "code.execute", "code.commit"]));
+  const search = await call(code, "code.search", { names: ["workitem.list", "workitem.create"] });
+  check("安装包按需读取精确能力契约", search.data.contracts.length === 2);
+  const prepared = await call(code, "code.execute", { requestId: crypto.randomUUID(), code: 'await api.propose("workitem.create",{projectId:input.projectId,type:"TASK",title:"npm Code Mode任务"});return {awaitingConfirmation:true};', input: { projectId: project.id } });
+  const plan = prepared.data.plan;
+  check("安装包执行仅准备固定计划", Boolean(plan?.planId));
+  const decision = { requestId: crypto.randomUUID(), planId: plan.planId, hash: plan.hash, version: plan.version, userConfirmed: true };
+  const committed = await call(code, "code.commit", decision);
+  check("安装包提交并核验真实写入", committed.data.execution.status === "succeeded" && committed.data.result.succeeded === 1);
+  await call(code, "code.commit", decision);
+  const reread = await call(code, "code.execute", { requestId: crypto.randomUUID(), code: 'const r=await api.call("workitem.list",{projectId:input.projectId});return r.items.filter(i=>i.title==="npm Code Mode任务").length;', input: { projectId: project.id } });
+  check("安装包重复提交不重复写入，真实只读聚合正确", reread.data.result === 1);
+  const state = await code.readResource({ uri: `feronavi://code/plans/${plan.planId}` });
+  check("安装包可读取受授权的持久终态", JSON.parse(state.contents[0].text).status === "succeeded");
   await api(`/tokens/${credentials[0].row.id}`, "DELETE");
   await assert.rejects(() => call(client, "whoami", {}), /令牌无效/u);
   check("令牌吊销对已连接 npx 客户端即时生效", true);

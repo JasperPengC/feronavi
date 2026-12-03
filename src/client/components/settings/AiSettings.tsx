@@ -4,6 +4,7 @@
  * 交互：卡片内只展示“已配置供应商”；新增/编辑都走 Modal，避免页面里同时出现空白表单和配置列表，
  * 也避免用户看不出已有供应商可以改。
  */
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiDelete, apiGet, apiPatch, apiPost, ApiError } from "../../lib/api.ts";
@@ -18,6 +19,8 @@ import type { FeedbackHandlers } from "./types.ts";
 import { settingsCopy } from "./copy.ts";
 import { Icon } from "../Icon.tsx";
 import { useSettingsDraft } from "./SettingsDraft.tsx";
+import { EmbeddingChangeDialog, EmbeddingChangeHistory } from "./EmbeddingChange.tsx";
+import type { ProviderMutation, EmbeddingChangePreview } from "../../../shared/ai-provider-change.ts";
 import { WorkItemTag } from "../work-item/WorkItemTag.tsx";
 
 type Purpose = "LLM" | "EMBEDDING";
@@ -27,7 +30,7 @@ type AiProvider = {
   isDefault: boolean; isActive: boolean;
   lastTestAt: string | null; lastTestOk: boolean | null; lastTestError: string | null;
 };
-type AiForm = { provider: string; baseUrl: string; model: string; apiKey: string; note: string };
+type AiForm = { provider: "OPENAI_COMPAT" | "OLLAMA"; baseUrl: string; model: string; apiKey: string; note: string };
 const EMPTY_FORM: AiForm = { provider: "OPENAI_COMPAT", baseUrl: "", model: "", apiKey: "", note: "" };
 
 function ProviderPanel({
@@ -36,6 +39,7 @@ function ProviderPanel({
   const locale = useLocale();
   const qc = useQueryClient();
   const isLlm = purpose === "LLM";
+  const [preview, setPreview] = useState<EmbeddingChangePreview | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [editing, setEditing] = useState<AiProvider | null>(null);
@@ -50,6 +54,7 @@ function ProviderPanel({
   const invalidate = async () => {
     await qc.invalidateQueries({ queryKey: ["ai-providers"] });
     await qc.invalidateQueries({ queryKey: ["ai-status"] });
+    await qc.invalidateQueries({ queryKey: ["ai-calls"] });
   };
 
   const closeForm = () => {
@@ -69,7 +74,7 @@ function ProviderPanel({
     setFormError(null);
     setEditing(provider);
     setForm({
-      provider: provider.provider,
+      provider: provider.provider as AiForm["provider"],
       baseUrl: provider.baseUrl,
       model: isLlm ? provider.model : provider.embeddingModel,
       apiKey: "",
@@ -79,26 +84,30 @@ function ProviderPanel({
     setFormOpen(true);
   };
 
+  const execute = async (mutation: ProviderMutation): Promise<EmbeddingChangePreview | null> => {
+    try {
+      if (mutation.action === "rebuild") return await apiPost<EmbeddingChangePreview>("/api/v1/ai/embedding-changes/preview", mutation);
+      if (mutation.action === "create") await apiPost("/api/v1/ai/providers", mutation.input);
+      if (mutation.action === "update") await apiPatch(`/api/v1/ai/providers/${mutation.id}`, mutation.patch);
+      if (mutation.action === "default") await apiPost(`/api/v1/ai/providers/${mutation.id}/default`, {});
+      if (mutation.action === "delete") await apiDelete(`/api/v1/ai/providers/${mutation.id}`);
+      return null;
+    } catch (error) {
+      if (error instanceof ApiError && (error.details as {embeddingChangeRequired?:boolean}|null)?.embeddingChangeRequired) return apiPost<EmbeddingChangePreview>("/api/v1/ai/embedding-changes/preview", mutation);
+      throw error;
+    }
+  };
   const save = useMutation({
-    mutationFn: () => editing
-      ? apiPatch(`/api/v1/ai/providers/${editing.id}`, {
-          baseUrl: form.baseUrl,
-          model: form.model,
-          embeddingModel: form.model,
-          note: form.note.trim() || null,
-          ...(form.apiKey ? { apiKey: form.apiKey } : {}),
-        })
-      : apiPost("/api/v1/ai/providers", {
-          provider: form.provider,
-          baseUrl: form.baseUrl,
-          model: form.model,
-          embeddingModel: form.model,
-          purpose,
-          note: form.note.trim() || null,
-          apiKey: form.apiKey || null,
-        }),
-    onSuccess: async () => {
-      onSuccess(t(editing ? "se.providerUpdated" : "se.providerSaved"));
+    mutationFn: () => execute(editing
+      ? {action:"update",id:editing.id,patch:{
+          baseUrl:form.baseUrl,
+          ...(isLlm?{model:form.model}:{embeddingModel:form.model}),
+          note:form.note.trim()||null,
+          ...(form.apiKey?{apiKey:form.apiKey}:{}),
+        }}
+      : {action:"create",input:{provider:form.provider,baseUrl:form.baseUrl,model:form.model,embeddingModel:form.model,purpose,note:form.note.trim()||null,apiKey:form.apiKey||null}}),
+    onSuccess: async (next) => {
+      if(next)setPreview(next);else onSuccess(t(editing ? "se.providerUpdated" : "se.providerSaved"));
       closeForm();
       await invalidate();
     },
@@ -125,9 +134,9 @@ function ProviderPanel({
     } finally { setModelsBusy(false); }
   };
 
-  const run = async (id: string, fn: () => Promise<unknown>, ok: string) => {
+  const run = async (id: string, mutation: ProviderMutation, ok: string) => {
     setBusyId(id);
-    try { await fn(); onSuccess(ok); }
+    try { const next=await execute(mutation); if(next)setPreview(next);else onSuccess(ok); }
     catch (e) { onError(e instanceof ApiError ? e.message : t("se.providerSaveFailed")); }
     finally { setBusyId(null); await invalidate(); }
   };
@@ -150,7 +159,6 @@ function ProviderPanel({
     <SettingsSection className="ai-provider-card" title={isLlm ? t("se.llmProviderTitle") : t("se.embeddingProviderTitle")}
       description={isLlm ? t("se.llmProviderHint") : t("se.embeddingProviderHint")}
       actions={<div className="ai-card-actions">
-        <span className={`ai-provider-badge${isLlm ? "" : " is-embedding"}`}>{isLlm ? "LLM" : "Embedding"}</span>
         <Button size="sm" variant="primary" onClick={startCreate}><Icon name="plus" size={14} />{t("se.addProvider")}</Button>
       </div>}>
       {related.length === 0 && (
@@ -175,26 +183,28 @@ function ProviderPanel({
                   <span>{providerModel(p)}</span>
                   <WorkItemTag kind="status" value={p.hasApiKey ? "DONE" : "INITIAL"} label={p.hasApiKey ? t("se.hasKey") : t("se.noKey")} />
                 </div>
-                <div className="ai-provider-row-url mono" title={p.baseUrl}>{p.baseUrl}</div>
+                <div className="ai-provider-row-url" title={p.baseUrl}>{p.baseUrl}</div>
                 {p.lastTestAt && p.lastTestOk === false && <div className="ai-provider-row-error">{p.lastTestError}</div>}
               </div>
               <div className="ai-provider-row-actions">
                 <Button size="sm" onClick={() => startEdit(p)}>{t("common.edit")}</Button>
                 <Button size="sm" disabled={busyId === p.id} onClick={() => void test(p)}>{t("se.aiTest")}</Button>
                 {!p.isDefault && <Button size="sm" disabled={busyId === p.id || !p.isActive}
-                  onClick={() => void run(p.id, () => apiPost(`/api/v1/ai/providers/${p.id}/default`, {}), t("se.aiDefaultSet"))}>{t("se.aiSetDefault")}</Button>}
+                  onClick={() => void run(p.id, {action:"default",id:p.id}, t("se.aiDefaultSet"))}>{t("se.aiSetDefault")}</Button>}
                 <Button size="sm" disabled={busyId === p.id}
-                  onClick={() => void run(p.id, () => apiPatch(`/api/v1/ai/providers/${p.id}`, { isActive: !p.isActive }), p.isActive ? t("se.aiDisabled") : t("se.aiEnabled"))}>
+                  onClick={() => void run(p.id, {action:"update",id:p.id,patch:{isActive:!p.isActive}}, p.isActive ? t("se.aiDisabled") : t("se.aiEnabled"))}>
                   {p.isActive ? t("se.aiDisable") : t("se.aiEnable")}
                 </Button>
+                {!isLlm && p.isDefault && p.isActive && <Button size="sm" disabled={busyId===p.id} onClick={()=>void run(p.id,{action:"rebuild",id:p.id},"")}>{locale==='en-US'?'Rebuild vectors':'重新生成向量'}</Button>}
                 <Button size="sm" variant="danger" disabled={busyId === p.id}
-                  onClick={async () => { if (await confirmDialog(`${t("common.confirmDelete")} ${p.note || providerModel(p)}`, { danger: true })) void run(p.id, () => apiDelete(`/api/v1/ai/providers/${p.id}`), t("se.aiDeleted")); }}>{t("common.delete")}</Button>
+                  onClick={async () => { if (await confirmDialog(`${t("common.confirmDelete")} ${p.note || providerModel(p)}`, { danger: true })) void run(p.id, {action:"delete",id:p.id}, t("se.aiDeleted")); }}>{t("common.delete")}</Button>
               </div>
             </li>
           ))}
         </ul>
       )}
 
+      {preview&&<EmbeddingChangeDialog key={preview.id} preview={preview} onClose={()=>setPreview(null)} onConfirmed={()=>{setPreview(null);void qc.invalidateQueries({queryKey:["ai-embedding-changes"]});void invalidate();}}/>}
       {draft.guard}
       <Modal open={formOpen} width="lg" title={editing ? t("se.editProvider") : t("se.addProvider")} onClose={requestClose}
         footer={<>
@@ -207,7 +217,7 @@ function ProviderPanel({
         <div className="settings-fields settings-fields--two ai-provider-form">
           <Select className="settings-field" label={t("set.aiProviderLabel")} value={form.provider}
             ariaLabel={t("set.aiProviderLabel")} disabled={Boolean(editing)}
-            onChange={(v) => { setModels([]); set("provider", v); }}
+            onChange={(v) => { setModels([]); set("provider", v as AiForm["provider"]); }}
             options={[{ value: "OPENAI_COMPAT", label: t("se.openaiCompat") }, { value: "OLLAMA", label: t("se.ollama") }]} />
           <TextInput className="settings-field" label={t("set.aiBaseUrl")}
             aria-label={isLlm ? "LLM Base URL" : "Embedding Base URL"} type="url"
@@ -241,7 +251,7 @@ function ProviderPanel({
 }
 
 export function AiSettings({ onSuccess, onError }: FeedbackHandlers) {
-  const locale = useLocale();
+  useLocale();
   const status = useQuery({
     queryKey: ["ai-status"],
     queryFn: () => apiGet<{ configured: boolean; dimensionOk?: boolean; model?: string; dimensions?: number; embeddingModel?: string; chatModel?: string; message?: string }>("/api/v1/knowledge/ai-status"),
@@ -251,12 +261,6 @@ export function AiSettings({ onSuccess, onError }: FeedbackHandlers) {
     queryFn: () => apiGet<{ providers: AiProvider[] }>("/api/v1/ai/providers"),
     retry: false,
   });
-  const usage = useQuery({
-    queryKey: ["ai-usage"],
-    queryFn: () => apiGet<{ usage: { period: string; embeddingTokens: number; embeddingCalls: number; queryCount: number; limitTokens: number | null; exceeded: boolean }[] }>("/api/v1/ai/usage"),
-    retry: false,
-  });
-  const month = usage.data?.usage.find((item) => item.period === "MONTH");
   const chatOnly = Boolean(status.data?.chatModel) && !status.data?.embeddingModel;
   const embeddingOnly = Boolean(status.data?.embeddingModel) && !status.data?.chatModel;
   const statusTitle = status.isLoading ? t("common.loading") : status.isError ? t("common.loadFailedShort") : status.data?.configured
@@ -280,7 +284,7 @@ export function AiSettings({ onSuccess, onError }: FeedbackHandlers) {
           <strong>{statusTitle}</strong>
           <p>{statusText}</p>
         </div>
-        {month && <span className="muted ai-usage-chip">{settingsCopy(locale, "monthUsage", { tokens: month.embeddingTokens, calls: month.embeddingCalls, queries: month.queryCount })}</span>}
+        <Link className="btn btn-sm ai-usage-chip" to="/ai-usage">{t("nav.aiUsage")}</Link>
       </div>
       {status.isError && <SettingsListState tone="error" action={<Button size="sm" onClick={() => void status.refetch()}>{t("common.reload")}</Button>}>{t("common.loadFailedShort")}</SettingsListState>}
       {providers.isLoading && <SettingsListState>{t("common.loading")}</SettingsListState>}
@@ -289,7 +293,7 @@ export function AiSettings({ onSuccess, onError }: FeedbackHandlers) {
         <ProviderPanel purpose="LLM" providers={providers.data?.providers ?? []} onSuccess={onSuccess} onError={onError} />
         <ProviderPanel purpose="EMBEDDING" providers={providers.data?.providers ?? []} onSuccess={onSuccess} onError={onError} />
       </div>}
-      {usage.isError && <p className="settings-inline-state settings-inline-state--error" role="alert">{settingsCopy(locale, "usageLoadFailed")}</p>}
+      <EmbeddingChangeHistory/>
     </div>
   );
 }

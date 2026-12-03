@@ -2,30 +2,32 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Actor } from "../src/server/permission/actor.ts";
 import { DomainError } from "../src/shared/errors.ts";
-const state = vi.hoisted(() => ({ fetch: vi.fn(), usage: vi.fn(), actor: vi.fn(), page: vi.fn() }));
+const state = vi.hoisted(() => ({ fetch: vi.fn(), usage: vi.fn(), actor: vi.fn(), page: vi.fn(), ledger: [] as Record<string,unknown>[] }));
 vi.mock("../src/db/index.ts", () => ({ db: {} }));
 vi.mock("../src/server/lib/safe-fetch.ts", () => ({ safeOutboundFetch: state.fetch }));
 vi.mock("../src/server/services/setting.service.ts", () => ({ getSettingRaw: async (key: string) => ({ "ai.chatBaseUrl": "https://model.example/v1", "ai.chatModel": "test-model" })[key] }));
 vi.mock("../src/server/services/ai-config.service.ts", () => ({ addUsage: state.usage }));
+vi.mock("../src/server/services/ai-effective-config.service.ts",()=>({readEffectiveModel:async()=>({baseUrl:"https://model.example/v1",model:"test-model",apiKey:"",revision:"test",providerId:null,provider:null})}));
+vi.mock("../src/server/services/ai-usage.service.ts",()=>({beginAiCall:async()=>"id",settleAiCall:async(_id:string,outcome:Record<string,unknown>)=>{state.ledger.push(outcome);}}));
 vi.mock("../src/server/auth/actor-loader.ts", () => ({ loadActor: state.actor }));
 vi.mock("../src/server/services/wiki.service.ts", () => ({ getPage: state.page }));
 import { generateKnowledgeAnswer } from "../src/server/services/knowledge.service.ts";
 const actor = { memberId: "member" } as Actor;
 const hits = [{ chunkId: "chunk", pageId: "page", projectId: "project", title: "月结规则", snippet: "第六个工作日", headingPath: null, score: 1, mode: "keyword" as const }];
 beforeEach(() => {
-  vi.useFakeTimers(); state.fetch.mockReset(); state.usage.mockReset(); state.actor.mockReset(); state.page.mockReset();
+  vi.useFakeTimers(); state.ledger=[]; state.fetch.mockReset(); state.usage.mockReset(); state.actor.mockReset(); state.page.mockReset();
   state.actor.mockResolvedValue(actor); state.page.mockResolvedValue({ projectId: "project",kind:"DOCUMENT",isArchived:false });
 });
 afterEach(() => vi.useRealTimers());
 const success = () => new Response(JSON.stringify({ choices: [{ message: { content: "第六个工作日 [1]" } }], usage: { total_tokens: 32 } }));
 
-it("首次超时后自动恢复，只记一份成功用量", async () => {
+it("首次超时后自动恢复，失败未知与成功用量分别保留", async () => {
   state.fetch.mockRejectedValueOnce(new DOMException("timeout", "TimeoutError")).mockImplementation(success);
   const pending = generateKnowledgeAnswer(actor, "截止日？", hits);
   await vi.runAllTimersAsync();
   expect(await pending).toMatchObject({ ok: true, answer: "第六个工作日 [1]" });
   expect(state.fetch).toHaveBeenCalledTimes(2);
-  expect(state.usage).toHaveBeenCalledExactlyOnceWith("member", { tokens: 32, calls: 1 });
+  expect(state.ledger).toMatchObject([{status:"FAILED",totalTokens:null},{status:"SUCCEEDED",totalTokens:32}]);
 });
 it("收到响应头后连接中断也自动重试", async () => {
   state.fetch.mockResolvedValueOnce({ ok: true, json: async () => { throw new TypeError("terminated", { cause: { code: "UND_ERR_SOCKET" } }); } }).mockImplementation(success);

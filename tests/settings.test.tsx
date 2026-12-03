@@ -256,6 +256,25 @@ describe("设置页权限边界", () => {
   });
 });
 
+it("编辑BOTH中的对话模型只更新model，保留向量模型",async()=>{
+ const requests:{url:string;body:Record<string,unknown>}[]=[];
+ const mock=stub({
+  "/api/v1/auth/me":[200,ACTOR],
+  "/api/v1/me/preferences":[200,{theme:"system",locale:"zh-CN",timezone:null,density:"comfortable"}],
+  "/api/v1/ai/providers":[200,{providers:[{id:"provider",provider:"OLLAMA",baseUrl:"https://example.com",model:"chat-old",embeddingModel:"embed-unchanged",purpose:"BOTH",isDefault:true,isActive:true,hasApiKey:false,note:null}]}],
+  "/api/v1/ai/embedding-changes":[200,{changes:[]}],
+  "/api/v1/knowledge/ai-status":[200,{configured:true,chatModel:"chat-old",embeddingModel:"embed-unchanged"}],
+ });
+ const read=mock.getMockImplementation()!;
+ vi.stubGlobal("fetch",async(input:RequestInfo|URL,init?:RequestInit)=>{if(init?.method==='PATCH'){requests.push({url:String(input),body:JSON.parse(String(init.body))});return Response.json({});}return read(input);});
+ renderAt("/settings/integrations");
+ await screen.findAllByText("chat-old",{exact:true});
+ fireEvent.click(screen.getAllByRole('button',{name:'编辑',exact:true})[0]!);
+ fireEvent.change(screen.getByLabelText('LLM model'),{target:{value:'chat-new'}});
+ fireEvent.click(screen.getByRole('button',{name:'保存供应商',exact:true}));
+ await waitFor(()=>expect(requests).toHaveLength(1));expect(requests[0]!.body.model).toBe('chat-new');expect(requests[0]!.body).not.toHaveProperty('embeddingModel');
+});
+
 describe("自定义字段管理页", () => {
   it("列表行使用统一行样式（图标头像 + 名称）—— 结构断言", async () => {
     stub({

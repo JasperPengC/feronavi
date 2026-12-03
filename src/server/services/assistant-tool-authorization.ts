@@ -1,7 +1,7 @@
 /** 每次工具调用重验真实身份、Token和会话范围；不会授予领域权限。 */
 import { DomainError } from "../../shared/errors.ts";
 import type { RagBusinessEvidence } from "../../shared/rag.ts";
-import { loadActor } from "../auth/actor-loader.ts";
+import { refreshCapabilityActor, refreshCapabilityContext } from "../application/capability-context.ts";
 import type { Actor } from "../permission/actor.ts";
 import type { ToolDef } from "../application/capabilities/tools.ts";
 import {
@@ -11,13 +11,15 @@ import {
 import { assertToolPolicyAllowed } from "./mcp-client.service.ts";
 import { tierAllows, type TokenContext } from "./token.service.ts";
 import { readAssistantResource } from "./assistant-resource.ts";
-import { refreshAssistantToken } from "./assistant-access.ts";
-import { assistantClosureReferences } from "./assistant-closure.ts";
+import { readCapabilitySnapshot } from "../application/tool-gateway.ts";
+import { assistantClosureReferences, ASSISTANT_CLOSURE_POLICIES } from "./assistant-closure.ts";
 import { ASSISTANT_WORKFLOW_CONTRACTS } from "./assistant-workflow-contracts.ts";
 import {
   ASSISTANT_READ_TOOLS,
   ASSISTANT_WRITE_TOOLS,
 } from "./assistant-tool-catalogue.ts";
+import { codeActorPolicyHash } from "../application/code-mode/identity.ts";
+import { authorizeMcpOperation } from "./mcp-operation-authorization.service.ts";
 const resourceKeys: Record<string, McpResourceKind> = {
   attachmentId: "attachment",
   ruleId: "automationRule",
@@ -50,6 +52,30 @@ const resourceKeys: Record<string, McpResourceKind> = {
   pageId: "page",
   commentId: "comment",
 };
+function argumentResourceKeys(name: string, args: Record<string, unknown>): Record<string, McpResourceKind> {
+  const keys: Record<string, McpResourceKind> = { ...resourceKeys, parentId: name.startsWith("page.") ? "page" : name === "workitem.comment" ? "comment" : name.endsWith("Module") ? "module" : "workItem" };
+  if (typeof args.targetId === "string") {
+    const kind = ({ WORK_ITEM: "workItem", PAGE: "page", MILESTONE: "milestone", ITERATION: "iteration", IDEA: "idea", COMMENT: "comment" } as Record<string, McpResourceKind>)[String(args.targetType)];
+    if (kind) keys.targetId = kind;
+  }
+  return keys;
+}
+const readableResource = (kind: McpResourceKind) => ["workItem", "milestone", "iteration", "release", "module", "page", "comment", "idea"].includes(kind);
+/** Upper bound for every declared resource path, including late references and parent lookups. */
+export function assistantAuthorizationReadBound(name: string, args: Record<string, unknown>) {
+  let reads = 0, resources = 0;
+  for (const [key, kind] of Object.entries(argumentResourceKeys(name, args))) {
+    if (typeof args[key] !== "string" && !(args[key] && typeof args[key] === "object" && Object.hasOwn(args[key] as object, "$codeRef"))) continue;
+    const count = kind === "comment" ? 2 : 1;
+    reads += count;
+    if (readableResource(kind)) resources += count;
+  }
+  if (ASSISTANT_CLOSURE_POLICIES[name]) {
+    if (args.timeLogId || args.approvalId) { reads += 2; resources += 1; }
+    else if (name === "workitem.unlink" && args.relationId) { reads += 3; resources += 2; }
+  }
+  return { reads, resources };
+}
 export interface AssistantAccess {
   actor: Actor;
   projectIds: string[];
@@ -72,11 +98,8 @@ export async function authorizeAssistantTool(
     )
   )
     throw new DomainError("FORBIDDEN", "该工具未开放给助手", null);
-  const actor = await loadActor(access.actor.memberId);
-  if (!actor) throw new DomainError("FORBIDDEN", "账号已失效", null);
-  const liveToken = access.token
-    ? await refreshAssistantToken(access.token)
-    : undefined;
+  const current = access.token ? await refreshCapabilityContext({ actor: access.actor, token: access.token }) : { actor: await refreshCapabilityActor(access.actor), token: undefined };
+  const { actor, token: liveToken } = current;
   if (liveToken) {
     if (
       liveToken.projectWhitelist.length &&
@@ -99,7 +122,8 @@ export async function authorizeAssistantTool(
         : tool.scope === "project-set"
           ? "project-set"
           : "project");
-  if (tool.scope === "identity" || tool.name === "project.list")
+  // Static field definitions contain no account data; retain the current project ceiling.
+  if ((tool.scope === "identity" && tool.name !== "meta.fields") || tool.name === "project.list")
     scopeKind = "account";
   if (tool.name.startsWith("savedView.") && !args.projectId)
     scopeKind = "project-set";
@@ -133,58 +157,21 @@ export async function authorizeAssistantTool(
   }
   if (tool.name === "meta.fields" && !projectId)
     projectId = access.projectIds[0];
-  const keys = {
-    ...resourceKeys,
-    parentId: tool.name.startsWith("page.")
-      ? "page"
-      : tool.name === "workitem.comment"
-        ? "comment"
-        : tool.name.endsWith("Module")
-          ? "module"
-          : "workItem",
-  } as Record<string, McpResourceKind>;
-  if (typeof args.targetId === "string") {
-    const kind = (
-      {
-        WORK_ITEM: "workItem",
-        PAGE: "page",
-        MILESTONE: "milestone",
-        ITERATION: "iteration",
-        IDEA: "idea",
-        COMMENT: "comment",
-      } as Record<string, McpResourceKind>
-    )[String(args.targetType)];
-    if (kind) keys.targetId = kind;
-  }
+  const keys = argumentResourceKeys(tool.name, args);
   for (const [key, kind] of Object.entries(keys))
     if (typeof args[key] === "string") {
-      const project = await projectForMcpResource(kind, args[key]);
+      const readable = readableResource(kind);
+      const resource = readable ? { kind: kind as RagBusinessEvidence["resources"][number]["kind"], id: args[key] } : undefined;
+      const prior = resource && resources.find(item => item.kind === resource.kind && item.id === resource.id);
+      const current = resource && !prior ? await readAssistantResource(actor, resource) : undefined;
+      const project = prior ? projectId : current?.projectId ?? await readCapabilitySnapshot(tool.name, { resourceKind: kind, resourceId: args[key] }, () => projectForMcpResource(kind, String(args[key])));
       if (kind === "savedView" && !project) continue; // 个人视图仍由受守卫的领域读取验证所有权。
       if (!project || !access.projectIds.includes(project))
         throw new DomainError("NOT_FOUND", "资源不存在或不可访问", null);
       if (projectId && projectId !== project)
         throw new DomainError("NOT_FOUND", "资源不属于指定项目", null);
       projectId = project;
-      if (
-        [
-          "workItem",
-          "milestone",
-          "iteration",
-          "release",
-          "module",
-          "page",
-          "comment",
-          "idea",
-        ].includes(kind)
-      ) {
-        const resource = {
-          kind: kind as RagBusinessEvidence["resources"][number]["kind"],
-          id: args[key],
-        };
-        // 同项目并不足以证明受限文档或其评论可读。
-        await readAssistantResource(actor, resource);
-        resources.push(resource);
-      }
+      if (resource && !prior) resources.push(resource);
     }
   if (
     scopeKind === "project" &&
@@ -205,6 +192,7 @@ export async function authorizeAssistantTool(
     memberId: actor.memberId,
     tier: liveToken?.tier ?? "READ_WRITE",
     tokenId: liveToken?.tokenId ?? "assistant-session",
+    ...(liveToken ? { requestIp: liveToken.requestIp } : {}),
     projectWhitelist:
       scopeKind === "account" ||
       scopeKind === "personal" ||
@@ -231,4 +219,25 @@ export async function authorizeAssistantTool(
     resources,
     scope,
   };
+}
+/** After mutation, recheck the trusted parent scope instead of resolving an intentionally deleted child ID. */
+export async function revalidateAssistantWrite(access: AssistantAccess, tool: ToolDef, authorized: Awaited<ReturnType<typeof authorizeAssistantTool>>) {
+  await access.check();
+  const { actor, token } = access.token ? await refreshCapabilityContext({ actor: access.actor, token: access.token }) : { actor: await refreshCapabilityActor(access.actor), token: undefined };
+  if (!tool.name.startsWith("role.") && codeActorPolicyHash(actor) !== codeActorPolicyHash(authorized.ctx.actor)) throw new DomainError("FORBIDDEN", "操作权限已变化", null);
+  if (token) {
+    if (token.memberId !== actor.memberId || !tierAllows(token, "write")) throw new DomainError("FORBIDDEN", "令牌档位或归属已变化", null);
+    await assertToolPolicyAllowed(token.tokenId, tool.name);
+  }
+  if ("ownerId" in authorized.scope) {
+    if (authorized.scope.ownerId !== actor.memberId || !access.allowAccount || token?.projectWhitelist.length) throw new DomainError("FORBIDDEN", "账号范围已变化", null);
+  }
+  await authorizeMcpOperation(actor, tool.name, { ...(authorized.projectId ? { projectId: authorized.projectId } : {}) });
+  const { listRagProjects } = await import("./rag-projects.ts");
+  const visible = await listRagProjects(actor, token?.projectWhitelist.length ? token.projectWhitelist : undefined, true);
+  if ((authorized.scope.projectIds ?? []).some(id => !visible.some(project => project.id === id))) throw new DomainError("FORBIDDEN", "项目范围已变化", null);
+  for (const resource of authorized.resources) {
+    const current = await readAssistantResource(actor, resource);
+    if (!visible.some(project => project.id === current.projectId) || authorized.projectId && current.projectId !== authorized.projectId) throw new DomainError("NOT_FOUND", "操作资源已不可访问", null);
+  }
 }

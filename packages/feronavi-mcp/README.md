@@ -2,7 +2,7 @@
 
 ## 版本兼容
 
-本包 `0.1.1` 与 Feronavi 应用 `0.3.0` 配套发布。桥接器独立版本号；工具定义、业务能力和权限由连接的 Feronavi 服务端提供。已有 `0.1.0` 连接无需因为服务端新增工具而更改配置，但客户端需要重新加载工具列表。可固定 `npx -y feronavi-mcp@0.1.1`，避免自动切换包版本。
+版本 `0.2.0` 新增 Code Mode v1 桥接。默认 `code` 需要服务端支持 Code Mode v1，握手不支持时明确失败；连接旧平台须显式设置 `--mode tools` 或 `FERONAVI_MODE=tools`。桥接器独立版本号，实际业务能力和权限仍由连接的服务端提供。本包与 Feronavi `0.4.0` 配套，安装版本以 npm 和正式发布页为准。
 
 把 Feronavi 的 MCP 能力接到任意支持 MCP 的 AI 客户端。
 
@@ -24,7 +24,27 @@ npx -y feronavi-mcp
 ```
 
 令牌在 **Feronavi → API 令牌** 创建，建议用只读档位。
-服务端必须允许该机器访问 `https://<host>/api/v1/mcp`。
+服务端必须允许该机器访问 `https://<host>/api/v1/mcp/code`。传统 Tools 使用 `/api/v1/mcp`。
+
+## Code Mode 与反向代理地址
+
+```bash
+feronavi-mcp --mode code --url https://example.com/feronavi --token fero_xxx
+# 请求 https://example.com/feronavi/api/v1/mcp/code
+
+feronavi-mcp --mode code --endpoint https://example.com/custom/code-mcp --token fero_xxx
+# 完整入口原样使用，不再次追加 /api/v1/mcp
+```
+
+省略模式时使用 Code；CLI 的 `--mode` 优先于 `FERONAVI_MODE`。若完整 `--endpoint` 指向传统 Tools 入口，必须同时指定 `--mode tools`。
+
+环境变量分别为 `FERONAVI_MODE`、`FERONAVI_URL`、`FERONAVI_ENDPOINT` 和 `FERONAVI_TOKEN`。同一配置来源的根地址与完整入口互斥；命令行优先于环境变量。Code Mode 不会自动退回工具模式，也不会自动重试业务请求。
+
+Code Mode 只公开 `code.search`、`code.execute`、`code.commit`。执行脚本只能通过 `api.call` 读取、`api.propose` 准备固定写计划、`api.ref` 引用前序步骤的已验证输出。查询结果与宿主的 `facts`、`execution` 分开，分页不完整或失败不能被脚本捕获后隐藏。
+
+提交前客户端必须取得 `feronavi://code/plans/{planId}` 的完整计划，展示所有步骤与字段并获得用户确认，再发送原计划 `planId/hash/version` 和 `userConfirmed:true`。该字段是客户端对用户确认的声明；客户端应控制模型无法自行确认。服务器不会重跑脚本。
+
+发生超时或连接失败时，通过 `feronavi://code/requests/{requestId}` 或 Bearer HTTP `GET <code-endpoint>/requests/{requestId}` 读取状态；结果未知时不能盲目重放。stdio 的 `notifications/cancelled` 会独立发送 `POST <code-endpoint>/requests/{requestId}/cancel`，不会排在长执行后面。取消只阻止未启动步骤；审批待处理、部分成功与未知均保留真实执行记录。源码、凭据、上游响应原文和异常栈不会被桥接日志回显。
 
 ## 客户端配置
 
@@ -39,6 +59,7 @@ args = ["-y", "feronavi-mcp"]
 
 [mcp_servers.feronavi.env]
 FERONAVI_URL = "https://feronavi.example.com"
+FERONAVI_MODE = "code"
 FERONAVI_TOKEN = "fero_xxx"
 ```
 
@@ -56,6 +77,7 @@ FERONAVI_TOKEN = "fero_xxx"
       "args": ["-y", "feronavi-mcp"],
       "env": {
         "FERONAVI_URL": "https://feronavi.example.com",
+        "FERONAVI_MODE": "code",
         "FERONAVI_TOKEN": "fero_xxx"
       }
     }
@@ -75,6 +97,7 @@ FERONAVI_TOKEN = "fero_xxx"
       "args": ["-y", "feronavi-mcp"],
       "env": {
         "FERONAVI_URL": "https://feronavi.example.com",
+        "FERONAVI_MODE": "code",
         "FERONAVI_TOKEN": "fero_xxx"
       }
     }
@@ -95,6 +118,7 @@ FERONAVI_TOKEN = "fero_xxx"
       "args": ["-y", "feronavi-mcp"],
       "env": {
         "FERONAVI_URL": "https://feronavi.example.com",
+        "FERONAVI_MODE": "code",
         "FERONAVI_TOKEN": "fero_xxx"
       }
     }

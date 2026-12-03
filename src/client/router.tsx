@@ -33,6 +33,7 @@ const WorkflowConfigPage = lazyRouteComponent(() => import("./routes/WorkflowCon
 const ProjectAutomationPage = lazyRouteComponent(() => import("./routes/ProjectAutomationPage.tsx"), "ProjectAutomationPage");
 const TokensPage = lazyRouteComponent(() => import("./routes/TokensPage.tsx"), "TokensPage");
 const MembersPage = lazyRouteComponent(() => import("./routes/MembersPage.tsx"), "MembersPage");
+const AiUsagePage = lazyRouteComponent(() => import("./routes/AiUsagePage.tsx"), "AiUsagePage");
 const SettingsPage = lazyRouteComponent(() => import("./routes/SettingsPage.tsx"), "SettingsPage");
 const CustomFieldsPage = lazyRouteComponent(() => import("./routes/CustomFieldsPage.tsx"), "CustomFieldsPage");
 const ImportPage = lazyRouteComponent(() => import("./routes/ImportPage.tsx"), "ImportPage");
@@ -202,6 +203,8 @@ const changelogRoute = createRoute({
   component: ChangelogPage,
 });
 
+const aiUsageRoute = createRoute({ getParentRoute: () => appRoute, path: "/ai-usage", component: AiUsagePage });
+
 const systemRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/system",
@@ -347,7 +350,7 @@ const publicIntakeRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   indexRoute, setupRoute, loginRoute, changePasswordRoute, resetRoute, inviteRoute, publicIntakeRoute,
-  appRoute.addChildren([membersRoute, organizationAdminRoute, roleAdminRoute, changelogRoute, projectsRoute, projectOverviewRoute, issuesRoute, globalIssuesRoute, boardRoute, milestonesRoute, milestoneDetailRoute, calendarRoute, timelineRoute, tableRoute, testingRoute, workflowConfigRoute, projectAutomationRoute, wikiRoute, ideasRoute, insightRoute, activityRoute, importRoute, customFieldsRoute, adminAuditRoute, tokensRoute, systemRoute, settingsRoute, settingsPersonalRoute, settingsIntegrationsRoute, settingsInstanceRoute, portfoliosRoute, portfolioDetailRoute, focusRoute, announcementsRoute, intakeRoute, notificationsRoute, workbenchRoute, workbenchGroupRoute, assistantRoute]),
+  appRoute.addChildren([membersRoute, organizationAdminRoute, roleAdminRoute, changelogRoute, projectsRoute, projectOverviewRoute, issuesRoute, globalIssuesRoute, boardRoute, milestonesRoute, milestoneDetailRoute, calendarRoute, timelineRoute, tableRoute, testingRoute, workflowConfigRoute, projectAutomationRoute, wikiRoute, ideasRoute, insightRoute, activityRoute, importRoute, customFieldsRoute, adminAuditRoute, tokensRoute, aiUsageRoute, systemRoute, settingsRoute, settingsPersonalRoute, settingsIntegrationsRoute, settingsInstanceRoute, portfoliosRoute, portfolioDetailRoute, focusRoute, announcementsRoute, intakeRoute, notificationsRoute, workbenchRoute, workbenchGroupRoute, assistantRoute]),
 ]);
 
 /**

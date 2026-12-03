@@ -13,7 +13,7 @@
 
 services:
   app:
-    image: ghcr.io/${FERONAVI_GH_OWNER:-feronavi}/feronavi-app:${FERONAVI_VERSION:-0.3.0}
+    image: ghcr.io/${FERONAVI_GH_OWNER:-feronavi}/feronavi-app:${FERONAVI_VERSION:-0.4.0}
     # build:
     #   context: .
     #   dockerfile: Dockerfile
@@ -50,7 +50,7 @@ services:
 
   worker:
     # 与 app 同镜像、不同入口 —— 避免两套依赖漂移
-    image: ghcr.io/${FERONAVI_GH_OWNER:-feronavi}/feronavi-app:${FERONAVI_VERSION:-0.3.0}
+    image: ghcr.io/${FERONAVI_GH_OWNER:-feronavi}/feronavi-app:${FERONAVI_VERSION:-0.4.0}
     command: ["node", "dist-server/server/worker.js"]
     environment:
       DATABASE_URL: postgres://feronavi:${DB_PASSWORD:?DB_PASSWORD 必须设置}@db:5432/feronavi
@@ -78,7 +78,7 @@ services:
     restart: unless-stopped
 
   db:
-    image: ghcr.io/${FERONAVI_GH_OWNER:-feronavi}/feronavi-db:${FERONAVI_DB_VERSION:-16-0.2.0}
+    image: ghcr.io/${FERONAVI_GH_OWNER:-feronavi}/feronavi-db:${FERONAVI_DB_VERSION:-16-0.2.1}
     # build:
     #   # ⚠️ 上下文必须是【仓库根】：Dockerfile 要 COPY 根目录的 LICENSE
     #   context: .
@@ -105,7 +105,7 @@ services:
     # 不暴露端口：只有 app/worker 需要连它
 
   cache:
-    image: valkey/valkey:8-alpine
+    image: ghcr.io/${FERONAVI_GH_OWNER:-feronavi}/feronavi-cache:${FERONAVI_CACHE_VERSION:-8-0.1.0}
     # ⚠️ maxmemory-policy 必须是 noeviction：写成 allkeys-lru 会在内存吃紧时
     #    **静默淘汰队列任务**
     command:

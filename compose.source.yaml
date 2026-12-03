@@ -21,3 +21,9 @@ services:
       dockerfile: docker/db/Dockerfile
       args:
         PG_MAJOR: ${PG_MAJOR:-16}
+  cache:
+    image: feronavi-cache:source
+    pull_policy: build
+    build:
+      context: .
+      dockerfile: docker/cache/Dockerfile

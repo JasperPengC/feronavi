@@ -91,7 +91,7 @@ async function verify() {
         : scenario === "release-0.2.1" ? ["member", "project", "iteration", "work_item", "page", "page_revision"] : ["member", "project", "iteration"];
       const result: unknown[] = [];
       for (const table of tables) {
-        const newFields = table === "work_item" ? " - 'product_id'" : table === "page" ? " - 'kind' - 'structure_version' - 'created_by'" : "";
+        const newFields = table === "work_item" ? " - 'product_id'" : table === "page" ? " - 'kind' - 'structure_version' - 'created_by'" : table === "rag_conversation" ? " - 'tool_mode'" : "";
         const rows = await sql.unsafe(`select to_jsonb(t) - 'completion_result' - 'archived_at'${newFields} as value from "${table}" t order by id`);
         result.push(rows.map(row => row.value));
       }
@@ -145,6 +145,7 @@ async function verify() {
       check("CRDT、助手和备份表完整", tables.map(row => row.table_name), ['assistant_artifact','collab_room','collab_snapshot','collab_update','rag_conversation','rag_message','system_backup','system_restore']);
       check("审批快照字段存在", (await sql`select count(*)::int as n from information_schema.columns where table_name='approval_request' and column_name='transition_fields'`)[0]!.n, 1);
       if (before) check("旧成员、项目、会话与备份数据逐行保留", await snapshot(), before);
+      if (scenario === "legacy") check("旧会话保留普通工具模式", Array.from(await sql`select tool_mode from rag_conversation`), [{ tool_mode: "tools" }]);
       if (scenario === "release-0.2.1") {
         check("旧需求捕获为BASELINE而非伪造创建历史", Array.from(await sql`select revision_no,work_item_version,title,description,author_id,source from requirement_revision`), [{ revision_no: 1, work_item_version: 7, title: "0.2.1原需求", description: "升级前已修改的正文", author_id: null, source: "BASELINE" }]);
         const page = (await sql`select kind,structure_version,created_by,(select author_id from page_revision where id=page.current_revision_id) as author from page`)[0]!;

@@ -45,6 +45,10 @@ import {
   fixturePassword,
 } from "../tests/support/system-backup-fixture.ts";
 import { recoverInterruptedRestores } from "../src/server/services/system-backup/restore-recovery.ts";
+import * as codeRecords from "../src/server/repos/code-mode.repo.ts";
+import { hashCodeJson } from "../src/server/application/code-mode/json.ts";
+import { codeActorPolicyHash } from "../src/server/application/code-mode/identity.ts";
+import type { CodePlanDocument } from "../src/shared/code-mode.ts";
 import {
   createBackupRecord,
   updateBackupRecord,
@@ -209,12 +213,67 @@ try {
     appSecretEncrypted: encryptSecret("im-secret"),
   });
   sourceKey = Buffer.from(masterKey());
+  const usageCallId = randomUUID();
+  const usageSnapshot = { providerId: null, provider: "OPENAI_COMPAT", endpointHost: "backup.invalid", model: "historical-model", revision: "historical-revision", dimensions: null };
+  await db.insert(tables.aiCallRecord).values({ id: usageCallId, memberId: admin!.id, requestId: randomUUID(), kind: "CHAT", source: "ASSISTANT", mode: "code", snapshot: usageSnapshot, status: "SUCCEEDED", inputTokens: 100, outputTokens: 20, totalTokens: 120, finishedAt: new Date() });
+  async function assertRestoredUsage() {
+    const [call] = await sql`select member_id,mode,snapshot,status,input_tokens,output_tokens,total_tokens from ai_call_record where id=${usageCallId}`;
+    assert.ok(call, "系统备份恢复应保留调用账本");
+    assert.equal(call.member_id, admin!.id);
+    assert.equal(call.mode, "code");
+    assert.equal(call.status, "SUCCEEDED");
+    assert.deepEqual(call.snapshot, usageSnapshot);
+    assert.deepEqual([call.input_tokens, call.output_tokens, call.total_tokens].map(Number), [100, 20, 120]);
+  }
+  const codePrincipal = { memberId: actor.memberId, origin: "token" as const, credentialScope: token.id, projectIds: [project!.id] };
+  const codePolicy = { version: 1 as const, actorPolicyHash: codeActorPolicyHash(actor), reads: [] };
+  const codeFixtures = [];
+  for (const state of ["prepared", "succeeded", "committing"] as const) {
+    const request = await codeRecords.claimRequest(codePrincipal, randomUUID(), "a".repeat(64), "execute");
+    const document: CodePlanDocument = { formatVersion: 1, id: randomUUID(), version: 1, generation: request.request.generation, ...codePrincipal,
+      expiresAt: new Date(Date.now() + 900000).toISOString(), sourceHash: "b".repeat(64),
+      steps: [{ stepId: randomUUID(), toolName: "fixture.write", title: "备份固定步骤", parameters: {}, preparation: null, policyVersion: "v1" }] };
+    const hash = hashCodeJson(document);
+    await codeRecords.savePreparedPlan(codePrincipal, request.request, document, hash);
+    await codeRecords.finishRequest(request.request.id, request.request.generation, "completed", { source: "saved-code-reply" }, null, codePolicy);
+    let executionId: string | undefined;
+    if (state !== "prepared") {
+      const commit = await codeRecords.claimRequest(codePrincipal, randomUUID(), "c".repeat(64), "commit");
+      executionId = commit.request.id;
+      await codeRecords.claimCommit(codePrincipal, document.id, hash, 1, commit.request);
+      await codeRecords.claimStep(document.steps[0]!.stepId, document.id, document.generation);
+      if (state === "succeeded") {
+        await codeRecords.finishStep(document.steps[0]!.stepId, document.generation, "succeeded", "verified", { output: { saved: true } });
+        await codeRecords.finishPlan(document.id, document.generation, "succeeded");
+        await codeRecords.finishRequest(commit.request.id, commit.request.generation, "completed", { succeeded: 1 }, null, codePolicy);
+      }
+    }
+    codeFixtures.push({ state, document, executionId });
+  }
+  async function assertRestoredCodeRecords() {
+    for (const fixture of codeFixtures) {
+      const restored = await codeRecords.getPlan(codePrincipal, fixture.document.id);
+      assert.equal(restored.plan.status, fixture.state === "prepared" ? "expired" : fixture.state === "committing" ? "unknown" : "succeeded");
+      assert.deepEqual(restored.request.accessPolicy, codePolicy, "历史授权依据必须迁移");
+      assert.deepEqual(restored.request.reply, { source: "saved-code-reply" });
+      if (fixture.state === "succeeded") {
+        assert.equal(restored.steps[0]!.verification, "verified");
+        assert.deepEqual(restored.steps[0]!.result, { output: { saved: true } });
+      }
+      if (fixture.state === "committing") assert.equal(restored.steps[0]!.status, "unknown");
+      await assert.rejects(codeRecords.claimStep(fixture.document.steps[0]!.stepId, fixture.document.id, fixture.document.generation), { code: "STEP_NOT_STARTABLE" });
+    }
+    assert.equal((await sql`select count(*)::int as n from code_lease`)[0]!.n, 0);
+    assert.notEqual(await codeRecords.currentGeneration(), codeFixtures[0]!.document.generation);
+  }
   const sourceRows: Record<string, Record<string, unknown>[]> = {};
+  const historicalRows: Record<string, Record<string, unknown>[]> = {};
   for (const dataset of orderedDatasets("full")) {
     const rows = await sql`select * from ${sql(dataset.tableName)}`;
     sourceRows[dataset.name] = rows.map((row) =>
       dataset.encodeRow(row, { mode: "full", purpose: "migration" })!,
     );
+    historicalRows[dataset.name] = rows.map(row => dataset.encodeRow(row, { mode: "safe", purpose: "migration" })).filter((row): row is Record<string, unknown> => row !== null);
   }
   const exported = new Map<string, string>();
   for (const mode of ["full", "safe"] as const) {
@@ -393,6 +452,8 @@ try {
     sql.reserve = reserve;
   }
   assert.equal(loseCommitReceipt, false, "已在真实COMMIT成功后注入丢失回执");
+  await assertRestoredCodeRecords();
+  await assertRestoredUsage();
   assert.equal(notices.length, 1, "仅产生一次预期25P01回滚notice");
   assert.deepEqual(errors, [
     ["系统恢复重建入队失败", { code: "RESTORE_REBUILD_FAILED" }],
@@ -834,6 +895,8 @@ try {
   targetKey.fill(0);
   targetKey = await emptyTarget("safe-target");
   const safeRestored = await restore("safe");
+  await assertRestoredCodeRecords();
+  await assertRestoredUsage();
   for (const table of [
     "api_token",
     "scim_token",
@@ -876,6 +939,18 @@ try {
   console.log(
     "full迁移E2E通过：真实加密导出/恢复、原凭据鉴权、目标换钥、safe停用、失败后真实重建重试和多页检索",
   );
+  // 旧包只保留配额汇总；恢复后统计模块仍须能展示这段历史。
+  historicalRows["operations.ai_usage_counter"] = [{ id: randomUUID(), member_id: admin!.id, period: "DAY", period_start: "2026-11-01", embedding_tokens: 321, embedding_calls: 4, query_count: 3, updated_at: "2026-11-01T12:00:00.000Z" }];
+  const historical = await backupFixture(root, { mode: "safe", datasetRows: historicalRows,
+    omitDatasets: ["execution.code_request", "execution.code_plan", "execution.code_step", "operations.ai_call_record", "operations.ai_usage_legacy"],
+    manifest: { sourceAppVersion: "0.3.0", requiredFeatures: ["persistent-collaboration-and-conversations", "requirement-history", "document-folders", "product-attribution", "requirement-changes", "test-case-library", "test-execution", "test-execution-builds", "delivery-evidence", "release-gate"] },
+  });
+  await emptyTarget("historical-030-target");
+  await restore("safe", historical.path, fixturePassword);
+  const historicalUsage = await (await import("../src/server/services/ai-usage.service.ts")).listAiCalls((await loadActor(admin!.id))!, {});
+  assert.equal(historicalUsage.legacySummary?.tokens, 321, "旧备份配额汇总应转换为可见的历史用量");
+  assert.equal(historicalUsage.summary.modelCalls, 0, "旧汇总不能伪造逐次模型调用");
+  console.log("PASS 0.3.0系统备份恢复后保留历史用量且不伪造模型明细");
 } finally {
   sourceKey?.fill(0);
   targetKey?.fill(0);

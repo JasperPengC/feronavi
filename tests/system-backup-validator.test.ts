@@ -68,6 +68,18 @@ it("完整包验证full数据集和加密载荷中的32字节源主密钥", asyn
   }
 });
 
+it("0.3.0备份没有新调用账本仍可恢复，0.4.0缺账本应拒绝", async () => {
+  const { authenticateAndReadManifest } = await import("../src/server/services/system-backup/restore-archive.ts");
+  const omitted = ["execution.code_request", "execution.code_plan", "execution.code_step", "operations.ai_call_record", "operations.ai_usage_legacy"];
+  const historical = await backupFixture(await root(), { manifest: { sourceAppVersion: "0.3.0" }, omitDatasets: omitted });
+  const result = await authenticateAndReadManifest(historical.path, fixturePassword);
+  result.dataKey.fill(0);
+  for (const manifest of [{ sourceAppVersion: "0.4.0" }, { sourceAppVersion: "0.3.0", requiredFeatures: ["ai-call-ledger"] }]) {
+    const incomplete = await backupFixture(await root(), { manifest, omitDatasets: omitted });
+    await expect(authenticateAndReadManifest(incomplete.path, fixturePassword)).rejects.toMatchObject({ code: "INCOMPATIBLE_BACKUP" });
+  }
+});
+
 it.each([
   ["错误密码", {}, "wrong-password-123", "INVALID_BACKUP"],
   ["密文篡改", { tamper: true }, fixturePassword, "INVALID_BACKUP"],
@@ -218,6 +230,7 @@ it("旧v1仅接受完整的历史布局，当前包及部分缺失数据集必�
     const legacy = without(layout);
     expect(() => assertCompatibleManifest(legacy)).not.toThrow();
     expect(() => assertCompatibleManifest({ ...legacy, requiredFeatures: ["persistent-collaboration-and-conversations"] })).toThrow(expect.objectContaining({ code: "INCOMPATIBLE_BACKUP" }));
+    expect(() => assertCompatibleManifest({ ...legacy, requiredFeatures: ["code-mode-v1"] })).toThrow(expect.objectContaining({ code: "INCOMPATIBLE_BACKUP" }));
     expect(upgradeLegacyDatasetRow(legacy, "projects.approval_request", { id: "legacy" })).toEqual({ id: "legacy", transition_fields: {} });
   }
   for (const missing of [[collab[0]!], collab.slice(0, 2), rag, [...collab, "identity.team"], [...collab, rag[0]!]]) {

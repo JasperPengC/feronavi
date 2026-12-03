@@ -73,6 +73,23 @@ export interface UrlCheckOptions {
   signal?: AbortSignal;
 }
 
+/** 仅固定解析器的连接异常可重试一次；解析响应及地址拒绝不参与重试。 */
+async function fetchDnsResponse(endpoint: URL, signal: AbortSignal): Promise<Response> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    signal.throwIfAborted();
+    try {
+      return await fetch(endpoint, { headers: { accept: "application/dns-json" }, redirect: "error", signal });
+    } catch (error) {
+      signal.throwIfAborted();
+      const cause = error instanceof Error ? error.cause as { code?: string } | undefined : undefined;
+      if (attempt === 1 || !(error instanceof TypeError) || ![
+        "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_HEADERS_TIMEOUT", "UND_ERR_SOCKET", "ECONNRESET", "ECONNREFUSED", "ETIMEDOUT", "EPIPE", "EAI_AGAIN", "ENETUNREACH", "EHOSTUNREACH",
+      ].includes(cause?.code ?? "")) throw error;
+    }
+  }
+  throw new Error("HTTPS DNS 查询失败");
+}
+
 /** 部署方可显式避开Fake-IP DNS；解析器固定为公网HTTPS端点，不接受用户提供的解析器URL。 */
 async function resolveOutboundHost(host: string, signal: AbortSignal): Promise<{ address: string }[]> {
   const mode = process.env.OUTBOUND_DNS_MODE || "system";
@@ -82,7 +99,7 @@ async function resolveOutboundHost(host: string, signal: AbortSignal): Promise<{
     const endpoint = new URL("https://1.1.1.1/dns-query");
     endpoint.searchParams.set("name", host);
     endpoint.searchParams.set("type", type);
-    const response = await fetch(endpoint, { headers: { accept: "application/dns-json" }, redirect: "error", signal });
+    const response = await fetchDnsResponse(endpoint, signal);
     if (!response.ok || !response.body) {
       await response.body?.cancel();
       throw new Error("HTTPS DNS 查询失败");
@@ -150,7 +167,9 @@ export async function assertSafeOutboundUrl(rawUrl: string, opts: UrlCheckOption
   catch (error) {
     signal.throwIfAborted();
     if (error instanceof DomainError) throw error;
-    throw new DomainError("VALIDATION", "域名无法解析", { host });
+    const failure = new DomainError("VALIDATION", "域名无法解析", { host });
+    Object.defineProperty(failure, "cause", { value: error, configurable: true });
+    throw failure;
   } finally { signal.removeEventListener("abort", abortLookup); }
   if (addrs.length === 0) throw new DomainError("VALIDATION", "域名无法解析", { host });
   for (const a of addrs) {

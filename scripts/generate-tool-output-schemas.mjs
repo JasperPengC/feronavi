@@ -61,6 +61,9 @@ function schema(type, location, field = '') {
     const value = checker.getTypeOfSymbolAtLocation(property, property.valueDeclaration ?? property.declarations?.[0] ?? location);
     if (!serializable(value)) continue;
     fields[key] = schema(value, location, key);
+    // Only explicit transport descriptions belong in public contracts.
+    const description = ts.displayPartsToString(property.getJsDocTags(checker).find(tag => tag.name === 'description')?.text ?? []).trim();
+    if (description) fields[key] = { ...fields[key], description };
     if (!(property.flags & ts.SymbolFlags.Optional) && !(value.isUnion() && value.types.some(t => t.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Void)))) required.push(key);
   }
   definitions[id] = { ...object(fields, required), ...(index ? { additionalProperties: schema(index, location) } : {}) };

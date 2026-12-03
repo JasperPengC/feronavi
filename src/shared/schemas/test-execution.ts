@@ -158,6 +158,7 @@ export interface TestPlanPage {
   canManage: boolean;
 }
 export interface TestRunDefectRef {
+  /** @description 缺陷工作项ID；在报告、执行详情及复测链中相同id始终表示同一缺陷，不是执行或关联记录ID。 */
   id: string;
   key: string;
   title: string;
@@ -165,6 +166,7 @@ export interface TestRunDefectRef {
   statusName: string;
   statusCategory: string;
   generated: boolean;
+  /** @description 是否从原执行或祖先复测继承同一缺陷引用；继承不创建新缺陷。 */
   inherited: boolean;
 }
 export interface TestRunDetail {
@@ -191,6 +193,7 @@ export interface TestRunDetail {
   cancelReason: string | null;
   results: TestStepResult[];
   revision: TestCaseRevision;
+  /** @description 此执行关联及继承的缺陷工作项引用；与报告或其他执行中的引用可能重复，统计独立缺陷时按id去重，重复核验读取不增加缺陷数。 */
   defects: TestRunDefectRef[];
   canExecute: boolean;
   canRetest: boolean;
@@ -211,7 +214,11 @@ export interface TestPlanReport {
   plan: TestPlanSummary;
   totalCases: number;
   totalAttempts: number;
+  /** @description 计划所有执行尝试关联的独立缺陷数，按缺陷工作项ID去重。执行详情与复测引用的相同缺陷已计入，不再相加。 */
+  linkedDefectCount: number;
+  /** @description 每个用例仅计最新一次执行状态；未执行用例计为NOT_RUN，历史尝试不重复计为用例。 */
   latestResults: Record<TestRunState | "NOT_RUN", number>;
+  /** @description 所有执行尝试的状态计数，包含原执行与复测；不是独立用例数。 */
   allAttempts: Record<TestRunState, number>;
   passed: boolean;
   testedBuild: string | null;
@@ -224,6 +231,7 @@ export interface TestPlanReport {
     revisionId: string;
     revisionNo: number;
     latestStatus: TestRunState | "NOT_RUN";
+    /** @description 此用例的全部执行尝试，按attempt升序，最后一项为最新执行；与testRun.get相同id表示同一执行，跨尝试的缺陷引用也可能重复。 */
     runs: TestRunDetail[];
   }>;
   generatedAt: string;

@@ -24,6 +24,10 @@ import { getPage } from "./wiki.service.ts";
 import { get as getPlan } from "./planning.service.ts";
 import { getIdea } from "./idea.service.ts";
 import { lockProjectTree } from "./project-tree.ts";
+import { readCapabilitySnapshot } from "../application/tool-gateway.ts";
+
+import { assistantResourceReadName } from "./assistant-continuation.ts";
+export { assistantResourceReadName } from "./assistant-continuation.ts";
 
 export function assistantActionTarget(
   name: string,
@@ -55,6 +59,14 @@ export function assistantActionTarget(
 }
 
 export async function readAssistantResource(
+  actor: Actor,
+  resource: RagResourceRef,
+  phase: "prepare" | "verify" = "verify",
+): Promise<Record<string, unknown> & { projectId: string }> {
+  return readCapabilitySnapshot(assistantResourceReadName(resource.kind), { resourceId: resource.id }, () => readAssistantResourceValue(actor, resource), phase);
+}
+
+async function readAssistantResourceValue(
   actor: Actor,
   resource: RagResourceRef,
 ): Promise<Record<string, unknown> & { projectId: string }> {
@@ -131,7 +143,7 @@ export async function assertAssistantActionCurrent(
   action: RagActionProposal,
 ) {
   const target =
-    action.target ??
+    action.target ?? assistantActionTarget(action.toolName, action.parameters) ??
     (action.targetId
       ? { kind: "workItem" as const, id: action.targetId }
       : undefined);

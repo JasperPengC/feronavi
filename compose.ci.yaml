@@ -9,3 +9,5 @@ services:
     image: feronavi-app:ci
   db:
     image: feronavi-db:ci
+  cache:
+    image: feronavi-cache:ci

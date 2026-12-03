@@ -36,6 +36,7 @@ import { logRestoreCleanupFailure } from "./restore-recovery.ts";
 import { masterKey } from "../crypto.service.ts";
 import { readSourceMasterKey } from "./secret-rewrap.ts";
 import { ensurePostRestoreRebuilds } from "./post-restore-rebuild.ts";
+import { invalidateGeneration } from "../../repos/code-mode.repo.ts";
 
 async function restoreAudit(
   id: string,
@@ -156,6 +157,7 @@ export async function importSystemBackup(input: {
                 manifest,
                 sourceKey && targetKey ? { sourceKey, targetKey } : undefined,
               );
+              await invalidateGeneration();
               await promoteRestoreBlobs(staged!, manifest.packageId);
               // 清理失败也必须在业务事务内失败，不能在已初始化后改报恢复失败。
               await releaseArchive();

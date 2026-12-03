@@ -106,7 +106,7 @@ export const TEST_MANAGEMENT_TOOLS: ToolDef[] = [
   tool(
     "testCase.get",
     "read",
-    "读取用例当前version、固定revision、步骤/预期、套件、负责人及需求正文版本引用。",
+    "读取用例当前version、固定revision、步骤/预期、套件、负责人及需求正文版本引用。引用在revision.requirements数组：workItemId是需求工作项ID，revisionId是该需求的正文版本ID，不能混用。覆盖关系按每份用例自己的requirements中是否存在目标workItemId判断；一份用例最多计一次，不能从多份用例引用的并集推断每份关联。",
     z.object(caseRef).strict(),
     (ctx, a) =>
       library.getTestCase(ctx.actor, String(a.projectId), String(a.caseId)),

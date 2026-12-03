@@ -31,6 +31,13 @@ import { registerAssistantExternalActionJobs } from "./assistant-external-action
 
 export function registerBuiltinJobHandlers(): void {
   registerAssistantExternalActionJobs();
+  registerJobRecovery("ai-embedding", async () => { const { recoverEmbeddingChanges } = await import("./ai-embedding-change.service.ts"); await recoverEmbeddingChanges(); });
+  registerJobHandler("ai.embedding-rebuild", async (payload,row) => {
+    const { changeId } = z.object({changeId:z.string().uuid()}).parse(payload);
+    const { runEmbeddingChange } = await import("./ai-embedding-rebuild.service.ts");
+    await runEmbeddingChange(changeId,row.id,row);
+  });
+  registerJobRecovery("ai-usage", async () => { const {recoverInterruptedAiCalls}=await import("./ai-usage.service.ts"); await recoverInterruptedAiCalls(); });
   registerJobRecovery("system-transfer", async () => {
   // 启动时仍有有效租约的恢复可能稍后才过期；协调内部隔离清理故障，锁忙跳过。
   await recoverInterruptedRestores();

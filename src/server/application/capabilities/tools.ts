@@ -205,7 +205,7 @@ export const TOOLS: ToolDef[] = guardTools([
   },
   {
     name: "workitem.list",
-    description: "工作项列表（按状态、指派人、类型、计划关联和标题关键词组合筛选后分页）。",
+    description: "工作项列表（按状态、指派人、类型、计划关联和标题关键词组合筛选后分页）。列表不含parentId；父子关系须用workitem.get的parentId或workitem.children核验，不能把缺失字段当成无关联。",
     kind: "read",
     inputSchema: {
       type: "object",

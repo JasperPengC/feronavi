@@ -25,6 +25,13 @@ try {
   await page.waitForTimeout(600);
   const text = await page.locator("body").innerText().catch(() => "");
   check("离线时显示离线页", text.includes("离线"));
+  const logoVisible = await page.evaluate(() => {
+    const image = document.querySelector("main img");
+    const svg = document.querySelector("main svg");
+    return image ? image.complete && image.naturalWidth > 0
+      : !!svg && svg.getBoundingClientRect().width > 0 && svg.querySelectorAll("path").length > 0;
+  });
+  check("离线时 Logo 正常显示", logoVisible);
 } catch (e) { console.error("  ❌", e); checks.push(false); }
 finally { await ctx.close(); await browser.close(); }
 const ok = checks.filter(Boolean).length;

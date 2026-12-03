@@ -1347,6 +1347,8 @@ export const aiProviderConfig = pgTable("ai_provider_config", {
   baseUrl: text("base_url").notNull(),
   model: text("model").notNull(),
   embeddingModel: text("embedding_model").notNull(),
+  chatRevision: uuid("chat_revision").notNull().default(sql`gen_random_uuid()`),
+  embeddingRevision: uuid("embedding_revision").notNull().default(sql`gen_random_uuid()`),
   /** LLM = 对话供应商；EMBEDDING = 向量供应商；BOTH = 旧版兼容 */
   purpose: text("purpose").notNull().default("BOTH"),
   /** 多供应商场景的备注，例如“生产 / 测试 / 内部 Ollama” */
@@ -1883,12 +1885,79 @@ export const systemRestore = pgTable("system_restore", {
   check("system_restore_manifest_hash_check", sql`${t.manifestHash} is null or ${t.manifestHash} ~ '^[a-f0-9]{64}$'`),
 ]);
 
+// ══ Code Mode durable execution and separate runtime control ══
+export const codeControl = pgTable("code_control", {
+  id: text("id").primaryKey(),
+  generation: uuid("generation").notNull().default(sql`gen_random_uuid()`),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().default(now),
+});
+export const codeSubject = pgTable("code_subject", {
+  memberId: uuid("member_id").primaryKey().references(() => member.id, { onDelete: "cascade" }),
+  windowAt: timestamp("window_at", { withTimezone: true }).notNull().default(now),
+  controls: integer("controls").notNull().default(0),
+});
+export const codeRequest = pgTable("code_request", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  memberId: uuid("member_id").notNull().references(() => member.id, { onDelete: "cascade" }),
+  origin: text("origin").notNull(), credentialScope: text("credential_scope").notNull(),
+  requestKey: text("request_key").notNull(), requestHash: text("request_hash").notNull(),
+  kind: text("kind").notNull(), generation: uuid("generation").notNull(),
+  projectIds: jsonb("project_ids").$type<string[]>().notNull(),
+  accessPolicy: jsonb("access_policy").$type<import("../server/application/code-mode/types.ts").CodeRecordPolicy>(),
+  status: text("status").notNull().default("running"),
+  cancelRequested: boolean("cancel_requested").notNull().default(false),
+  reply: jsonb("reply").$type<import("../shared/code-mode.ts").CodeJson>(),
+  error: jsonb("error").$type<import("../shared/code-mode.ts").CodeSafeError>(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().default(now),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().default(now),
+  endedAt: timestamp("ended_at", { withTimezone: true }),
+}, t => [
+  uniqueIndex("code_request_identity_key").on(t.memberId, t.origin, t.credentialScope, t.requestKey),
+  check("code_request_kind_check", sql`${t.kind} in ('execute','commit')`),
+  check("code_request_status_check", sql`${t.status} in ('running','completed','failed','cancelled','unknown')`),
+]);
+export const codeLease = pgTable("code_lease", {
+  requestId: uuid("request_id").primaryKey().references(() => codeRequest.id, { onDelete: "cascade" }),
+  memberId: uuid("member_id").notNull().references(() => member.id, { onDelete: "cascade" }),
+  generation: uuid("generation").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+}, t => [index("code_lease_subject_idx").on(t.memberId, t.expiresAt)]);
+export const codeCancel = pgTable("code_cancel", {
+  memberId: uuid("member_id").notNull().references(() => member.id, { onDelete: "cascade" }),
+  origin: text("origin").notNull(), credentialScope: text("credential_scope").notNull(),
+  requestKey: text("request_key").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+}, t => [primaryKey({ columns: [t.memberId, t.origin, t.credentialScope, t.requestKey] })]);
+export const codePlan = pgTable("code_plan", {
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
+  requestId: uuid("request_id").notNull().references(() => codeRequest.id, { onDelete: "cascade" }),
+  generation: uuid("generation").notNull(),
+  document: jsonb("document").$type<import("../shared/code-mode.ts").CodeJson>().notNull(),
+  hash: text("hash").notNull(), version: integer("version").notNull().default(1),
+  status: text("status").$type<import("../shared/code-mode.ts").CodePlanStatus>().notNull().default("prepared"),
+  executionRequestId: uuid("execution_request_id").references(() => codeRequest.id),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().default(now),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().default(now),
+}, t => [check("code_plan_status_check", sql`${t.status} in ('prepared','committing','succeeded','partially_succeeded','blocked','failed','unknown','cancelled','expired','superseded')`)]);
+export const codeStep = pgTable("code_step", {
+  id: uuid("id").primaryKey(),
+  planId: uuid("plan_id").notNull().references(() => codePlan.id, { onDelete: "cascade" }),
+  ordinal: integer("ordinal").notNull(), toolName: text("tool_name").notNull(),
+  status: text("status").$type<import("../shared/code-mode.ts").CodeStepStatus>().notNull().default("pending"),
+  verification: text("verification").$type<import("../shared/code-mode.ts").CodeVerificationStatus>().notNull().default("unverified"),
+  result: jsonb("result").$type<import("../shared/code-mode.ts").CodeJson>(),
+  error: jsonb("error").$type<import("../shared/code-mode.ts").CodeSafeError>(),
+  startedAt: timestamp("started_at", { withTimezone: true }), endedAt: timestamp("ended_at", { withTimezone: true }),
+}, t => [uniqueIndex("code_step_plan_ordinal_key").on(t.planId, t.ordinal)]);
+
 // ══ 按账号持久化的知识助手会话 ════════════════════════════════
 export const ragConversation = pgTable("rag_conversation", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   ownerId: uuid("owner_id").notNull().references(() => member.id, { onDelete: "cascade" }),
   title: text("title").notNull().default("新对话"),
   titleIsDefault: boolean("title_is_default").notNull().default(true),
+  toolMode: text("tool_mode").$type<"tools" | "code">().notNull().default("tools"),
   // 项目删除不能把固定范围悄然改为全部项目。
   projectId: uuid("project_id").references(() => project.id),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().default(now),
@@ -1962,3 +2031,21 @@ export const releaseVerification=pgTable('release_verification',{
 export const releaseFeedback=pgTable('release_feedback',{
  id:uuid('id').primaryKey().default(sql`gen_random_uuid()`),projectId:uuid('project_id').notNull().references(()=>project.id,{onDelete:'restrict'}),releaseId:uuid('release_id').notNull().references(()=>release.id,{onDelete:'restrict'}),workItemId:uuid('work_item_id').notNull().references(()=>workItem.id,{onDelete:'restrict'}),sourceUrl:text('source_url').notNull(),conclusion:text('conclusion').notNull(),outcome:text('outcome').notNull().$type<'RESOLVED'|'FOLLOW_UP'>(),createdBy:uuid('created_by').references(()=>member.id,{onDelete:'set null'}),createdAt:timestamp('created_at',{withTimezone:true}).notNull().default(now),
 },t=>[index('release_feedback_order').on(t.releaseId,t.createdAt,t.id)]);
+
+
+/** 调用时快照不依赖可变配置外键；计量独立于业务事务保存。 */
+export const aiCallRecord = pgTable("ai_call_record", {
+ id: uuid("id").primaryKey().default(sql`gen_random_uuid()`), memberId: uuid("member_id"),
+ requestId:text("request_id").notNull(),kind:text("kind").notNull(),source:text("source").notNull(),mode:text("mode"),
+ snapshot:jsonb("snapshot").notNull(),operation:text("operation"),status:text("status").notNull().default("RUNNING"),
+ inputTokens:bigint("input_tokens",{mode:"number"}),outputTokens:bigint("output_tokens",{mode:"number"}),cachedInputTokens:bigint("cached_input_tokens",{mode:"number"}),totalTokens:bigint("total_tokens",{mode:"number"}),
+ returnedModel:text("returned_model"),errorCode:text("error_code"),startedAt:timestamp("started_at",{withTimezone:true}).notNull().default(now),finishedAt:timestamp("finished_at",{withTimezone:true}),
+},t=>[index("ai_call_started_idx").on(t.startedAt.desc(),t.id),index("ai_call_request_idx").on(t.requestId),index("ai_call_running_idx").on(t.startedAt).where(sql`${t.status}='RUNNING'`)]);
+export const aiUsageLegacy = pgTable("ai_usage_legacy",{
+ id:uuid("id").primaryKey(),memberId:uuid("member_id"),period:text("period").notNull(),periodStart:date("period_start").notNull(),
+ tokens:bigint("tokens",{mode:"number"}).notNull(),calls:integer("calls").notNull(),queries:integer("queries").notNull(),capturedAt:timestamp("captured_at",{withTimezone:true}).notNull().default(now),
+});
+
+export const aiEmbeddingChange=pgTable("ai_embedding_change",{
+ id:uuid("id").primaryKey().default(sql`gen_random_uuid()`),actorId:uuid("actor_id").notNull(),status:text("status").notNull().default("PREVIEW"),tokenHash:text("token_hash").notNull(),baseHash:text("base_hash").notNull(),candidateEncrypted:text("candidate_encrypted").notNull(),targetModel:text("target_model").notNull(),sourceModel:text("source_model"),sourceRevision:text("source_revision"),targetRevision:text("target_revision").notNull(),total:integer("total").notNull().default(0),processed:integer("processed").notNull().default(0),generation:integer("generation"),jobId:uuid("job_id"),errorCode:text("error_code"),expiresAt:timestamp("expires_at",{withTimezone:true}).notNull(),createdAt:timestamp("created_at",{withTimezone:true}).notNull().default(now),updatedAt:timestamp("updated_at",{withTimezone:true}).notNull().default(now),finishedAt:timestamp("finished_at",{withTimezone:true}),
+},t=>[uniqueIndex("ai_embedding_change_active").on(sql`(true)`).where(sql`${t.status} in ('PENDING','RUNNING')`),index("ai_embedding_change_created").on(t.createdAt.desc())]);

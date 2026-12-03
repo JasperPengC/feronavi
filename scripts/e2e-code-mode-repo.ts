@@ -1,0 +1,70 @@
+import "./_env.ts";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { db, sql } from "../src/db/index.ts";
+import { member } from "../src/db/schema.ts";
+import * as repo from "../src/server/repos/code-mode.repo.ts";
+import type { CodePlanDocument } from "../src/shared/code-mode.ts";
+import { auditCodeModeRetention } from "./support/code-mode-retention.ts";
+const [first, second] = await db.insert(member).values([1, 2].map(n => ({ username: `code-${randomUUID()}`, name: `测试${n}`, email: `${randomUUID()}@test.invalid`, passwordHash: "unused-test-account", status: "ACTIVE" }))).returning({ id: member.id });
+const principal = { memberId: first!.id, origin: "token" as const, credentialScope: randomUUID(), projectIds: [] };
+try {
+  const requestId = randomUUID(), hash = "a".repeat(64);
+  const claims = await Promise.all([repo.claimRequest(principal, requestId, hash, "execute"), repo.claimRequest(principal, requestId, hash, "execute")]);
+  assert.equal(claims.filter(claim => claim.started).length, 1);
+  await assert.rejects(repo.claimRequest(principal, requestId, "b".repeat(64), "execute"), { code: "CONFLICT" });
+  await repo.claimRequest({ ...principal, credentialScope: randomUUID() }, randomUUID(), hash, "execute");
+  await assert.rejects(repo.claimRequest({ ...principal, credentialScope: randomUUID() }, randomUUID(), hash, "execute"), { code: "CAPACITY_EXCEEDED" });
+  const other = await repo.claimRequest({ ...principal, memberId: second!.id }, requestId, hash, "execute");
+  assert.equal(other.started, true);
+  const cancelledId = randomUUID();
+  await repo.cancelRequest({ ...principal, memberId: second!.id }, cancelledId);
+  const late = await repo.claimRequest({ ...principal, memberId: second!.id }, cancelledId, hash, "execute");
+  assert.equal(late.started, false); assert.equal(late.request.status, "cancelled");
+  const base = claims.find(claim => claim.started)!.request;
+  const plan: CodePlanDocument = { formatVersion: 1, id: randomUUID(), version: 1, generation: base.generation,
+    memberId: principal.memberId, origin: principal.origin, credentialScope: principal.credentialScope, projectIds: [],
+    expiresAt: new Date(Date.now() + 900000).toISOString(), sourceHash: hash,
+    steps: [1,2].map(n=>({ stepId: randomUUID(), toolName: "fixture.write", parameters: {}, preparation: null, policyVersion: "v1", title: `模拟持久边界${n}` })),
+  };
+  await repo.savePreparedPlan(principal, base, plan, hash);
+  await repo.finishRequest(base.id, base.generation, "completed", null);
+  const commit = await repo.claimRequest(principal, randomUUID(), hash, "commit");
+  const committing = await Promise.all([repo.claimCommit(principal, plan.id, hash, 1, commit.request), repo.claimCommit(principal, plan.id, hash, 1, commit.request)]);
+  assert.equal(committing.filter(claim => claim.started).length, 1);
+  await repo.claimStep(plan.steps[0]!.stepId, plan.id, plan.generation);
+  await assert.rejects(repo.claimStep(plan.steps[0]!.stepId, plan.id, plan.generation), { code: "STEP_NOT_STARTABLE" });
+  await repo.finishStep(plan.steps[0]!.stepId,plan.generation,"succeeded","verified",{output:{id:"saved"}});
+  await repo.finishStep(plan.steps[0]!.stepId,plan.generation,"unknown","unverified",null);
+  assert.equal((await repo.getPlan(principal,plan.id)).steps[0]!.status,"succeeded","迟到的不确定回执不能覆盖已提交的成功事实");
+  await repo.claimStep(plan.steps[1]!.stepId,plan.id,plan.generation);
+  await repo.invalidateGeneration();
+  await assert.rejects(repo.assertGeneration(claims[0].request.generation), { code: "GENERATION_CHANGED" });
+  const historical = await repo.getRequest(principal, requestId);
+  assert.equal(historical.status, "completed");
+  const restored = await repo.getPlan(principal, plan.id);
+  assert.equal(restored.plan.status, "unknown"); assert.equal(restored.steps[1]!.status, "unknown");
+  await repo.finishRequest(commit.request.id, commit.request.generation, "completed", null);
+  assert.equal((await repo.getRequest(principal, commit.request.requestKey)).status, "unknown");
+  await assert.rejects(repo.claimStep(plan.steps[0]!.stepId, plan.id, plan.generation), { code: "STEP_NOT_STARTABLE" });
+  const ttlBase=await repo.claimRequest({...principal,memberId:second!.id},randomUUID(),hash,"execute");
+  await repo.finishRequest(other.request.id,other.request.generation,"completed",null);
+  const expiredPlan={...plan,id:randomUUID(),generation:ttlBase.request.generation,memberId:second!.id,expiresAt:new Date(Date.now()-1000).toISOString(),steps:[{...plan.steps[0]!,stepId:randomUUID()}]};
+  await repo.savePreparedPlan({...principal,memberId:second!.id},ttlBase.request,expiredPlan,hash);
+  await repo.finishRequest(ttlBase.request.id,ttlBase.request.generation,"completed",null);
+  await repo.recoverExpiredLeases();
+  assert.equal((await repo.getPlan({...principal,memberId:second!.id},expiredPlan.id)).plan.status,"expired","到期计划应持久标记过期");
+  const dead=await repo.claimRequest({...principal,memberId:second!.id},randomUUID(),hash,"execute");
+  await sql`update code_lease set expires_at=now()-interval '1 second' where request_id=${dead.request.id}::uuid`;
+  await repo.recoverExpiredLeases();
+  assert.equal((await repo.getRequest({...principal,memberId:second!.id},dead.request.requestKey)).status,"unknown");
+  await repo.finishRequest(dead.request.id,dead.request.generation,"completed",null);
+  assert.equal((await repo.getRequest({...principal,memberId:second!.id},dead.request.requestKey)).status,"unknown");
+  await sql`delete from code_control where id='current'`;
+  const regenerated = await repo.invalidateGeneration();
+  assert.ok(regenerated && regenerated !== base.generation, "恢复必须能在空控制表中建立全新代次");
+  assert.equal(await repo.currentGeneration(), regenerated);
+  const retentionChecks = await auditCodeModeRetention();
+  console.log(`Code Mode 30天正文保留、活跃/未知保护与防重放：${retentionChecks.length}组通过`);
+  console.log("Code Mode 请求与提交去重、主体容量、早到取消、步骤CAS和部署代次验证通过");
+} finally { await sql.end(); }

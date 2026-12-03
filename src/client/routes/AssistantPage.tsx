@@ -27,6 +27,7 @@ function AssistantWorkspace({ accountId }: { accountId: string }) {
   const { project, conversation: conversationId } = useSearch({ strict: false });
   const navigate = useNavigate();
   const [blankVersion, setBlankVersion] = useState(0);
+  const [preferredToolMode, setPreferredToolMode] = useState<"tools" | "code">("tools");
   const selectionKey = conversationId ?? `blank:${project ?? "all"}:${blankVersion}`;
   const [selections, setSelections] = useState<Record<string, AssistantArtifactSelection[]>>({});
   const [referenceSets, setReferenceSets] = useState<Record<string, RagReferences>>({});
@@ -42,7 +43,7 @@ function AssistantWorkspace({ accountId }: { accountId: string }) {
     setSelections(old => ({ ...old, [conversation.id]: old[selectionKey] ?? [] }));
     setReferenceSets(old => ({ ...old, [conversation.id]: old[selectionKey] ?? {} }));
     await navigate({ to: "/assistant", search: { conversation: conversation.id }, replace: true });
-  }, accountId);
+  }, accountId, preferredToolMode);
   const [mobile, setMobile] = useState(() => window.matchMedia?.("(max-width: 760px)").matches ?? false);
   const [listOpen, setListOpen] = useState(() => !(window.matchMedia?.("(max-width: 760px)").matches ?? false));
   const [deleted, setDeleted] = useState(false);
@@ -55,6 +56,7 @@ function AssistantWorkspace({ accountId }: { accountId: string }) {
   const items = projects.data?.items ?? [];
   // 已保存会话的范围仅取服务端详情，URL中的project只用于空白会话。
   const scopeProject = chat.conversation ? chat.conversation.projectId ?? undefined : conversationId ? undefined : project;
+  const toolMode = chat.conversation ? chat.conversation.toolMode ?? "tools" : preferredToolMode;
   const unavailable = chat.conversation?.available === false || (!!scopeProject && projects.isSuccess && !items.some((item) => item.id === scopeProject));
   const canSend = projects.isSuccess && !unavailable && !chat.conversation?.deletedAt && (!conversationId || chat.detail.isSuccess);
   const { draft, pending, messages } = chat;
@@ -142,6 +144,9 @@ function AssistantWorkspace({ accountId }: { accountId: string }) {
                   disabled={projects.isPending || projects.isError || (!!conversationId && !chat.conversation)} searchable description={t("assistant.accessHint")} minPanelWidth={320}
                   options={[{ value: "all", label: t("assistant.all") }, ...(unavailable && scopeProject && !items.some((item) => item.id === scopeProject) ? [{ value: scopeProject, label: t("assistant.unavailable") }] : []), ...items.map((item) => ({ value: item.id, label: `${item.name} · ${item.key}` }))]}
                   onChange={(value) => { if (value !== (scopeProject ?? "all")) newConversation(value === "all" ? undefined : value); }} />
+                <Select ariaLabel={t("assistant.code.mode")} value={toolMode} disabled={!!pending || !!conversationId && !chat.conversation} description={t("assistant.code.modeHint")}
+                  options={[{value:"tools",label:t("assistant.code.modeTools")},{value:"code",label:t("assistant.code.modeCode")}]}
+                  onChange={value=>{if(value!==toolMode&&(value==="tools"||value==="code")){setPreferredToolMode(value);newConversation(scopeProject);}}} />
               </div>
               <div className="assistant-submit-actions">
                 {draft.length >= 800 && <span className="assistant-character-count">{draft.length} / 1000</span>}

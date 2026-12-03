@@ -35,7 +35,7 @@ const parents: Record<string, McpResourceKind> = {
   "workitem.create": "workItem", "workitem.update": "workItem", "workitem.comment": "comment", "page.create": "page", "plan.createModule": "module", "plan.updateModule": "module",
 };
 
-export async function assertTokenScope(ctx: ToolCtx, toolName: string, args: Record<string, unknown>, declaredScope?: ToolDef["scope"]): Promise<void> {
+export async function assertTokenScope(ctx: ToolCtx, toolName: string, args: Record<string, unknown>, declaredScope?: ToolDef["scope"], checkProject?: (projectId: string) => Promise<void>): Promise<void> {
   if (identityTools.has(toolName)) return;
   if (WORKSPACE_HANDLER_SCOPE_TOOLS.has(toolName)) return; // 处理器按个人/项目/父资源实际归属逐项检查。
   if (toolName === "collab.inspect" || toolName === "collab.command") return; // 处理器先按房间 ACL 解析项目，再检查令牌范围。
@@ -53,15 +53,17 @@ export async function assertTokenScope(ctx: ToolCtx, toolName: string, args: Rec
   if (typeof args.projectId === "string") {
     scoped = true;
     if (!projectAllowed(ctx.token, args.projectId)) throw new DomainError("NOT_FOUND", "资源不存在", null);
+    await checkProject?.(args.projectId);
   }
   for (const [key, value] of Object.entries(args)) {
     const kind = key === "parentId" ? parents[toolName] : resources[key];
     if (!kind || typeof value !== "string") continue;
     scoped = true;
     // 不限制项目时仍由领域服务检查存在和账号权限，避免重复读取。
-    if (!ctx.token.projectWhitelist.length) continue;
+    if (!ctx.token.projectWhitelist.length && !checkProject) continue;
     const projectId = await projectForMcpResource(kind, value);
     if (!projectId || !projectAllowed(ctx.token, projectId)) throw new DomainError("NOT_FOUND", "资源不存在", null);
+    await checkProject?.(projectId);
   }
   // 新增工具必须显式提供项目/资源归属，不能因为漏写守卫获得全账号权限。
   if (!scoped) throw new DomainError("FORBIDDEN", "工具未声明资源范围", null);

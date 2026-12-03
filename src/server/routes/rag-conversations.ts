@@ -1,12 +1,23 @@
 /** 持久会话复用RAG身份：服务端归属与权限投影，不接受客户端历史/所有者。 */
-import type { FastifyInstance, preHandlerHookHandler } from "fastify";
+import type { FastifyInstance, FastifyReply, preHandlerHookHandler } from "fastify";
 import { z } from "zod";
 import { DomainError } from "../../shared/errors.ts";
-import { ragActionIdSchema, ragActionDecisionSchema, ragConversationCreateSchema, ragConversationDetailSchema, ragConversationIdSchema, ragConversationListSchema, ragConversationUpdateSchema, ragMessageCreateSchema, ragRequestIdSchema } from "../../shared/rag-conversations.ts";
+import { ragCodePlanIdSchema, ragCodePlanDecisionSchema, ragActionIdSchema, ragActionDecisionSchema, ragConversationCreateSchema, ragConversationDetailSchema, ragConversationIdSchema, ragConversationListSchema, ragConversationUpdateSchema, ragMessageCreateSchema, ragRequestIdSchema } from "../../shared/rag-conversations.ts";
+import * as codePlans from "../services/assistant-code-plan.service.ts";
 import * as conversations from "../services/rag-conversation.service.ts";
 import * as proposals from "../services/agent-proposal.service.ts";
 import { ragExecutionProposeSchema, ragExecutionReviseSchema } from "../../shared/rag-conversations.ts";
 import { tierAllows } from "../services/token.service.ts";
+import { CodeModeError, codeHttpStatus } from "../application/code-mode/limits.ts";
+import { safeCodeError } from "../application/code-mode/context.ts";
+async function codeControl<T>(reply: FastifyReply, operation: () => Promise<T>) {
+  try { return await operation(); }
+  catch (error) {
+    if (!(error instanceof CodeModeError)) throw error;
+    const safe = safeCodeError(error, "assistant-control");
+    return reply.status(codeHttpStatus(safe.code)).send({ ...safe, details: null });
+  }
+}
 function parse<S extends z.ZodType>(schema: S, input: unknown): z.infer<S> {
   const parsed = schema.safeParse(input);
   if (!parsed.success) throw new DomainError("VALIDATION", "会话参数不合法", parsed.error.issues);
@@ -19,6 +30,25 @@ export function registerRagConversationRoutes(app: FastifyInstance, auth: preHan
   };
   const read = { preHandler: auth };
   const write = { preHandler: [auth, csrf, writable], bodyLimit: 40_000 };
+  app.get("/api/v1/rag/conversations/:conversationId/requests/:requestId/plans/:planId", read, async (req,reply) => {
+    const { actor, projectIds, token } = req.ragIdentity!;
+    const {conversationId,requestId,planId}=parse(ragCodePlanIdSchema,req.params);
+    reply.header("cache-control","no-store");
+    return codeControl(reply, () => codePlans.readCodePlan(actor,conversationId,requestId,planId,projectIds,token));
+  });
+  app.post("/api/v1/rag/conversations/:conversationId/requests/:requestId/plans/:planId/decision", write, async (req,reply) => {
+    const { actor, projectIds, token } = req.ragIdentity!;
+    const {conversationId,requestId,planId}=parse(ragCodePlanIdSchema,req.params);
+    reply.header("cache-control","no-store");
+    return codeControl(reply, () => codePlans.decideCodePlan(actor,conversationId,requestId,planId,parse(ragCodePlanDecisionSchema,req.body),projectIds,token));
+  });
+  app.post("/api/v1/rag/conversations/:conversationId/requests/:requestId/plans/:planId/cancel", write, async (req,reply) => {
+    const { actor, projectIds, token } = req.ragIdentity!;
+    const {conversationId,requestId,planId}=parse(ragCodePlanIdSchema,req.params);
+    parse(z.object({}).strict(),req.body??{});
+    reply.header("cache-control","no-store");
+    return codeControl(reply, () => codePlans.cancelCodePlan(actor,conversationId,requestId,planId,projectIds,token));
+  });
   app.post("/api/v1/rag/conversations/:conversationId/executions", write, async req => {
     const { actor, projectIds, token } = req.ragIdentity!;
     return proposals.proposeExecution(actor, parse(ragConversationIdSchema, req.params).conversationId, parse(ragExecutionProposeSchema, req.body), projectIds, token);

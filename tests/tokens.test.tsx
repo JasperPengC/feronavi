@@ -113,6 +113,10 @@ describe("API 令牌页", () => {
     // 接入片段里必须带 Bearer 用法
     fireEvent.click(screen.getByText("MCP 接入方式"));
     await waitFor(() => expect(screen.getByText(/Authorization: Bearer fero_SECRETVALUE123/)).toBeTruthy());
+    expect(screen.getByText(/Authorization: Bearer fero_SECRETVALUE123/).textContent).toContain("--mode code --endpoint http://localhost:3000/api/v1/mcp/code");
+    fireEvent.click(screen.getByRole("button", { name: "MCP 模式" }));
+    fireEvent.click(await screen.findByRole("option", { name: "Tools", exact: true }));
+    expect(screen.getByText(/Authorization: Bearer fero_SECRETVALUE123/).textContent).toContain("--mode tools --endpoint http://localhost:3000/api/v1/mcp --token");
     // 关掉明文提示
     fireEvent.click(screen.getByText("我已保存"));
     await waitFor(() => expect(screen.queryByText("fero_SECRETVALUE123")).toBeNull());

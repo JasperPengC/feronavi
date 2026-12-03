@@ -1,6 +1,6 @@
 /** 本机模拟：历史迁移快照升级及数据库/主密钥/附件灾备；不代表用户服务器升级。 */
 import assert from "node:assert/strict";
-import { randomBytes, createHash } from "node:crypto";
+import { randomBytes, randomUUID, createHash } from "node:crypto";
 import { access, copyFile, mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import postgres from "postgres";
@@ -8,6 +8,7 @@ import { assertIsolatedTestEnvironment } from "./test-environment.mjs";
 import { createSiblingTestDatabase } from "../tests/support/isolated-special.ts";
 import { repositoryRoot, runNode } from "../tests/support/isolated-database.ts";
 import { encryptSecretWithKey, decryptSecretWithKey } from "../src/server/services/crypto.service.ts";
+import { persistAiCallOutcome } from "../src/server/services/ai-usage-journal.ts";
 
 assertIsolatedTestEnvironment();
 if (process.argv.includes("--migrate-child")) {
@@ -88,6 +89,22 @@ if (process.argv.includes("--migrate-child")) {
     await mkdir(join(data, "attachments"), { recursive: true });
     await writeFile(join(data, "master.key"), key, { mode: 0o600 });
     await writeFile(join(data, "attachments", "restore-probe.bin"), bytes);
+    const pendingCallId = randomUUID();
+    const completedCallId = randomUUID();
+    const modelSnapshot = { providerId: null, provider: "OPENAI_COMPAT", endpointHost: "restore.invalid", model: "restore-model", revision: "before-upgrade", dimensions: null };
+    await source`insert into ai_call_record(id,request_id,kind,source,snapshot,status,input_tokens,output_tokens,total_tokens,finished_at) values (${completedCallId},${randomUUID()},'CHAT','ASSISTANT',${source.json(modelSnapshot)},'SUCCEEDED',100,20,120,now())`;
+    await source`insert into ai_call_record(id,request_id,kind,source,snapshot) values (${pendingCallId},${randomUUID()},'CHAT','ASSISTANT',${source.json(modelSnapshot)})`;
+    const previousDataDir = process.env.DATA_DIR;
+    let pendingJournal: string;
+    try {
+      process.env.DATA_DIR = data;
+      pendingJournal = await persistAiCallOutcome(pendingCallId, { status: "SUCCEEDED", inputTokens: 200, outputTokens: 30, cachedInputTokens: 0, totalTokens: 230 }, new Date());
+    } finally {
+      if (previousDataDir === undefined) delete process.env.DATA_DIR;
+      else process.env.DATA_DIR = previousDataDir;
+    }
+    const pendingName = pendingJournal.slice(pendingJournal.lastIndexOf("/") + 1);
+    const pendingBytes = await readFile(pendingJournal);
     const cipher = encryptSecretWithKey(plain, key);
     await source`insert into setting (key,value,is_secret) values ('test.restore.probe',${source.json(cipher)},true)`;
     await source`create table ops_upgrade_probe (id integer primary key, content text, amount numeric(12,2))`;
@@ -120,6 +137,7 @@ if (process.argv.includes("--migrate-child")) {
     });
     assert.deepEqual(await restored`select * from ops_upgrade_probe order by id`, await source`select * from ops_upgrade_probe order by id`);
     assert.deepEqual(await restored`select * from drizzle.__drizzle_migrations order by id`, await source`select * from drizzle.__drizzle_migrations order by id`);
+    assert.deepEqual(await restored`select * from ai_call_record order by id`, await source`select * from ai_call_record order by id`, "统计账本和模型快照完整恢复");
     const tables = await source`select table_name from information_schema.tables where table_schema='public' order by table_name`;
     assert.deepEqual(await restored`select table_name from information_schema.tables where table_schema='public' order by table_name`, tables);
     for (const row of tables) {
@@ -138,6 +156,21 @@ if (process.argv.includes("--migrate-child")) {
     const [setting] = await restored`select value from setting where key='test.restore.probe'`;
     assert.equal(decryptSecretWithKey(setting!.value, recoveredKey), plain);
     recoveredKey.fill(0);
+    const restoredJournal = join(destination, "ai-usage-pending", pendingName);
+    assert.equal(digest(await readFile(restoredJournal)), digest(pendingBytes), "待补记日志完整恢复");
+    assert.equal((await stat(restoredJournal)).mode & 0o777, 0o600);
+    const replayEnv = { ...env, DATABASE_URL: target.url, DATA_DIR: destination };
+    const replayCode = "import { recoverPendingAiCalls } from './src/server/services/ai-usage.service.ts'; await recoverPendingAiCalls();";
+    await runNode(["--input-type=module", "-e", replayCode], replayEnv);
+    const settledCalls = await restored`select id,status,total_tokens,snapshot from ai_call_record order by id`;
+    assert.equal(settledCalls.find(row => row.id === pendingCallId)!.status, "SUCCEEDED");
+    assert.equal(Number(settledCalls.find(row => row.id === pendingCallId)!.total_tokens), 230);
+    assert.equal(Number(settledCalls.find(row => row.id === completedCallId)!.total_tokens), 120);
+    assert.deepEqual(settledCalls.find(row => row.id === pendingCallId)!.snapshot, modelSnapshot);
+    await assert.rejects(access(restoredJournal), { code: "ENOENT" });
+    await runNode(["--input-type=module", "-e", replayCode], replayEnv);
+    assert.deepEqual(await restored`select id,status,total_tokens,snapshot from ai_call_record order by id`, settledCalls, "恢复补记重复执行不改变账本");
+    console.log("PASS 统计账本、模型快照、0600待补记日志恢复与幂等补记");
     assert.equal((await restored`select count(*)::int n from pg_extension where extname in ('vector','zhparser')`)[0]!.n, 2);
     console.log(`PASS backup.ts -> restore.ts: ${tables.length} public tables/counts + ${sourceIndexes.length} rebuilt valid/ready indexes (text/GIN/HNSW) + exact migration ledger + Chinese/numeric rows + vector/zhparser queries; attachment SHA256 identical; master.key SHA256/0600 preserved; restored encrypted setting decrypted without outbound delivery`);
     console.log("SCOPE local historical-schema simulation and local isolated disaster recovery only; user-server image/volume upgrade and rollback require that deployment's rehearsal.");

@@ -11,6 +11,8 @@ import * as ideas from "../../services/idea.service.ts";
 import * as plans from "../../services/planning.service.ts";
 import * as lifecycle from "../../services/planning-lifecycle.service.ts";
 import { requireUserConfirmation } from "../../services/collab-room.service.ts";
+import { invokeNestedCapability } from "../tool-gateway.ts";
+import { withCompatibilityOutput } from "./compatibility-tools.ts";
 
 const UUID = { type: "string", format: "uuid" };
 const text = { type: "string" };
@@ -58,17 +60,19 @@ export function createAgentTools(catalog: () => ToolDef[]): ToolDef[] {
           ["customField.definitions", projectArgs], ["plan.listModules", projectArgs], ["workitem.list", { ...projectArgs, pageSize: 20 }]];
         // 聚合读取与单工具使用完全相同的策略、输入守卫及领域服务。
         for (const [name] of requests) await assertToolPolicyAllowed(ctx.token.tokenId, name);
-        const [project, members, workflow, fields, iterations, releases, milestones, customFields, modules, workItems] = await Promise.all(requests.map(async ([name, input]) => {
+        const results: Record<string, unknown>[] = [];
+        for (const [name, input] of requests) {
           const tool = catalog().find(tool => tool.name === name);
           if (!tool) throw new DomainError("INTERNAL", "项目上下文工具契约缺失", { name });
-          return await tool.handler(ctx, input) as Record<string, unknown>;
-        }));
+          results.push(await invokeNestedCapability(tool, input));
+        }
+        const [project, members, workflow, fields, iterations, releases, milestones, customFields, modules, workItems] = results;
         return { project, members: members!.members, workflow, fields, customFields, iterations: iterations!.iterations, releases: releases!.releases, milestones: milestones!.milestones, modules: modules!.modules, workItems };
       },
     },
     {
-      name: "workitem.children", kind: "read", description: "读取指定工作项的直接子项；先检查父项可见性与令牌项目范围。",
-      inputSchema: input({ workItemId: UUID }, ["workItemId"]), outputSchema: shape({ parent: entity, children: array }),
+      name: "workitem.children", kind: "read", description: "读取指定工作项的直接子项；parent.id是查询父项，children中的id均实际属于该父项。children不含parentId，不能读取该缺失字段判断关系。先检查父项可见性与令牌项目范围。",
+      inputSchema: input({ workItemId: UUID }, ["workItemId"]),
       handler: async (ctx, args) => items.listChildren(ctx.actor, String(args.workItemId)),
     },
     {
@@ -151,5 +155,5 @@ export function createAgentTools(catalog: () => ToolDef[]): ToolDef[] {
       handler: async (ctx, args) => lifecycle.setArchived(ctx.actor, String(args[idField]), kind, action === "archive"),
     });
   }
-  return guardTools(tools);
+  return guardTools(tools.map(withCompatibilityOutput));
 }

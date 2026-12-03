@@ -2,76 +2,76 @@
 export const generatedToolOutputs: { results: Record<string, Record<string, unknown>>; definitions: Record<string, Record<string, unknown>>; sources: Record<string,string> } = {
   "results": {
     "activity.project": {
-      "$ref": "#/$defs/T412"
+      "$ref": "#/$defs/T417"
     },
     "announcement.list": {
-      "$ref": "#/$defs/T146"
+      "$ref": "#/$defs/T149"
     },
     "announcement.revoke": {
-      "$ref": "#/$defs/T486"
+      "$ref": "#/$defs/T491"
     },
     "announcement.send": {
-      "$ref": "#/$defs/T484"
+      "$ref": "#/$defs/T489"
     },
     "approval.approve": {
-      "$ref": "#/$defs/T489"
+      "$ref": "#/$defs/T494"
     },
     "approval.list": {
-      "$ref": "#/$defs/T430"
+      "$ref": "#/$defs/T435"
     },
     "approval.reject": {
-      "$ref": "#/$defs/T489"
+      "$ref": "#/$defs/T494"
     },
     "attachment.download": {
-      "$ref": "#/$defs/T140"
-    },
-    "attachment.get": {
-      "$ref": "#/$defs/T141"
-    },
-    "attachment.remove": {
-      "$ref": "#/$defs/T134"
-    },
-    "automation.createRule": {
-      "$ref": "#/$defs/T492"
-    },
-    "automation.deleteRule": {
       "$ref": "#/$defs/T143"
     },
-    "automation.listRules": {
-      "$ref": "#/$defs/T432"
-    },
-    "automation.listRuns": {
-      "$ref": "#/$defs/T434"
-    },
-    "automation.testRule": {
+    "attachment.get": {
       "$ref": "#/$defs/T144"
     },
+    "attachment.remove": {
+      "$ref": "#/$defs/T137"
+    },
+    "automation.createRule": {
+      "$ref": "#/$defs/T497"
+    },
+    "automation.deleteRule": {
+      "$ref": "#/$defs/T146"
+    },
+    "automation.listRules": {
+      "$ref": "#/$defs/T437"
+    },
+    "automation.listRuns": {
+      "$ref": "#/$defs/T439"
+    },
+    "automation.testRule": {
+      "$ref": "#/$defs/T147"
+    },
     "automation.updateRule": {
-      "$ref": "#/$defs/T142"
+      "$ref": "#/$defs/T145"
     },
     "collab.command": {
-      "$ref": "#/$defs/T459"
+      "$ref": "#/$defs/T464"
     },
     "collab.inspect": {
-      "$ref": "#/$defs/T381"
+      "$ref": "#/$defs/T386"
     },
     "collab.publishPage": {
-      "$ref": "#/$defs/T461"
+      "$ref": "#/$defs/T466"
     },
     "collab.update": {
-      "$ref": "#/$defs/T460"
+      "$ref": "#/$defs/T465"
     },
     "comment.create": {
-      "$ref": "#/$defs/T19"
+      "$ref": "#/$defs/T22"
     },
     "comment.delete": {
-      "$ref": "#/$defs/T472"
+      "$ref": "#/$defs/T477"
     },
     "comment.list": {
-      "$ref": "#/$defs/T17"
+      "$ref": "#/$defs/T20"
     },
     "comment.update": {
-      "$ref": "#/$defs/T471"
+      "$ref": "#/$defs/T476"
     },
     "customField.archive": {
       "type": "object",
@@ -80,7 +80,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T188"
+          "$ref": "#/$defs/T191"
         }
       },
       "required": [
@@ -96,7 +96,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T244"
+          "$ref": "#/$defs/T247"
         }
       },
       "required": [
@@ -106,13 +106,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       "additionalProperties": false
     },
     "customField.definitions": {
-      "$ref": "#/$defs/T242"
+      "$ref": "#/$defs/T245"
     },
     "customField.getValues": {
-      "$ref": "#/$defs/T20"
+      "$ref": "#/$defs/T23"
     },
     "customField.setValues": {
-      "$ref": "#/$defs/T22"
+      "$ref": "#/$defs/T25"
     },
     "customField.update": {
       "type": "object",
@@ -121,7 +121,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T245"
+          "$ref": "#/$defs/T248"
         }
       },
       "required": [
@@ -131,34 +131,34 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       "additionalProperties": false
     },
     "dashboard.addWidget": {
-      "$ref": "#/$defs/T211"
+      "$ref": "#/$defs/T214"
     },
     "dashboard.create": {
-      "$ref": "#/$defs/T208"
+      "$ref": "#/$defs/T211"
     },
     "dashboard.delete": {
-      "$ref": "#/$defs/T455"
+      "$ref": "#/$defs/T460"
     },
     "dashboard.deleteWidget": {
-      "$ref": "#/$defs/T457"
+      "$ref": "#/$defs/T462"
     },
     "dashboard.get": {
-      "$ref": "#/$defs/T206"
-    },
-    "dashboard.list": {
-      "$ref": "#/$defs/T454"
-    },
-    "dashboard.listWidgets": {
-      "$ref": "#/$defs/T456"
-    },
-    "dashboard.update": {
       "$ref": "#/$defs/T209"
     },
-    "dashboard.updateWidget": {
+    "dashboard.list": {
+      "$ref": "#/$defs/T459"
+    },
+    "dashboard.listWidgets": {
+      "$ref": "#/$defs/T461"
+    },
+    "dashboard.update": {
       "$ref": "#/$defs/T212"
     },
+    "dashboard.updateWidget": {
+      "$ref": "#/$defs/T215"
+    },
     "dashboard.widgetData": {
-      "$ref": "#/$defs/T458"
+      "$ref": "#/$defs/T463"
     },
     "dashboard.widgets.create": {
       "type": "object",
@@ -167,7 +167,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T211"
+          "$ref": "#/$defs/T214"
         }
       },
       "required": [
@@ -182,25 +182,25 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "null"
         },
         {
-          "$ref": "#/$defs/T193"
-        },
-        {
           "$ref": "#/$defs/T196"
         },
         {
-          "$ref": "#/$defs/T213"
-        },
-        {
-          "$ref": "#/$defs/T214"
+          "$ref": "#/$defs/T199"
         },
         {
           "$ref": "#/$defs/T216"
+        },
+        {
+          "$ref": "#/$defs/T217"
         },
         {
           "$ref": "#/$defs/T219"
         },
         {
           "$ref": "#/$defs/T222"
+        },
+        {
+          "$ref": "#/$defs/T225"
         }
       ]
     },
@@ -211,7 +211,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T188"
+          "$ref": "#/$defs/T191"
         }
       },
       "required": [
@@ -221,7 +221,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       "additionalProperties": false
     },
     "dashboard.widgets.list": {
-      "$ref": "#/$defs/T210"
+      "$ref": "#/$defs/T213"
     },
     "dashboard.widgets.update": {
       "type": "object",
@@ -230,7 +230,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T212"
+          "$ref": "#/$defs/T215"
         }
       },
       "required": [
@@ -240,231 +240,196 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       "additionalProperties": false
     },
     "delivery.configureSource": {
-      "$ref": "#/$defs/T57"
+      "$ref": "#/$defs/T60"
     },
     "delivery.createCandidate": {
-      "$ref": "#/$defs/T343"
+      "$ref": "#/$defs/T348"
     },
     "delivery.createEvidence": {
-      "$ref": "#/$defs/T59"
+      "$ref": "#/$defs/T62"
     },
     "delivery.getEvidence": {
-      "$ref": "#/$defs/T59"
+      "$ref": "#/$defs/T62"
     },
     "delivery.linkEvidence": {
-      "$ref": "#/$defs/T59"
+      "$ref": "#/$defs/T62"
     },
     "delivery.listEvidence": {
-      "$ref": "#/$defs/T58"
+      "$ref": "#/$defs/T61"
     },
     "delivery.recordFeedback": {
-      "$ref": "#/$defs/T347"
+      "$ref": "#/$defs/T352"
     },
     "delivery.releaseGate": {
-      "$ref": "#/$defs/T342"
+      "$ref": "#/$defs/T347"
     },
     "delivery.sources": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/T57"
+        "$ref": "#/$defs/T60"
       }
     },
     "department.archive": {
       "$ref": "#/$defs/T293"
     },
     "department.create": {
-      "$ref": "#/$defs/T99"
+      "$ref": "#/$defs/T102"
     },
     "department.list": {
-      "$ref": "#/$defs/T97"
-    },
-    "department.update": {
       "$ref": "#/$defs/T100"
     },
+    "department.update": {
+      "$ref": "#/$defs/T103"
+    },
     "export.projectReport": {
-      "$ref": "#/$defs/T56"
+      "$ref": "#/$defs/T59"
     },
     "export.workItems": {
-      "$ref": "#/$defs/T55"
+      "$ref": "#/$defs/T58"
     },
     "focus.blocks": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/T177"
+        "$ref": "#/$defs/T180"
       }
     },
     "focus.createBlock": {
-      "$ref": "#/$defs/T179"
+      "$ref": "#/$defs/T182"
     },
     "focus.deleteBlock": {
-      "$ref": "#/$defs/T447"
+      "$ref": "#/$defs/T452"
     },
     "focus.getBlock": {
-      "$ref": "#/$defs/T177"
+      "$ref": "#/$defs/T180"
     },
     "focus.getSession": {
-      "$ref": "#/$defs/T178"
+      "$ref": "#/$defs/T181"
     },
     "focus.listBlocks": {
-      "$ref": "#/$defs/T446"
+      "$ref": "#/$defs/T451"
     },
     "focus.listSessions": {
-      "$ref": "#/$defs/T448"
+      "$ref": "#/$defs/T453"
     },
     "focus.recordSession": {
-      "$ref": "#/$defs/T181"
+      "$ref": "#/$defs/T184"
     },
     "focus.sessions": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/T178"
+        "$ref": "#/$defs/T181"
       }
     },
     "focus.today": {
-      "$ref": "#/$defs/T183"
+      "$ref": "#/$defs/T186"
     },
     "focus.updateBlock": {
-      "$ref": "#/$defs/T180"
+      "$ref": "#/$defs/T183"
     },
     "focus.updateSession": {
-      "$ref": "#/$defs/T182"
+      "$ref": "#/$defs/T185"
     },
     "idea.delete": {
-      "$ref": "#/$defs/T134"
+      "$ref": "#/$defs/T137"
     },
     "idea.get": {
-      "$ref": "#/$defs/T131"
-    },
-    "idea.list": {
-      "$ref": "#/$defs/T129"
-    },
-    "idea.promote": {
-      "$ref": "#/$defs/T475"
-    },
-    "idea.submit": {
-      "$ref": "#/$defs/T473"
-    },
-    "idea.unvote": {
       "$ref": "#/$defs/T134"
     },
+    "idea.list": {
+      "$ref": "#/$defs/T132"
+    },
+    "idea.promote": {
+      "$ref": "#/$defs/T480"
+    },
+    "idea.submit": {
+      "$ref": "#/$defs/T478"
+    },
+    "idea.unvote": {
+      "$ref": "#/$defs/T137"
+    },
     "idea.update": {
-      "$ref": "#/$defs/T133"
+      "$ref": "#/$defs/T136"
     },
     "idea.vote": {
-      "$ref": "#/$defs/T474"
+      "$ref": "#/$defs/T479"
     },
     "import.confirm": {
-      "$ref": "#/$defs/T166"
+      "$ref": "#/$defs/T169"
     },
     "import.create": {
-      "$ref": "#/$defs/T159"
+      "$ref": "#/$defs/T162"
     },
     "import.dryRun": {
-      "$ref": "#/$defs/T164"
+      "$ref": "#/$defs/T167"
     },
     "import.get": {
-      "$ref": "#/$defs/T161"
+      "$ref": "#/$defs/T164"
     },
     "import.list": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/T160"
+        "$ref": "#/$defs/T163"
       }
     },
     "import.rollback": {
-      "$ref": "#/$defs/T167"
+      "$ref": "#/$defs/T170"
     },
     "import.setMapping": {
-      "$ref": "#/$defs/T162"
+      "$ref": "#/$defs/T165"
     },
     "import.suggestions": {
-      "$ref": "#/$defs/T54"
+      "$ref": "#/$defs/T57"
     },
     "insight.activitySeries": {
-      "$ref": "#/$defs/T199"
+      "$ref": "#/$defs/T202"
     },
     "insight.burnDown": {
-      "$ref": "#/$defs/T193"
-    },
-    "insight.burndown": {
-      "$ref": "#/$defs/T193"
-    },
-    "insight.cumulativeFlow": {
       "$ref": "#/$defs/T196"
     },
-    "insight.projectActivity": {
+    "insight.burndown": {
+      "$ref": "#/$defs/T196"
+    },
+    "insight.cumulativeFlow": {
       "$ref": "#/$defs/T199"
+    },
+    "insight.projectActivity": {
+      "$ref": "#/$defs/T202"
     },
     "intake.convertSubmission": {
       "anyOf": [
         {
-          "$ref": "#/$defs/T156"
+          "$ref": "#/$defs/T159"
         },
         {
-          "$ref": "#/$defs/T157"
+          "$ref": "#/$defs/T160"
         }
       ]
     },
     "intake.createForm": {
-      "$ref": "#/$defs/T440"
+      "$ref": "#/$defs/T445"
     },
     "intake.deleteForm": {
-      "$ref": "#/$defs/T442"
+      "$ref": "#/$defs/T447"
     },
     "intake.getForm": {
-      "$ref": "#/$defs/T149"
+      "$ref": "#/$defs/T152"
     },
     "intake.listForms": {
-      "$ref": "#/$defs/T439"
+      "$ref": "#/$defs/T444"
     },
     "intake.listSubmissions": {
-      "$ref": "#/$defs/T154"
+      "$ref": "#/$defs/T157"
     },
     "intake.rejectSubmission": {
-      "$ref": "#/$defs/T443"
+      "$ref": "#/$defs/T448"
     },
     "intake.rotateToken": {
-      "$ref": "#/$defs/T441"
+      "$ref": "#/$defs/T446"
     },
     "intake.updateForm": {
-      "$ref": "#/$defs/T153"
+      "$ref": "#/$defs/T156"
     },
     "integration.create": {
-      "type": "object",
-      "properties": {
-        "replayed": {
-          "type": "boolean"
-        },
-        "result": {
-          "$ref": "#/$defs/T250"
-        }
-      },
-      "required": [
-        "replayed",
-        "result"
-      ],
-      "additionalProperties": false
-    },
-    "integration.delete": {
-      "type": "object",
-      "properties": {
-        "replayed": {
-          "type": "boolean"
-        },
-        "result": {
-          "$ref": "#/$defs/T251"
-        }
-      },
-      "required": [
-        "replayed",
-        "result"
-      ],
-      "additionalProperties": false
-    },
-    "integration.list": {
-      "$ref": "#/$defs/T248"
-    },
-    "integration.sync": {
       "type": "object",
       "properties": {
         "replayed": {
@@ -480,8 +445,43 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
+    "integration.delete": {
+      "type": "object",
+      "properties": {
+        "replayed": {
+          "type": "boolean"
+        },
+        "result": {
+          "$ref": "#/$defs/T254"
+        }
+      },
+      "required": [
+        "replayed",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    "integration.list": {
+      "$ref": "#/$defs/T251"
+    },
+    "integration.sync": {
+      "type": "object",
+      "properties": {
+        "replayed": {
+          "type": "boolean"
+        },
+        "result": {
+          "$ref": "#/$defs/T256"
+        }
+      },
+      "required": [
+        "replayed",
+        "result"
+      ],
+      "additionalProperties": false
+    },
     "integration.syncStatus": {
-      "$ref": "#/$defs/T252"
+      "$ref": "#/$defs/T255"
     },
     "integration.update": {
       "type": "object",
@@ -490,7 +490,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T250"
+          "$ref": "#/$defs/T253"
         }
       },
       "required": [
@@ -500,16 +500,16 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       "additionalProperties": false
     },
     "knowledge.ask": {
-      "$ref": "#/$defs/T423"
+      "$ref": "#/$defs/T428"
     },
     "knowledge.search": {
-      "$ref": "#/$defs/T421"
+      "$ref": "#/$defs/T426"
     },
     "member.anonymize": {
       "$ref": "#/$defs/T302"
     },
     "member.assignOrganization": {
-      "$ref": "#/$defs/T105"
+      "$ref": "#/$defs/T108"
     },
     "member.disable": {
       "$ref": "#/$defs/T302"
@@ -524,25 +524,25 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       "$ref": "#/$defs/T298"
     },
     "member.list": {
-      "$ref": "#/$defs/T189"
+      "$ref": "#/$defs/T192"
     },
     "meta.capabilities": {
-      "$ref": "#/$defs/T61"
+      "$ref": "#/$defs/T64"
     },
     "meta.fields": {
-      "$ref": "#/$defs/T425"
+      "$ref": "#/$defs/T430"
     },
     "meta.tool": {
-      "$ref": "#/$defs/T85"
+      "$ref": "#/$defs/T88"
     },
     "meta.workflow": {
-      "$ref": "#/$defs/T414"
+      "$ref": "#/$defs/T419"
     },
     "notification.getPrefs": {
-      "$ref": "#/$defs/T145"
+      "$ref": "#/$defs/T148"
     },
     "notification.list": {
-      "$ref": "#/$defs/T410"
+      "$ref": "#/$defs/T415"
     },
     "notification.markRead": {
       "anyOf": [
@@ -587,10 +587,10 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ]
     },
     "notification.setPrefs": {
-      "$ref": "#/$defs/T145"
+      "$ref": "#/$defs/T148"
     },
     "organization.applyTemplate": {
-      "$ref": "#/$defs/T106"
+      "$ref": "#/$defs/T109"
     },
     "organization.archiveDepartment": {
       "type": "object",
@@ -617,16 +617,16 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       "additionalProperties": false
     },
     "organization.assignMember": {
-      "$ref": "#/$defs/T105"
+      "$ref": "#/$defs/T108"
     },
     "organization.createDepartment": {
-      "$ref": "#/$defs/T99"
+      "$ref": "#/$defs/T102"
     },
     "organization.createPosition": {
-      "$ref": "#/$defs/T103"
+      "$ref": "#/$defs/T106"
     },
     "organization.departments": {
-      "$ref": "#/$defs/T97"
+      "$ref": "#/$defs/T100"
     },
     "organization.get": {
       "$ref": "#/$defs/T288"
@@ -635,52 +635,52 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       "$ref": "#/$defs/T290"
     },
     "organization.positions": {
-      "$ref": "#/$defs/T101"
+      "$ref": "#/$defs/T104"
     },
     "organization.update": {
       "$ref": "#/$defs/T289"
     },
     "organization.updateDepartment": {
-      "$ref": "#/$defs/T100"
+      "$ref": "#/$defs/T103"
     },
     "organization.updatePosition": {
-      "$ref": "#/$defs/T104"
+      "$ref": "#/$defs/T107"
     },
     "page.create": {
-      "$ref": "#/$defs/T476"
+      "$ref": "#/$defs/T481"
     },
     "page.delete": {
-      "$ref": "#/$defs/T134"
+      "$ref": "#/$defs/T137"
     },
     "page.get": {
-      "$ref": "#/$defs/T420"
+      "$ref": "#/$defs/T425"
     },
     "page.getPermissions": {
-      "$ref": "#/$defs/T49"
+      "$ref": "#/$defs/T52"
     },
     "page.getRevision": {
-      "$ref": "#/$defs/T48"
+      "$ref": "#/$defs/T51"
     },
     "page.list": {
-      "$ref": "#/$defs/T418"
+      "$ref": "#/$defs/T423"
     },
     "page.permissions": {
-      "$ref": "#/$defs/T138"
+      "$ref": "#/$defs/T141"
     },
     "page.restore": {
-      "$ref": "#/$defs/T136"
-    },
-    "page.revisions": {
-      "$ref": "#/$defs/T135"
-    },
-    "page.setPermissions": {
       "$ref": "#/$defs/T139"
     },
+    "page.revisions": {
+      "$ref": "#/$defs/T138"
+    },
+    "page.setPermissions": {
+      "$ref": "#/$defs/T142"
+    },
     "page.update": {
-      "$ref": "#/$defs/T461"
+      "$ref": "#/$defs/T466"
     },
     "ping": {
-      "$ref": "#/$defs/T380"
+      "$ref": "#/$defs/T385"
     },
     "plan.addMilestoneProgressUpdate": {
       "type": "object",
@@ -805,7 +805,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T265"
+          "$ref": "#/$defs/T268"
         }
       },
       "required": [
@@ -821,7 +821,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T265"
+          "$ref": "#/$defs/T268"
         }
       },
       "required": [
@@ -837,7 +837,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T479"
+          "$ref": "#/$defs/T484"
         }
       },
       "required": [
@@ -869,7 +869,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T480"
+          "$ref": "#/$defs/T485"
         }
       },
       "required": [
@@ -885,7 +885,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T481"
+          "$ref": "#/$defs/T486"
         }
       },
       "required": [
@@ -911,25 +911,25 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       "additionalProperties": false
     },
     "plan.getIteration": {
-      "$ref": "#/$defs/T479"
+      "$ref": "#/$defs/T484"
     },
     "plan.getMilestone": {
-      "$ref": "#/$defs/T405"
+      "$ref": "#/$defs/T410"
     },
     "plan.getModule": {
-      "$ref": "#/$defs/T480"
+      "$ref": "#/$defs/T485"
     },
     "plan.getRelease": {
-      "$ref": "#/$defs/T481"
+      "$ref": "#/$defs/T486"
     },
     "plan.iterationCapacity": {
       "$ref": "#/$defs/T275"
     },
     "plan.listIterations": {
-      "$ref": "#/$defs/T406"
+      "$ref": "#/$defs/T411"
     },
     "plan.listMilestones": {
-      "$ref": "#/$defs/T403"
+      "$ref": "#/$defs/T408"
     },
     "plan.listModules": {
       "type": "array",
@@ -938,7 +938,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       }
     },
     "plan.listReleases": {
-      "$ref": "#/$defs/T408"
+      "$ref": "#/$defs/T413"
     },
     "plan.milestoneDetail": {
       "$ref": "#/$defs/T281"
@@ -1069,7 +1069,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T479"
+          "$ref": "#/$defs/T484"
         }
       },
       "required": [
@@ -1101,7 +1101,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T480"
+          "$ref": "#/$defs/T485"
         }
       },
       "required": [
@@ -1117,7 +1117,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T481"
+          "$ref": "#/$defs/T486"
         }
       },
       "required": [
@@ -1133,7 +1133,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T231"
+          "$ref": "#/$defs/T234"
         }
       },
       "required": [
@@ -1143,16 +1143,16 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       "additionalProperties": false
     },
     "portfolio.create": {
-      "$ref": "#/$defs/T229"
+      "$ref": "#/$defs/T232"
     },
     "portfolio.delete": {
-      "$ref": "#/$defs/T438"
+      "$ref": "#/$defs/T443"
     },
     "portfolio.get": {
-      "$ref": "#/$defs/T227"
+      "$ref": "#/$defs/T230"
     },
     "portfolio.list": {
-      "$ref": "#/$defs/T437"
+      "$ref": "#/$defs/T442"
     },
     "portfolio.removeProject": {
       "type": "object",
@@ -1161,7 +1161,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T232"
+          "$ref": "#/$defs/T235"
         }
       },
       "required": [
@@ -1171,28 +1171,28 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       "additionalProperties": false
     },
     "portfolio.summary": {
-      "$ref": "#/$defs/T233"
+      "$ref": "#/$defs/T236"
     },
     "portfolio.update": {
-      "$ref": "#/$defs/T230"
+      "$ref": "#/$defs/T233"
     },
     "position.archive": {
       "$ref": "#/$defs/T294"
     },
     "position.create": {
-      "$ref": "#/$defs/T103"
+      "$ref": "#/$defs/T106"
     },
     "position.list": {
-      "$ref": "#/$defs/T101"
-    },
-    "position.update": {
       "$ref": "#/$defs/T104"
     },
+    "position.update": {
+      "$ref": "#/$defs/T107"
+    },
     "prefs.get": {
-      "$ref": "#/$defs/T122"
+      "$ref": "#/$defs/T125"
     },
     "prefs.update": {
-      "$ref": "#/$defs/T122"
+      "$ref": "#/$defs/T125"
     },
     "product.create": {
       "$ref": "#/$defs/T309"
@@ -1219,7 +1219,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T185"
+          "$ref": "#/$defs/T188"
         }
       },
       "required": [
@@ -1235,12 +1235,12 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "string"
         },
         "project": {
-          "$ref": "#/$defs/T389"
+          "$ref": "#/$defs/T394"
         },
         "members": {
           "anyOf": [
             {
-              "$ref": "#/$defs/T395"
+              "$ref": "#/$defs/T400"
             },
             {
               "type": "object",
@@ -1268,7 +1268,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "workflows": {
           "anyOf": [
             {
-              "$ref": "#/$defs/T414"
+              "$ref": "#/$defs/T419"
             },
             {
               "type": "object",
@@ -1296,7 +1296,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "fields": {
           "anyOf": [
             {
-              "$ref": "#/$defs/T425"
+              "$ref": "#/$defs/T430"
             },
             {
               "type": "object",
@@ -1324,7 +1324,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "customFields": {
           "anyOf": [
             {
-              "$ref": "#/$defs/T242"
+              "$ref": "#/$defs/T245"
             },
             {
               "type": "object",
@@ -1352,7 +1352,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "iterations": {
           "anyOf": [
             {
-              "$ref": "#/$defs/T406"
+              "$ref": "#/$defs/T411"
             },
             {
               "type": "object",
@@ -1380,7 +1380,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "milestones": {
           "anyOf": [
             {
-              "$ref": "#/$defs/T403"
+              "$ref": "#/$defs/T408"
             },
             {
               "type": "object",
@@ -1408,7 +1408,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "releases": {
           "anyOf": [
             {
-              "$ref": "#/$defs/T408"
+              "$ref": "#/$defs/T413"
             },
             {
               "type": "object",
@@ -1467,7 +1467,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "workItems": {
           "anyOf": [
             {
-              "$ref": "#/$defs/T397"
+              "$ref": "#/$defs/T402"
             },
             {
               "type": "object",
@@ -1515,7 +1515,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T29"
+          "$ref": "#/$defs/T32"
         }
       },
       "required": [
@@ -1525,13 +1525,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       "additionalProperties": false
     },
     "project.createFromTemplate": {
-      "$ref": "#/$defs/T28"
+      "$ref": "#/$defs/T31"
     },
     "project.exportCsv": {
-      "$ref": "#/$defs/T247"
+      "$ref": "#/$defs/T250"
     },
     "project.get": {
-      "$ref": "#/$defs/T389"
+      "$ref": "#/$defs/T394"
     },
     "project.list": {
       "type": "object",
@@ -1608,7 +1608,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T187"
+          "$ref": "#/$defs/T190"
         }
       },
       "required": [
@@ -1624,7 +1624,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T188"
+          "$ref": "#/$defs/T191"
         }
       },
       "required": [
@@ -1634,10 +1634,10 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       "additionalProperties": false
     },
     "project.members": {
-      "$ref": "#/$defs/T395"
+      "$ref": "#/$defs/T400"
     },
     "project.report": {
-      "$ref": "#/$defs/T246"
+      "$ref": "#/$defs/T249"
     },
     "project.status": {
       "type": "object",
@@ -1646,7 +1646,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T186"
+          "$ref": "#/$defs/T189"
         }
       },
       "required": [
@@ -1662,7 +1662,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T185"
+          "$ref": "#/$defs/T188"
         }
       },
       "required": [
@@ -1678,7 +1678,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T184"
+          "$ref": "#/$defs/T187"
         }
       },
       "required": [
@@ -1694,7 +1694,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T25"
+          "$ref": "#/$defs/T28"
         }
       },
       "required": [
@@ -1710,7 +1710,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T28"
+          "$ref": "#/$defs/T31"
         }
       },
       "required": [
@@ -1726,7 +1726,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T188"
+          "$ref": "#/$defs/T191"
         }
       },
       "required": [
@@ -1736,10 +1736,10 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       "additionalProperties": false
     },
     "projectTemplate.get": {
-      "$ref": "#/$defs/T24"
+      "$ref": "#/$defs/T27"
     },
     "projectTemplate.list": {
-      "$ref": "#/$defs/T192"
+      "$ref": "#/$defs/T195"
     },
     "projectTemplate.update": {
       "type": "object",
@@ -1748,7 +1748,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T26"
+          "$ref": "#/$defs/T29"
         }
       },
       "required": [
@@ -1761,10 +1761,10 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       "$ref": "#/$defs/T318"
     },
     "rag.conversation.action": {
-      "$ref": "#/$defs/T335"
+      "$ref": "#/$defs/T340"
     },
     "rag.conversation.cancel": {
-      "$ref": "#/$defs/T335"
+      "$ref": "#/$defs/T340"
     },
     "rag.conversation.create": {
       "$ref": "#/$defs/T315"
@@ -1773,10 +1773,10 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       "$ref": "#/$defs/T311"
     },
     "rag.conversation.get": {
-      "$ref": "#/$defs/T337"
+      "$ref": "#/$defs/T342"
     },
     "rag.conversation.list": {
-      "$ref": "#/$defs/T336"
+      "$ref": "#/$defs/T341"
     },
     "rag.conversation.propose": {
       "$ref": "#/$defs/T311"
@@ -1785,52 +1785,52 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       "$ref": "#/$defs/T311"
     },
     "rag.conversation.send": {
-      "$ref": "#/$defs/T335"
+      "$ref": "#/$defs/T340"
     },
     "rag.conversation.update": {
       "$ref": "#/$defs/T315"
     },
     "rag.projects": {
-      "$ref": "#/$defs/T338"
+      "$ref": "#/$defs/T343"
     },
     "rag.search": {
-      "$ref": "#/$defs/T340"
+      "$ref": "#/$defs/T345"
     },
     "requirementChange.acknowledge": {
-      "$ref": "#/$defs/T353"
+      "$ref": "#/$defs/T358"
     },
     "requirementChange.apply": {
-      "$ref": "#/$defs/T353"
+      "$ref": "#/$defs/T358"
     },
     "requirementChange.context": {
-      "$ref": "#/$defs/T348"
+      "$ref": "#/$defs/T353"
     },
     "requirementChange.create": {
-      "$ref": "#/$defs/T353"
+      "$ref": "#/$defs/T358"
     },
     "requirementChange.decide": {
-      "$ref": "#/$defs/T353"
+      "$ref": "#/$defs/T358"
     },
     "requirementChange.get": {
-      "$ref": "#/$defs/T353"
+      "$ref": "#/$defs/T358"
     },
     "requirementChange.list": {
-      "$ref": "#/$defs/T351"
+      "$ref": "#/$defs/T356"
     },
     "role.assign": {
-      "$ref": "#/$defs/T96"
+      "$ref": "#/$defs/T99"
     },
     "role.assignments": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/T96"
+        "$ref": "#/$defs/T99"
       }
     },
     "role.create": {
-      "$ref": "#/$defs/T88"
+      "$ref": "#/$defs/T91"
     },
     "role.createAssignment": {
-      "$ref": "#/$defs/T96"
+      "$ref": "#/$defs/T99"
     },
     "role.delete": {
       "$ref": "#/$defs/T305"
@@ -1839,7 +1839,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       "$ref": "#/$defs/T307"
     },
     "role.getAssignment": {
-      "$ref": "#/$defs/T96"
+      "$ref": "#/$defs/T99"
     },
     "role.list": {
       "$ref": "#/$defs/T303"
@@ -1853,85 +1853,85 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
     "role.listScopes": {
       "anyOf": [
         {
-          "$ref": "#/$defs/T90"
+          "$ref": "#/$defs/T93"
         },
         {
-          "$ref": "#/$defs/T92"
+          "$ref": "#/$defs/T95"
         },
         {
-          "$ref": "#/$defs/T94"
+          "$ref": "#/$defs/T97"
         }
       ]
     },
     "role.permissions": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/T86"
+        "$ref": "#/$defs/T89"
       }
     },
     "role.revoke": {
-      "$ref": "#/$defs/T89"
+      "$ref": "#/$defs/T92"
     },
     "role.scopeOptions": {
       "anyOf": [
         {
-          "$ref": "#/$defs/T90"
+          "$ref": "#/$defs/T93"
         },
         {
-          "$ref": "#/$defs/T92"
+          "$ref": "#/$defs/T95"
         },
         {
-          "$ref": "#/$defs/T94"
+          "$ref": "#/$defs/T97"
         }
       ]
     },
     "role.update": {
-      "$ref": "#/$defs/T88"
+      "$ref": "#/$defs/T91"
     },
     "role.updateAssignment": {
-      "$ref": "#/$defs/T96"
+      "$ref": "#/$defs/T99"
     },
     "savedView.create": {
-      "$ref": "#/$defs/T450"
+      "$ref": "#/$defs/T455"
     },
     "savedView.delete": {
-      "$ref": "#/$defs/T452"
+      "$ref": "#/$defs/T457"
     },
     "savedView.get": {
       "$ref": "#/$defs/T279"
     },
     "savedView.list": {
-      "$ref": "#/$defs/T449"
+      "$ref": "#/$defs/T454"
     },
     "savedView.reorder": {
-      "$ref": "#/$defs/T453"
+      "$ref": "#/$defs/T458"
     },
     "savedView.update": {
-      "$ref": "#/$defs/T451"
+      "$ref": "#/$defs/T456"
     },
     "sla.createPolicy": {
-      "$ref": "#/$defs/T125"
-    },
-    "sla.deletePolicy": {
       "$ref": "#/$defs/T128"
     },
+    "sla.deletePolicy": {
+      "$ref": "#/$defs/T131"
+    },
     "sla.get": {
-      "$ref": "#/$defs/T428"
+      "$ref": "#/$defs/T433"
     },
     "sla.listPolicies": {
-      "$ref": "#/$defs/T123"
+      "$ref": "#/$defs/T126"
     },
     "sla.pause": {
-      "$ref": "#/$defs/T487"
+      "$ref": "#/$defs/T492"
     },
     "sla.resume": {
-      "$ref": "#/$defs/T487"
+      "$ref": "#/$defs/T492"
     },
     "sla.updatePolicy": {
-      "$ref": "#/$defs/T127"
+      "$ref": "#/$defs/T130"
     },
     "team.create": {
-      "$ref": "#/$defs/T110"
+      "$ref": "#/$defs/T113"
     },
     "team.delete": {
       "$ref": "#/$defs/T296"
@@ -1940,127 +1940,105 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       "$ref": "#/$defs/T295"
     },
     "team.members": {
-      "$ref": "#/$defs/T108"
-    },
-    "team.update": {
       "$ref": "#/$defs/T111"
     },
+    "team.update": {
+      "$ref": "#/$defs/T114"
+    },
     "testCase.create": {
-      "$ref": "#/$defs/T377"
+      "$ref": "#/$defs/T382"
     },
     "testCase.get": {
-      "$ref": "#/$defs/T377"
+      "$ref": "#/$defs/T382"
     },
     "testCase.getRevision": {
-      "$ref": "#/$defs/T367"
+      "$ref": "#/$defs/T372"
     },
     "testCase.list": {
-      "$ref": "#/$defs/T375"
+      "$ref": "#/$defs/T380"
     },
     "testCase.revisions": {
-      "$ref": "#/$defs/T378"
+      "$ref": "#/$defs/T383"
     },
     "testCase.update": {
-      "$ref": "#/$defs/T377"
+      "$ref": "#/$defs/T382"
     },
     "testPlan.create": {
-      "$ref": "#/$defs/T358"
+      "$ref": "#/$defs/T363"
     },
     "testPlan.get": {
-      "$ref": "#/$defs/T358"
+      "$ref": "#/$defs/T363"
     },
     "testPlan.list": {
-      "$ref": "#/$defs/T356"
-    },
-    "testPlan.report": {
       "$ref": "#/$defs/T361"
     },
+    "testPlan.report": {
+      "$ref": "#/$defs/T366"
+    },
     "testPlan.transition": {
-      "$ref": "#/$defs/T358"
+      "$ref": "#/$defs/T363"
     },
     "testPlan.update": {
-      "$ref": "#/$defs/T358"
+      "$ref": "#/$defs/T363"
     },
     "testRun.complete": {
-      "$ref": "#/$defs/T365"
+      "$ref": "#/$defs/T370"
     },
     "testRun.createDefect": {
-      "$ref": "#/$defs/T371"
+      "$ref": "#/$defs/T376"
     },
     "testRun.get": {
-      "$ref": "#/$defs/T365"
+      "$ref": "#/$defs/T370"
     },
     "testRun.linkDefect": {
-      "$ref": "#/$defs/T371"
+      "$ref": "#/$defs/T376"
     },
     "testRun.record": {
-      "$ref": "#/$defs/T365"
+      "$ref": "#/$defs/T370"
     },
     "testRun.start": {
-      "$ref": "#/$defs/T365"
+      "$ref": "#/$defs/T370"
     },
     "testSuite.create": {
-      "$ref": "#/$defs/T374"
+      "$ref": "#/$defs/T379"
     },
     "testSuite.get": {
-      "$ref": "#/$defs/T374"
+      "$ref": "#/$defs/T379"
     },
     "testSuite.list": {
-      "$ref": "#/$defs/T373"
+      "$ref": "#/$defs/T378"
     },
     "testSuite.update": {
-      "$ref": "#/$defs/T374"
+      "$ref": "#/$defs/T379"
     },
     "timeLog.create": {
-      "$ref": "#/$defs/T117"
+      "$ref": "#/$defs/T120"
     },
     "timeLog.delete": {
-      "$ref": "#/$defs/T89"
+      "$ref": "#/$defs/T92"
     },
     "timeLog.list": {
-      "$ref": "#/$defs/T115"
+      "$ref": "#/$defs/T118"
     },
     "timeLog.update": {
-      "$ref": "#/$defs/T112"
+      "$ref": "#/$defs/T115"
     },
     "todo.create": {
-      "$ref": "#/$defs/T175"
+      "$ref": "#/$defs/T178"
     },
     "todo.delete": {
-      "$ref": "#/$defs/T445"
+      "$ref": "#/$defs/T450"
     },
     "todo.list": {
-      "$ref": "#/$defs/T444"
+      "$ref": "#/$defs/T449"
     },
     "todo.update": {
-      "$ref": "#/$defs/T176"
+      "$ref": "#/$defs/T179"
     },
     "webhook.create": {
-      "$ref": "#/$defs/T258"
+      "$ref": "#/$defs/T261"
     },
     "webhook.delete": {
-      "type": "object",
-      "properties": {
-        "replayed": {
-          "type": "boolean"
-        },
-        "result": {
-          "$ref": "#/$defs/T261"
-        }
-      },
-      "required": [
-        "replayed",
-        "result"
-      ],
-      "additionalProperties": false
-    },
-    "webhook.deliveries": {
-      "$ref": "#/$defs/T262"
-    },
-    "webhook.list": {
-      "$ref": "#/$defs/T256"
-    },
-    "webhook.replay": {
       "type": "object",
       "properties": {
         "replayed": {
@@ -2076,6 +2054,28 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
+    "webhook.deliveries": {
+      "$ref": "#/$defs/T265"
+    },
+    "webhook.list": {
+      "$ref": "#/$defs/T259"
+    },
+    "webhook.replay": {
+      "type": "object",
+      "properties": {
+        "replayed": {
+          "type": "boolean"
+        },
+        "result": {
+          "$ref": "#/$defs/T267"
+        }
+      },
+      "required": [
+        "replayed",
+        "result"
+      ],
+      "additionalProperties": false
+    },
     "webhook.update": {
       "type": "object",
       "properties": {
@@ -2083,7 +2083,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T260"
+          "$ref": "#/$defs/T263"
         }
       },
       "required": [
@@ -2093,64 +2093,64 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       "additionalProperties": false
     },
     "whoami": {
-      "$ref": "#/$defs/T383"
+      "$ref": "#/$defs/T388"
     },
     "workbench.get": {
-      "$ref": "#/$defs/T168"
+      "$ref": "#/$defs/T171"
     },
     "workflow.addState": {
-      "$ref": "#/$defs/T38"
+      "$ref": "#/$defs/T41"
     },
     "workflow.addTransition": {
-      "$ref": "#/$defs/T43"
+      "$ref": "#/$defs/T46"
     },
     "workflow.archiveState": {
-      "$ref": "#/$defs/T89"
+      "$ref": "#/$defs/T92"
     },
     "workflow.create": {
-      "$ref": "#/$defs/T34"
+      "$ref": "#/$defs/T37"
     },
     "workflow.list": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/T33"
+        "$ref": "#/$defs/T36"
       }
     },
     "workflow.listStates": {
-      "$ref": "#/$defs/T36"
+      "$ref": "#/$defs/T39"
     },
     "workflow.listTransitions": {
-      "$ref": "#/$defs/T41"
+      "$ref": "#/$defs/T44"
     },
     "workflow.removeTransition": {
-      "$ref": "#/$defs/T89"
+      "$ref": "#/$defs/T92"
     },
     "workflow.states": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/T37"
+        "$ref": "#/$defs/T40"
       }
     },
     "workflow.transitions": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/T42"
+        "$ref": "#/$defs/T45"
       }
     },
     "workflow.update": {
-      "$ref": "#/$defs/T35"
+      "$ref": "#/$defs/T38"
     },
     "workflow.updateState": {
-      "$ref": "#/$defs/T39"
+      "$ref": "#/$defs/T42"
     },
     "workflow.updateTransition": {
-      "$ref": "#/$defs/T44"
+      "$ref": "#/$defs/T47"
     },
     "workitem.addCollaborator": {
-      "$ref": "#/$defs/T11"
+      "$ref": "#/$defs/T14"
     },
     "workitem.addProgress": {
-      "$ref": "#/$defs/T4"
+      "$ref": "#/$defs/T7"
     },
     "workitem.addProgressUpdate": {
       "type": "object",
@@ -2159,7 +2159,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T4"
+          "$ref": "#/$defs/T7"
         }
       },
       "required": [
@@ -2169,28 +2169,28 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       "additionalProperties": false
     },
     "workitem.assign": {
-      "$ref": "#/$defs/T468"
+      "$ref": "#/$defs/T473"
     },
     "workitem.children": {
-      "$ref": "#/$defs/T266"
+      "$ref": "#/$defs/T1"
     },
     "workitem.collaborators": {
-      "$ref": "#/$defs/T113"
+      "$ref": "#/$defs/T116"
     },
     "workitem.comment": {
-      "$ref": "#/$defs/T469"
+      "$ref": "#/$defs/T474"
     },
     "workitem.comments": {
-      "$ref": "#/$defs/T402"
+      "$ref": "#/$defs/T407"
     },
     "workitem.contentLinks": {
-      "$ref": "#/$defs/T118"
+      "$ref": "#/$defs/T121"
     },
     "workitem.create": {
-      "$ref": "#/$defs/T467"
+      "$ref": "#/$defs/T472"
     },
     "workitem.createContentLink": {
-      "$ref": "#/$defs/T121"
+      "$ref": "#/$defs/T124"
     },
     "workitem.delete": {
       "type": "object",
@@ -2209,10 +2209,10 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       "additionalProperties": false
     },
     "workitem.deleteContentLink": {
-      "$ref": "#/$defs/T89"
+      "$ref": "#/$defs/T92"
     },
     "workitem.deleteProgress": {
-      "$ref": "#/$defs/T5"
+      "$ref": "#/$defs/T8"
     },
     "workitem.deleteProgressUpdate": {
       "type": "object",
@@ -2231,28 +2231,28 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       "additionalProperties": false
     },
     "workitem.follow": {
-      "$ref": "#/$defs/T89"
+      "$ref": "#/$defs/T92"
     },
     "workitem.get": {
-      "$ref": "#/$defs/T399"
+      "$ref": "#/$defs/T404"
     },
     "workitem.link": {
-      "$ref": "#/$defs/T470"
+      "$ref": "#/$defs/T475"
     },
     "workitem.list": {
-      "$ref": "#/$defs/T397"
+      "$ref": "#/$defs/T402"
     },
     "workitem.listCollaborators": {
-      "$ref": "#/$defs/T9"
+      "$ref": "#/$defs/T12"
     },
     "workitem.listProgress": {
-      "$ref": "#/$defs/T2"
+      "$ref": "#/$defs/T5"
     },
     "workitem.listTransfers": {
-      "$ref": "#/$defs/T6"
+      "$ref": "#/$defs/T9"
     },
     "workitem.listWatchers": {
-      "$ref": "#/$defs/T13"
+      "$ref": "#/$defs/T16"
     },
     "workitem.progressUpdates": {
       "$ref": "#/$defs/T280"
@@ -2261,7 +2261,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       "$ref": "#/$defs/T270"
     },
     "workitem.removeCollaborator": {
-      "$ref": "#/$defs/T89"
+      "$ref": "#/$defs/T92"
     },
     "workitem.transfer": {
       "type": "object",
@@ -2275,7 +2275,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "type": "null"
             },
             {
-              "$ref": "#/$defs/T8"
+              "$ref": "#/$defs/T11"
             }
           ]
         }
@@ -2289,14 +2289,14 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
     "workitem.transfers": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/T7"
+        "$ref": "#/$defs/T10"
       }
     },
     "workitem.transition": {
-      "$ref": "#/$defs/T8"
+      "$ref": "#/$defs/T11"
     },
     "workitem.unfollow": {
-      "$ref": "#/$defs/T89"
+      "$ref": "#/$defs/T92"
     },
     "workitem.unlink": {
       "type": "object",
@@ -2320,12 +2320,12 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "null"
         },
         {
-          "$ref": "#/$defs/T8"
+          "$ref": "#/$defs/T11"
         }
       ]
     },
     "workitem.watchers": {
-      "$ref": "#/$defs/T114"
+      "$ref": "#/$defs/T117"
     }
   },
   "definitions": {
@@ -2360,6 +2360,151 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
     "T1": {
       "type": "object",
       "properties": {
+        "parent": {
+          "$ref": "#/$defs/T2"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/T3"
+          }
+        }
+      },
+      "required": [
+        "parent",
+        "children"
+      ],
+      "additionalProperties": false
+    },
+    "T2": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "key",
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "T3": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "priority": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "status_id": {
+          "type": "string"
+        },
+        "statusKey": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "statusName": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "statusCategory": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "assigneeId": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "assigneeName": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "dueDate": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "key",
+        "title",
+        "type",
+        "priority",
+        "status_id",
+        "statusKey",
+        "statusName",
+        "statusCategory",
+        "assigneeId",
+        "assigneeName",
+        "dueDate"
+      ],
+      "additionalProperties": false
+    },
+    "T4": {
+      "type": "object",
+      "properties": {
         "ok": {
           "type": "boolean"
         }
@@ -2369,13 +2514,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T2": {
+    "T5": {
       "type": "object",
       "properties": {
         "updates": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T3"
+            "$ref": "#/$defs/T6"
           }
         }
       },
@@ -2384,7 +2529,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T3": {
+    "T6": {
       "type": "object",
       "properties": {
         "id": {
@@ -2449,12 +2594,9 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T4": {
+    "T7": {
       "type": "object",
       "properties": {
-        "projectId": {
-          "type": "string"
-        },
         "workItemId": {
           "type": "string"
         },
@@ -2464,6 +2606,9 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "createdAt": {
           "type": "string",
           "format": "date-time"
+        },
+        "projectId": {
+          "type": "string"
         },
         "authorId": {
           "anyOf": [
@@ -2500,10 +2645,10 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         }
       },
       "required": [
-        "projectId",
         "workItemId",
         "id",
         "createdAt",
+        "projectId",
         "authorId",
         "summary",
         "nextSteps",
@@ -2511,7 +2656,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T5": {
+    "T8": {
       "type": "object",
       "properties": {
         "ok": {
@@ -2523,13 +2668,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T6": {
+    "T9": {
       "type": "object",
       "properties": {
         "transfers": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T7"
+            "$ref": "#/$defs/T10"
           }
         }
       },
@@ -2538,7 +2683,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T7": {
+    "T10": {
       "type": "object",
       "properties": {
         "fromName": {
@@ -2632,7 +2777,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T8": {
+    "T11": {
       "type": "object",
       "properties": {
         "id": {
@@ -2870,13 +3015,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T9": {
+    "T12": {
       "type": "object",
       "properties": {
         "collaborators": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T10"
+            "$ref": "#/$defs/T13"
           }
         }
       },
@@ -2885,7 +3030,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T10": {
+    "T13": {
       "type": "object",
       "properties": {
         "memberId": {
@@ -2902,7 +3047,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T11": {
+    "T14": {
       "type": "object",
       "properties": {
         "workItemId": {
@@ -2923,7 +3068,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T12": {
+    "T15": {
       "type": "object",
       "properties": {
         "ok": {
@@ -2935,13 +3080,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T13": {
+    "T16": {
       "type": "object",
       "properties": {
         "watchers": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T14"
+            "$ref": "#/$defs/T17"
           }
         }
       },
@@ -2950,7 +3095,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T14": {
+    "T17": {
       "type": "object",
       "properties": {
         "memberId": {
@@ -2977,7 +3122,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T15": {
+    "T18": {
       "type": "object",
       "properties": {
         "ok": {
@@ -2989,7 +3134,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T16": {
+    "T19": {
       "type": "object",
       "properties": {
         "ok": {
@@ -3001,13 +3146,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T17": {
+    "T20": {
       "type": "object",
       "properties": {
         "comments": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T18"
+            "$ref": "#/$defs/T21"
           }
         }
       },
@@ -3016,7 +3161,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T18": {
+    "T21": {
       "type": "object",
       "properties": {
         "id": {
@@ -3089,7 +3234,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T19": {
+    "T22": {
       "type": "object",
       "properties": {
         "id": {
@@ -3162,13 +3307,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T20": {
+    "T23": {
       "type": "object",
       "properties": {
         "values": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T21"
+            "$ref": "#/$defs/T24"
           }
         }
       },
@@ -3177,7 +3322,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T21": {
+    "T24": {
       "type": "object",
       "properties": {
         "defId": {
@@ -3209,7 +3354,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T22": {
+    "T25": {
       "type": "object",
       "properties": {
         "replayed": {
@@ -3218,7 +3363,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "result": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T21"
+            "$ref": "#/$defs/T24"
           }
         }
       },
@@ -3228,13 +3373,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T23": {
+    "T26": {
       "type": "object",
       "properties": {
         "templates": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T24"
+            "$ref": "#/$defs/T27"
           }
         }
       },
@@ -3243,7 +3388,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T24": {
+    "T27": {
       "type": "object",
       "properties": {
         "id": {
@@ -3272,7 +3417,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T25": {
+    "T28": {
       "type": "object",
       "properties": {
         "id": {
@@ -3301,7 +3446,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T26": {
+    "T29": {
       "type": "object",
       "properties": {
         "id": {
@@ -3330,7 +3475,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T27": {
+    "T30": {
       "type": "object",
       "properties": {
         "ok": {
@@ -3342,19 +3487,19 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T28": {
+    "T31": {
       "type": "object",
       "properties": {
         "project": {
-          "$ref": "#/$defs/T29"
+          "$ref": "#/$defs/T32"
         },
         "applied": {
-          "$ref": "#/$defs/T30"
+          "$ref": "#/$defs/T33"
         },
         "failures": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T31"
+            "$ref": "#/$defs/T34"
           }
         }
       },
@@ -3365,7 +3510,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T29": {
+    "T32": {
       "type": "object",
       "properties": {
         "id": {
@@ -3381,7 +3526,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T30": {
+    "T33": {
       "type": "object",
       "properties": {
         "milestones": {
@@ -3401,7 +3546,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T31": {
+    "T34": {
       "type": "object",
       "properties": {
         "kind": {
@@ -3421,13 +3566,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T32": {
+    "T35": {
       "type": "object",
       "properties": {
         "workflows": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T33"
+            "$ref": "#/$defs/T36"
           }
         }
       },
@@ -3436,135 +3581,42 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T33": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "projectId": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "name": {
-          "type": "string"
-        },
-        "appliesToType": {
-          "type": "string"
-        },
-        "isDefault": {
-          "type": "boolean"
-        },
-        "isBuiltin": {
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "id",
-        "projectId",
-        "name",
-        "appliesToType",
-        "isDefault",
-        "isBuiltin"
-      ],
-      "additionalProperties": false
-    },
-    "T34": {
-      "type": "object",
-      "properties": {
-        "projectId": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "id": {
-          "type": "string"
-        },
-        "name": {
-          "type": "string"
-        },
-        "isBuiltin": {
-          "type": "boolean"
-        },
-        "appliesToType": {
-          "type": "string"
-        },
-        "isDefault": {
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "projectId",
-        "id",
-        "name",
-        "isBuiltin",
-        "appliesToType",
-        "isDefault"
-      ],
-      "additionalProperties": false
-    },
-    "T35": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "projectId": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "name": {
-          "type": "string"
-        },
-        "appliesToType": {
-          "type": "string"
-        },
-        "isDefault": {
-          "type": "boolean"
-        },
-        "isBuiltin": {
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "id",
-        "projectId",
-        "name",
-        "appliesToType",
-        "isDefault",
-        "isBuiltin"
-      ],
-      "additionalProperties": false
-    },
     "T36": {
       "type": "object",
       "properties": {
-        "states": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/T37"
-          }
+        "id": {
+          "type": "string"
+        },
+        "projectId": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "appliesToType": {
+          "type": "string"
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "isBuiltin": {
+          "type": "boolean"
         }
       },
       "required": [
-        "states"
+        "id",
+        "projectId",
+        "name",
+        "appliesToType",
+        "isDefault",
+        "isBuiltin"
       ],
       "additionalProperties": false
     },
@@ -3574,6 +3626,99 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "id": {
           "type": "string"
         },
+        "name": {
+          "type": "string"
+        },
+        "isBuiltin": {
+          "type": "boolean"
+        },
+        "projectId": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "appliesToType": {
+          "type": "string"
+        },
+        "isDefault": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "isBuiltin",
+        "projectId",
+        "appliesToType",
+        "isDefault"
+      ],
+      "additionalProperties": false
+    },
+    "T38": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "projectId": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "appliesToType": {
+          "type": "string"
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "isBuiltin": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "projectId",
+        "name",
+        "appliesToType",
+        "isDefault",
+        "isBuiltin"
+      ],
+      "additionalProperties": false
+    },
+    "T39": {
+      "type": "object",
+      "properties": {
+        "states": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/T40"
+          }
+        }
+      },
+      "required": [
+        "states"
+      ],
+      "additionalProperties": false
+    },
+    "T40": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
         "workflowId": {
           "type": "string"
         },
@@ -3627,12 +3772,9 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T38": {
+    "T41": {
       "type": "object",
       "properties": {
-        "key": {
-          "type": "string"
-        },
         "id": {
           "type": "string"
         },
@@ -3652,6 +3794,9 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "format": "date-time"
             }
           ]
+        },
+        "key": {
+          "type": "string"
         },
         "category": {
           "type": "string"
@@ -3674,11 +3819,11 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         }
       },
       "required": [
-        "key",
         "id",
         "name",
         "sortOrder",
         "archivedAt",
+        "key",
         "category",
         "color",
         "workflowId",
@@ -3686,7 +3831,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T39": {
+    "T42": {
       "type": "object",
       "properties": {
         "id": {
@@ -3745,7 +3890,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T40": {
+    "T43": {
       "type": "object",
       "properties": {
         "ok": {
@@ -3757,13 +3902,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T41": {
+    "T44": {
       "type": "object",
       "properties": {
         "transitions": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T42"
+            "$ref": "#/$defs/T45"
           }
         }
       },
@@ -3772,7 +3917,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T42": {
+    "T45": {
       "type": "object",
       "properties": {
         "id": {
@@ -3836,7 +3981,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T43": {
+    "T46": {
       "type": "object",
       "properties": {
         "id": {
@@ -3900,7 +4045,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T44": {
+    "T47": {
       "type": "object",
       "properties": {
         "id": {
@@ -3964,7 +4109,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T45": {
+    "T48": {
       "type": "object",
       "properties": {
         "ok": {
@@ -3976,13 +4121,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T46": {
+    "T49": {
       "type": "object",
       "properties": {
         "revisions": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T47"
+            "$ref": "#/$defs/T50"
           }
         }
       },
@@ -3991,7 +4136,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T47": {
+    "T50": {
       "type": "object",
       "properties": {
         "id": {
@@ -4027,7 +4172,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T48": {
+    "T51": {
       "type": "object",
       "properties": {
         "id": {
@@ -4071,13 +4216,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T49": {
+    "T52": {
       "type": "object",
       "properties": {
         "permissions": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T50"
+            "$ref": "#/$defs/T53"
           }
         }
       },
@@ -4086,7 +4231,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T50": {
+    "T53": {
       "type": "object",
       "properties": {
         "pageId": {
@@ -4114,13 +4259,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T51": {
+    "T54": {
       "type": "object",
       "properties": {
         "batches": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T52"
+            "$ref": "#/$defs/T55"
           }
         }
       },
@@ -4129,7 +4274,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T52": {
+    "T55": {
       "type": "object",
       "properties": {
         "id": {
@@ -4217,7 +4362,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T53": {
+    "T56": {
       "type": "object",
       "properties": {
         "rows": {
@@ -4379,7 +4524,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T54": {
+    "T57": {
       "type": "object",
       "properties": {
         "source": {
@@ -4437,7 +4582,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T55": {
+    "T58": {
       "type": "object",
       "properties": {
         "count": {
@@ -4465,7 +4610,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T56": {
+    "T59": {
       "type": "object",
       "properties": {
         "filename": {
@@ -4489,7 +4634,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T57": {
+    "T60": {
       "type": "object",
       "properties": {
         "id": {
@@ -4549,13 +4694,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T58": {
+    "T61": {
       "type": "object",
       "properties": {
         "items": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T59"
+            "$ref": "#/$defs/T62"
           }
         },
         "nextCursor": {
@@ -4575,7 +4720,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T59": {
+    "T62": {
       "type": "object",
       "properties": {
         "id": {
@@ -4716,7 +4861,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "workItems": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T60"
+            "$ref": "#/$defs/T63"
           }
         }
       },
@@ -4745,7 +4890,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T60": {
+    "T63": {
       "type": "object",
       "properties": {
         "id": {
@@ -4765,7 +4910,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T61": {
+    "T64": {
       "type": "object",
       "properties": {
         "toolCount": {
@@ -4774,22 +4919,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "tools": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T62"
+            "$ref": "#/$defs/T65"
           }
         },
         "workflows": {
           "type": "array",
           "items": {
             "anyOf": [
-              {
-                "$ref": "#/$defs/T63"
-              },
-              {
-                "$ref": "#/$defs/T64"
-              },
-              {
-                "$ref": "#/$defs/T65"
-              },
               {
                 "$ref": "#/$defs/T66"
               },
@@ -4843,6 +4979,15 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               },
               {
                 "$ref": "#/$defs/T83"
+              },
+              {
+                "$ref": "#/$defs/T84"
+              },
+              {
+                "$ref": "#/$defs/T85"
+              },
+              {
+                "$ref": "#/$defs/T86"
               }
             ]
           }
@@ -4851,7 +4996,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "string"
         },
         "boundaries": {
-          "$ref": "#/$defs/T84"
+          "$ref": "#/$defs/T87"
         }
       },
       "required": [
@@ -4863,7 +5008,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T62": {
+    "T65": {
       "type": "object",
       "properties": {
         "available": {
@@ -4911,7 +5056,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T63": {
+    "T66": {
       "type": "object",
       "properties": {
         "missingTools": {
@@ -5099,7 +5244,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T64": {
+    "T67": {
       "type": "object",
       "properties": {
         "missingTools": {
@@ -5299,7 +5444,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T65": {
+    "T68": {
       "type": "object",
       "properties": {
         "missingTools": {
@@ -5471,7 +5616,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T66": {
+    "T69": {
       "type": "object",
       "properties": {
         "missingTools": {
@@ -5643,7 +5788,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T67": {
+    "T70": {
       "type": "object",
       "properties": {
         "missingTools": {
@@ -5811,7 +5956,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T68": {
+    "T71": {
       "type": "object",
       "properties": {
         "missingTools": {
@@ -5987,7 +6132,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T69": {
+    "T72": {
       "type": "object",
       "properties": {
         "missingTools": {
@@ -6159,7 +6304,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T70": {
+    "T73": {
       "type": "object",
       "properties": {
         "missingTools": {
@@ -6335,7 +6480,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T71": {
+    "T74": {
       "type": "object",
       "properties": {
         "missingTools": {
@@ -6499,7 +6644,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T72": {
+    "T75": {
       "type": "object",
       "properties": {
         "missingTools": {
@@ -6671,7 +6816,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T73": {
+    "T76": {
       "type": "object",
       "properties": {
         "missingTools": {
@@ -6847,7 +6992,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T74": {
+    "T77": {
       "type": "object",
       "properties": {
         "missingTools": {
@@ -7015,7 +7160,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T75": {
+    "T78": {
       "type": "object",
       "properties": {
         "missingTools": {
@@ -7191,7 +7336,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T76": {
+    "T79": {
       "type": "object",
       "properties": {
         "missingTools": {
@@ -7359,7 +7504,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T77": {
+    "T80": {
       "type": "object",
       "properties": {
         "missingTools": {
@@ -7527,7 +7672,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T78": {
+    "T81": {
       "type": "object",
       "properties": {
         "missingTools": {
@@ -7695,7 +7840,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T79": {
+    "T82": {
       "type": "object",
       "properties": {
         "missingTools": {
@@ -7867,7 +8012,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T80": {
+    "T83": {
       "type": "object",
       "properties": {
         "missingTools": {
@@ -8039,7 +8184,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T81": {
+    "T84": {
       "type": "object",
       "properties": {
         "missingTools": {
@@ -8207,7 +8352,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T82": {
+    "T85": {
       "type": "object",
       "properties": {
         "missingTools": {
@@ -8375,7 +8520,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T83": {
+    "T86": {
       "type": "object",
       "properties": {
         "missingTools": {
@@ -8559,7 +8704,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T84": {
+    "T87": {
       "type": "object",
       "properties": {
         "humanAuthentication": {
@@ -8583,7 +8728,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T85": {
+    "T88": {
       "type": "object",
       "properties": {
         "available": {
@@ -8629,7 +8774,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T86": {
+    "T89": {
       "type": "object",
       "properties": {
         "group": {
@@ -8638,7 +8783,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "permissions": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T87"
+            "$ref": "#/$defs/T90"
           }
         }
       },
@@ -8648,7 +8793,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T87": {
+    "T90": {
       "type": "object",
       "properties": {
         "key": {
@@ -8668,7 +8813,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T88": {
+    "T91": {
       "type": "object",
       "properties": {
         "id": {
@@ -8703,7 +8848,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T89": {
+    "T92": {
       "type": "object",
       "properties": {
         "ok": {
@@ -8715,7 +8860,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T90": {
+    "T93": {
       "type": "object",
       "properties": {
         "scopeType": {
@@ -8725,7 +8870,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "scopes": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T91"
+            "$ref": "#/$defs/T94"
           }
         }
       },
@@ -8735,7 +8880,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T91": {
+    "T94": {
       "type": "object",
       "properties": {
         "id": {
@@ -8751,7 +8896,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T92": {
+    "T95": {
       "type": "object",
       "properties": {
         "scopeType": {
@@ -8761,7 +8906,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "scopes": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T93"
+            "$ref": "#/$defs/T96"
           }
         }
       },
@@ -8771,7 +8916,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T93": {
+    "T96": {
       "type": "object",
       "properties": {
         "id": {
@@ -8787,7 +8932,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T94": {
+    "T97": {
       "type": "object",
       "properties": {
         "scopeType": {
@@ -8797,7 +8942,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "scopes": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T95"
+            "$ref": "#/$defs/T98"
           }
         }
       },
@@ -8807,7 +8952,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T95": {
+    "T98": {
       "type": "object",
       "properties": {
         "id": {
@@ -8823,7 +8968,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T96": {
+    "T99": {
       "type": "object",
       "properties": {
         "id": {
@@ -8887,13 +9032,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T97": {
+    "T100": {
       "type": "object",
       "properties": {
         "departments": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T98"
+            "$ref": "#/$defs/T101"
           }
         },
         "metric": {
@@ -8906,7 +9051,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T98": {
+    "T101": {
       "type": "object",
       "properties": {
         "memberCount": {
@@ -8958,7 +9103,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T99": {
+    "T102": {
       "type": "object",
       "properties": {
         "id": {
@@ -9006,7 +9151,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T100": {
+    "T103": {
       "type": "object",
       "properties": {
         "id": {
@@ -9054,13 +9199,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T101": {
+    "T104": {
       "type": "object",
       "properties": {
         "positions": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T102"
+            "$ref": "#/$defs/T105"
           }
         }
       },
@@ -9069,7 +9214,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T102": {
+    "T105": {
       "type": "object",
       "properties": {
         "memberCount": {
@@ -9142,31 +9287,11 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T103": {
+    "T106": {
       "type": "object",
       "properties": {
-        "code": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
         "id": {
           "type": "string"
-        },
-        "description": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
         },
         "name": {
           "type": "string"
@@ -9189,7 +9314,27 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
             }
           ]
         },
+        "code": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
         "departmentId": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "description": {
           "anyOf": [
             {
               "type": "null"
@@ -9201,18 +9346,18 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         }
       },
       "required": [
-        "code",
         "id",
-        "description",
         "name",
         "createdAt",
         "sortOrder",
         "archivedAt",
-        "departmentId"
+        "code",
+        "departmentId",
+        "description"
       ],
       "additionalProperties": false
     },
-    "T104": {
+    "T107": {
       "type": "object",
       "properties": {
         "id": {
@@ -9282,7 +9427,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T105": {
+    "T108": {
       "type": "object",
       "properties": {
         "id": {
@@ -9316,7 +9461,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T106": {
+    "T109": {
       "type": "object",
       "properties": {
         "ok": {
@@ -9344,7 +9489,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T107": {
+    "T110": {
       "type": "object",
       "properties": {
         "id": {
@@ -9372,7 +9517,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "children": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T107"
+            "$ref": "#/$defs/T110"
           }
         }
       },
@@ -9386,7 +9531,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T108": {
+    "T111": {
       "type": "object",
       "properties": {
         "teamIds": {
@@ -9398,7 +9543,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "members": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T109"
+            "$ref": "#/$defs/T112"
           }
         }
       },
@@ -9408,7 +9553,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T109": {
+    "T112": {
       "type": "object",
       "properties": {
         "id": {
@@ -9435,7 +9580,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T110": {
+    "T113": {
       "type": "object",
       "properties": {
         "id": {
@@ -9478,7 +9623,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T111": {
+    "T114": {
       "type": "object",
       "properties": {
         "id": {
@@ -9521,7 +9666,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T112": {
+    "T115": {
       "type": "object",
       "properties": {
         "id": {
@@ -9565,13 +9710,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T113": {
+    "T116": {
       "type": "object",
       "properties": {
         "collaborators": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T10"
+            "$ref": "#/$defs/T13"
           }
         }
       },
@@ -9580,13 +9725,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T114": {
+    "T117": {
       "type": "object",
       "properties": {
         "watchers": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T14"
+            "$ref": "#/$defs/T17"
           }
         }
       },
@@ -9595,13 +9740,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T115": {
+    "T118": {
       "type": "object",
       "properties": {
         "timeLogs": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T116"
+            "$ref": "#/$defs/T119"
           }
         }
       },
@@ -9610,7 +9755,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T116": {
+    "T119": {
       "type": "object",
       "properties": {
         "id": {
@@ -9654,7 +9799,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T117": {
+    "T120": {
       "type": "object",
       "properties": {
         "workItemId": {
@@ -9698,13 +9843,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T118": {
+    "T121": {
       "type": "object",
       "properties": {
         "links": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T119"
+            "$ref": "#/$defs/T122"
           }
         }
       },
@@ -9713,7 +9858,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T119": {
+    "T122": {
       "type": "object",
       "properties": {
         "id": {
@@ -9723,7 +9868,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "string"
         },
         "target": {
-          "$ref": "#/$defs/T120"
+          "$ref": "#/$defs/T123"
         }
       },
       "required": [
@@ -9733,7 +9878,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T120": {
+    "T123": {
       "type": "object",
       "properties": {
         "type": {
@@ -9771,7 +9916,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T121": {
+    "T124": {
       "type": "object",
       "properties": {
         "id": {
@@ -9781,7 +9926,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "string"
         },
         "target": {
-          "$ref": "#/$defs/T120"
+          "$ref": "#/$defs/T123"
         }
       },
       "required": [
@@ -9791,7 +9936,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T122": {
+    "T125": {
       "type": "object",
       "properties": {
         "memberId": {
@@ -9831,214 +9976,18 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T123": {
+    "T126": {
       "type": "object",
       "properties": {
         "policies": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T124"
+            "$ref": "#/$defs/T127"
           }
         }
       },
       "required": [
         "policies"
-      ],
-      "additionalProperties": false
-    },
-    "T124": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "projectId": {
-          "type": "string"
-        },
-        "name": {
-          "type": "string"
-        },
-        "enabled": {
-          "type": "boolean"
-        },
-        "priority": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "severity": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "type": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "responseMinutes": {
-          "type": "integer"
-        },
-        "resolveMinutes": {
-          "type": "integer"
-        },
-        "escalateAfterMinutes": {
-          "type": "integer"
-        },
-        "escalateRoles": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "calendar": {
-          "$ref": "#/$defs/JsonValue"
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "projectId",
-        "name",
-        "enabled",
-        "priority",
-        "severity",
-        "type",
-        "responseMinutes",
-        "resolveMinutes",
-        "escalateAfterMinutes",
-        "escalateRoles",
-        "calendar",
-        "createdAt",
-        "updatedAt"
-      ],
-      "additionalProperties": false
-    },
-    "T125": {
-      "type": "object",
-      "properties": {
-        "replayed": {
-          "type": "boolean"
-        },
-        "result": {
-          "$ref": "#/$defs/T126"
-        }
-      },
-      "required": [
-        "replayed",
-        "result"
-      ],
-      "additionalProperties": false
-    },
-    "T126": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "projectId": {
-          "type": "string"
-        },
-        "id": {
-          "type": "string"
-        },
-        "name": {
-          "type": "string"
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "priority": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "severity": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "enabled": {
-          "type": "boolean"
-        },
-        "responseMinutes": {
-          "type": "integer"
-        },
-        "resolveMinutes": {
-          "type": "integer"
-        },
-        "escalateAfterMinutes": {
-          "type": "integer"
-        },
-        "escalateRoles": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "calendar": {
-          "$ref": "#/$defs/JsonValue"
-        }
-      },
-      "required": [
-        "type",
-        "projectId",
-        "id",
-        "name",
-        "createdAt",
-        "updatedAt",
-        "priority",
-        "severity",
-        "enabled",
-        "responseMinutes",
-        "resolveMinutes",
-        "escalateAfterMinutes",
-        "escalateRoles",
-        "calendar"
       ],
       "additionalProperties": false
     },
@@ -10135,6 +10084,202 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
     "T128": {
       "type": "object",
       "properties": {
+        "replayed": {
+          "type": "boolean"
+        },
+        "result": {
+          "$ref": "#/$defs/T129"
+        }
+      },
+      "required": [
+        "replayed",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    "T129": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "type": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "priority": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "severity": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "responseMinutes": {
+          "type": "integer"
+        },
+        "resolveMinutes": {
+          "type": "integer"
+        },
+        "escalateAfterMinutes": {
+          "type": "integer"
+        },
+        "escalateRoles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "calendar": {
+          "$ref": "#/$defs/JsonValue"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "createdAt",
+        "updatedAt",
+        "projectId",
+        "type",
+        "priority",
+        "severity",
+        "enabled",
+        "responseMinutes",
+        "resolveMinutes",
+        "escalateAfterMinutes",
+        "escalateRoles",
+        "calendar"
+      ],
+      "additionalProperties": false
+    },
+    "T130": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "priority": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "severity": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "type": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "responseMinutes": {
+          "type": "integer"
+        },
+        "resolveMinutes": {
+          "type": "integer"
+        },
+        "escalateAfterMinutes": {
+          "type": "integer"
+        },
+        "escalateRoles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "calendar": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "projectId",
+        "name",
+        "enabled",
+        "priority",
+        "severity",
+        "type",
+        "responseMinutes",
+        "resolveMinutes",
+        "escalateAfterMinutes",
+        "escalateRoles",
+        "calendar",
+        "createdAt",
+        "updatedAt"
+      ],
+      "additionalProperties": false
+    },
+    "T131": {
+      "type": "object",
+      "properties": {
         "ok": {
           "type": "boolean"
         }
@@ -10144,13 +10289,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T129": {
+    "T132": {
       "type": "object",
       "properties": {
         "items": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T130"
+            "$ref": "#/$defs/T133"
           }
         },
         "total": {
@@ -10168,230 +10313,6 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "total",
         "page",
         "pageSize"
-      ],
-      "additionalProperties": false
-    },
-    "T130": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "projectId": {
-          "type": "string"
-        },
-        "title": {
-          "type": "string"
-        },
-        "description": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "status": {
-          "type": "string"
-        },
-        "submittedByMemberId": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "submitterDisplay": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "promotedWorkItemId": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "score": {
-          "type": "string"
-        },
-        "deletedAt": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string",
-              "format": "date-time"
-            }
-          ]
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "projectId",
-        "title",
-        "description",
-        "status",
-        "submittedByMemberId",
-        "submitterDisplay",
-        "promotedWorkItemId",
-        "score",
-        "deletedAt",
-        "createdAt",
-        "updatedAt"
-      ],
-      "additionalProperties": false
-    },
-    "T131": {
-      "type": "object",
-      "properties": {
-        "votes": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/T132"
-          }
-        },
-        "voteCount": {
-          "type": "integer"
-        },
-        "id": {
-          "type": "string"
-        },
-        "projectId": {
-          "type": "string"
-        },
-        "title": {
-          "type": "string"
-        },
-        "description": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "status": {
-          "type": "string"
-        },
-        "submittedByMemberId": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "submitterDisplay": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "promotedWorkItemId": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "score": {
-          "type": "string"
-        },
-        "deletedAt": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string",
-              "format": "date-time"
-            }
-          ]
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "votes",
-        "voteCount",
-        "id",
-        "projectId",
-        "title",
-        "description",
-        "status",
-        "submittedByMemberId",
-        "submitterDisplay",
-        "promotedWorkItemId",
-        "score",
-        "deletedAt",
-        "createdAt",
-        "updatedAt"
-      ],
-      "additionalProperties": false
-    },
-    "T132": {
-      "type": "object",
-      "properties": {
-        "ideaId": {
-          "type": "string"
-        },
-        "memberId": {
-          "type": "string"
-        },
-        "weight": {
-          "type": "number"
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "ideaId",
-        "memberId",
-        "weight",
-        "createdAt"
       ],
       "additionalProperties": false
     },
@@ -10492,6 +10413,230 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
     "T134": {
       "type": "object",
       "properties": {
+        "votes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/T135"
+          }
+        },
+        "voteCount": {
+          "type": "integer"
+        },
+        "id": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "status": {
+          "type": "string"
+        },
+        "submittedByMemberId": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "submitterDisplay": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "promotedWorkItemId": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "score": {
+          "type": "string"
+        },
+        "deletedAt": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "format": "date-time"
+            }
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "votes",
+        "voteCount",
+        "id",
+        "projectId",
+        "title",
+        "description",
+        "status",
+        "submittedByMemberId",
+        "submitterDisplay",
+        "promotedWorkItemId",
+        "score",
+        "deletedAt",
+        "createdAt",
+        "updatedAt"
+      ],
+      "additionalProperties": false
+    },
+    "T135": {
+      "type": "object",
+      "properties": {
+        "ideaId": {
+          "type": "string"
+        },
+        "memberId": {
+          "type": "string"
+        },
+        "weight": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ideaId",
+        "memberId",
+        "weight",
+        "createdAt"
+      ],
+      "additionalProperties": false
+    },
+    "T136": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "status": {
+          "type": "string"
+        },
+        "submittedByMemberId": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "submitterDisplay": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "promotedWorkItemId": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "score": {
+          "type": "string"
+        },
+        "deletedAt": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "format": "date-time"
+            }
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "projectId",
+        "title",
+        "description",
+        "status",
+        "submittedByMemberId",
+        "submitterDisplay",
+        "promotedWorkItemId",
+        "score",
+        "deletedAt",
+        "createdAt",
+        "updatedAt"
+      ],
+      "additionalProperties": false
+    },
+    "T137": {
+      "type": "object",
+      "properties": {
         "ok": {
           "type": "boolean"
         }
@@ -10501,13 +10646,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T135": {
+    "T138": {
       "type": "object",
       "properties": {
         "revisions": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T47"
+            "$ref": "#/$defs/T50"
           }
         }
       },
@@ -10516,14 +10661,14 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T136": {
+    "T139": {
       "type": "object",
       "properties": {
         "replayed": {
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T137"
+          "$ref": "#/$defs/T140"
         }
       },
       "required": [
@@ -10532,7 +10677,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T137": {
+    "T140": {
       "type": "object",
       "properties": {
         "revisionNo": {
@@ -10576,13 +10721,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T138": {
+    "T141": {
       "type": "object",
       "properties": {
         "permissions": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T50"
+            "$ref": "#/$defs/T53"
           }
         }
       },
@@ -10591,13 +10736,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T139": {
+    "T142": {
       "type": "object",
       "properties": {
         "permissions": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T50"
+            "$ref": "#/$defs/T53"
           }
         }
       },
@@ -10606,7 +10751,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T140": {
+    "T143": {
       "type": "object",
       "properties": {
         "attachmentId": {
@@ -10634,7 +10779,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T141": {
+    "T144": {
       "type": "object",
       "properties": {
         "id": {
@@ -10679,7 +10824,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T142": {
+    "T145": {
       "type": "object",
       "properties": {
         "id": {
@@ -10774,7 +10919,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T143": {
+    "T146": {
       "type": "object",
       "properties": {
         "ok": {
@@ -10786,7 +10931,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T144": {
+    "T147": {
       "type": "object",
       "properties": {
         "matched": {
@@ -10798,7 +10943,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T145": {
+    "T148": {
       "type": "object",
       "properties": {
         "memberId": {
@@ -10849,13 +10994,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T146": {
+    "T149": {
       "type": "object",
       "properties": {
         "announcements": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T147"
+            "$ref": "#/$defs/T150"
           }
         }
       },
@@ -10864,7 +11009,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T147": {
+    "T150": {
       "type": "object",
       "properties": {
         "id": {
@@ -10917,13 +11062,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T148": {
+    "T151": {
       "type": "object",
       "properties": {
         "forms": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T149"
+            "$ref": "#/$defs/T152"
           }
         }
       },
@@ -10932,7 +11077,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T149": {
+    "T152": {
       "type": "object",
       "properties": {
         "id": {
@@ -10965,14 +11110,14 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T150": {
+    "T153": {
       "type": "object",
       "properties": {
         "replayed": {
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T151"
+          "$ref": "#/$defs/T154"
         }
       },
       "required": [
@@ -10981,11 +11126,11 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T151": {
+    "T154": {
       "type": "object",
       "properties": {
         "form": {
-          "$ref": "#/$defs/T152"
+          "$ref": "#/$defs/T155"
         }
       },
       "required": [
@@ -10993,17 +11138,14 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T152": {
+    "T155": {
       "type": "object",
       "properties": {
-        "projectId": {
-          "type": "string"
+        "schema": {
+          "$ref": "#/$defs/JsonValue"
         },
         "id": {
           "type": "string"
-        },
-        "schema": {
-          "$ref": "#/$defs/JsonValue"
         },
         "name": {
           "type": "string"
@@ -11012,21 +11154,24 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "string",
           "format": "date-time"
         },
+        "projectId": {
+          "type": "string"
+        },
         "isActive": {
           "type": "boolean"
         }
       },
       "required": [
-        "projectId",
-        "id",
         "schema",
+        "id",
         "name",
         "createdAt",
+        "projectId",
         "isActive"
       ],
       "additionalProperties": false
     },
-    "T153": {
+    "T156": {
       "type": "object",
       "properties": {
         "id": {
@@ -11059,13 +11204,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T154": {
+    "T157": {
       "type": "object",
       "properties": {
         "items": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T155"
+            "$ref": "#/$defs/T158"
           }
         },
         "total": {
@@ -11078,7 +11223,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T155": {
+    "T158": {
       "type": "object",
       "properties": {
         "id": {
@@ -11122,7 +11267,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T156": {
+    "T159": {
       "type": "object",
       "properties": {
         "idea": {
@@ -11131,7 +11276,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "type": "null"
             },
             {
-              "$ref": "#/$defs/T130"
+              "$ref": "#/$defs/T133"
             }
           ]
         },
@@ -11145,11 +11290,11 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T157": {
+    "T160": {
       "type": "object",
       "properties": {
         "idea": {
-          "$ref": "#/$defs/T158"
+          "$ref": "#/$defs/T161"
         },
         "alreadyConverted": {
           "type": "boolean"
@@ -11160,17 +11305,19 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T158": {
+    "T161": {
       "type": "object",
       "properties": {
-        "projectId": {
-          "type": "string"
-        },
         "id": {
           "type": "string"
         },
-        "title": {
-          "type": "string"
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
         },
         "description": {
           "anyOf": [
@@ -11182,15 +11329,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
             }
           ]
         },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        },
         "status": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "title": {
           "type": "string"
         },
         "deletedAt": {
@@ -11239,13 +11384,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         }
       },
       "required": [
-        "projectId",
         "id",
-        "title",
-        "description",
         "createdAt",
         "updatedAt",
+        "description",
         "status",
+        "projectId",
+        "title",
         "deletedAt",
         "submittedByMemberId",
         "submitterDisplay",
@@ -11254,7 +11399,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T159": {
+    "T162": {
       "type": "object",
       "properties": {
         "batchId": {
@@ -11295,7 +11440,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T160": {
+    "T163": {
       "type": "object",
       "properties": {
         "errorCount": {
@@ -11379,7 +11524,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T161": {
+    "T164": {
       "type": "object",
       "properties": {
         "rows": {
@@ -11403,7 +11548,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "errorReport": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T165"
+            "$ref": "#/$defs/T168"
           }
         },
         "errorOffset": {
@@ -11544,14 +11689,14 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T162": {
+    "T165": {
       "type": "object",
       "properties": {
         "ok": {
           "type": "boolean"
         },
         "mapping": {
-          "$ref": "#/$defs/T163"
+          "$ref": "#/$defs/T166"
         }
       },
       "required": [
@@ -11560,7 +11705,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T163": {
+    "T166": {
       "type": "object",
       "properties": {
         "fieldMap": {
@@ -11622,7 +11767,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "$ref": "#/$defs/JsonValue"
       }
     },
-    "T164": {
+    "T167": {
       "type": "object",
       "properties": {
         "totalRows": {
@@ -11640,7 +11785,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "errorReport": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T165"
+            "$ref": "#/$defs/T168"
           }
         }
       },
@@ -11653,7 +11798,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T165": {
+    "T168": {
       "type": "object",
       "properties": {
         "index": {
@@ -11685,7 +11830,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T166": {
+    "T169": {
       "type": "object",
       "properties": {
         "created": {
@@ -11703,7 +11848,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "errorReport": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T165"
+            "$ref": "#/$defs/T168"
           }
         }
       },
@@ -11716,7 +11861,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T167": {
+    "T170": {
       "type": "object",
       "properties": {
         "ok": {
@@ -11748,13 +11893,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T168": {
+    "T171": {
       "type": "object",
       "properties": {
         "groups": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T169"
+            "$ref": "#/$defs/T172"
           }
         },
         "attentionItems": {
@@ -11832,7 +11977,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "integer"
         },
         "crossDomain": {
-          "$ref": "#/$defs/T170"
+          "$ref": "#/$defs/T173"
         }
       },
       "required": [
@@ -11843,7 +11988,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T169": {
+    "T172": {
       "type": "object",
       "properties": {
         "key": {
@@ -11941,17 +12086,17 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T170": {
+    "T173": {
       "type": "object",
       "properties": {
         "defects": {
-          "$ref": "#/$defs/T171"
+          "$ref": "#/$defs/T174"
         },
         "myOpenDefects": {
           "type": "number"
         },
         "milestones": {
-          "$ref": "#/$defs/T172"
+          "$ref": "#/$defs/T175"
         }
       },
       "required": [
@@ -11961,7 +12106,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T171": {
+    "T174": {
       "type": "object",
       "properties": {
         "total": {
@@ -11993,7 +12138,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T172": {
+    "T175": {
       "type": "object",
       "properties": {
         "overdue": {
@@ -12005,7 +12150,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "items": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T173"
+            "$ref": "#/$defs/T176"
           }
         }
       },
@@ -12016,7 +12161,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T173": {
+    "T176": {
       "type": "object",
       "properties": {
         "id": {
@@ -12045,165 +12190,6 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T174": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "memberId": {
-          "type": "string"
-        },
-        "title": {
-          "type": "string"
-        },
-        "dueDate": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string",
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-            }
-          ]
-        },
-        "done": {
-          "type": "boolean"
-        },
-        "doneAt": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string",
-              "format": "date-time"
-            }
-          ]
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "memberId",
-        "title",
-        "dueDate",
-        "done",
-        "doneAt",
-        "createdAt"
-      ],
-      "additionalProperties": false
-    },
-    "T175": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "title": {
-          "type": "string"
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "memberId": {
-          "type": "string"
-        },
-        "dueDate": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string",
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-            }
-          ]
-        },
-        "done": {
-          "type": "boolean"
-        },
-        "doneAt": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string",
-              "format": "date-time"
-            }
-          ]
-        }
-      },
-      "required": [
-        "id",
-        "title",
-        "createdAt",
-        "memberId",
-        "dueDate",
-        "done",
-        "doneAt"
-      ],
-      "additionalProperties": false
-    },
-    "T176": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "memberId": {
-          "type": "string"
-        },
-        "title": {
-          "type": "string"
-        },
-        "dueDate": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string",
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-            }
-          ]
-        },
-        "done": {
-          "type": "boolean"
-        },
-        "doneAt": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string",
-              "format": "date-time"
-            }
-          ]
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "memberId",
-        "title",
-        "dueDate",
-        "done",
-        "doneAt",
-        "createdAt"
-      ],
-      "additionalProperties": false
-    },
     "T177": {
       "type": "object",
       "properties": {
@@ -12216,49 +12202,32 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "title": {
           "type": "string"
         },
-        "startAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "endAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "projectId": {
+        "dueDate": {
           "anyOf": [
             {
               "type": "null"
             },
             {
-              "type": "string"
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
             }
           ]
         },
-        "workItemId": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
+        "done": {
+          "type": "boolean"
         },
-        "color": {
+        "doneAt": {
           "anyOf": [
             {
               "type": "null"
             },
             {
-              "type": "string"
+              "type": "string",
+              "format": "date-time"
             }
           ]
         },
         "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
           "type": "string",
           "format": "date-time"
         }
@@ -12267,13 +12236,10 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "id",
         "memberId",
         "title",
-        "startAt",
-        "endAt",
-        "projectId",
-        "workItemId",
-        "color",
-        "createdAt",
-        "updatedAt"
+        "dueDate",
+        "done",
+        "doneAt",
+        "createdAt"
       ],
       "additionalProperties": false
     },
@@ -12283,115 +12249,103 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "id": {
           "type": "string"
         },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
         "memberId": {
           "type": "string"
         },
-        "timeBlockId": {
+        "title": {
           "type": "string"
         },
-        "startedAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "endedAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "actualMinutes": {
-          "type": "integer"
-        },
-        "note": {
+        "dueDate": {
           "anyOf": [
             {
               "type": "null"
             },
             {
-              "type": "string"
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          ]
+        },
+        "done": {
+          "type": "boolean"
+        },
+        "doneAt": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "format": "date-time"
             }
           ]
         }
       },
       "required": [
         "id",
+        "createdAt",
         "memberId",
-        "timeBlockId",
-        "startedAt",
-        "endedAt",
-        "actualMinutes",
-        "note"
+        "title",
+        "dueDate",
+        "done",
+        "doneAt"
       ],
       "additionalProperties": false
     },
     "T179": {
       "type": "object",
       "properties": {
-        "projectId": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "workItemId": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
         "id": {
+          "type": "string"
+        },
+        "memberId": {
           "type": "string"
         },
         "title": {
           "type": "string"
         },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "memberId": {
-          "type": "string"
-        },
-        "color": {
+        "dueDate": {
           "anyOf": [
             {
               "type": "null"
             },
             {
-              "type": "string"
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
             }
           ]
         },
-        "startAt": {
-          "type": "string",
-          "format": "date-time"
+        "done": {
+          "type": "boolean"
         },
-        "endAt": {
+        "doneAt": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "format": "date-time"
+            }
+          ]
+        },
+        "createdAt": {
           "type": "string",
           "format": "date-time"
         }
       },
       "required": [
-        "projectId",
-        "workItemId",
         "id",
-        "title",
-        "createdAt",
-        "updatedAt",
         "memberId",
-        "color",
-        "startAt",
-        "endAt"
+        "title",
+        "dueDate",
+        "done",
+        "doneAt",
+        "createdAt"
       ],
       "additionalProperties": false
     },
@@ -12477,6 +12431,197 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "memberId": {
           "type": "string"
         },
+        "timeBlockId": {
+          "type": "string"
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "endedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "actualMinutes": {
+          "type": "integer"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "memberId",
+        "timeBlockId",
+        "startedAt",
+        "endedAt",
+        "actualMinutes",
+        "note"
+      ],
+      "additionalProperties": false
+    },
+    "T182": {
+      "type": "object",
+      "properties": {
+        "workItemId": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "memberId": {
+          "type": "string"
+        },
+        "color": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "projectId": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "startAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "endAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "workItemId",
+        "id",
+        "createdAt",
+        "updatedAt",
+        "memberId",
+        "color",
+        "projectId",
+        "title",
+        "startAt",
+        "endAt"
+      ],
+      "additionalProperties": false
+    },
+    "T183": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "memberId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "startAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "endAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "projectId": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "workItemId": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "color": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "memberId",
+        "title",
+        "startAt",
+        "endAt",
+        "projectId",
+        "workItemId",
+        "color",
+        "createdAt",
+        "updatedAt"
+      ],
+      "additionalProperties": false
+    },
+    "T184": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "memberId": {
+          "type": "string"
+        },
         "note": {
           "anyOf": [
             {
@@ -12513,7 +12658,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T182": {
+    "T185": {
       "type": "object",
       "properties": {
         "id": {
@@ -12558,7 +12703,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T183": {
+    "T186": {
       "type": "object",
       "properties": {
         "day": {
@@ -12568,13 +12713,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "blocks": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T177"
+            "$ref": "#/$defs/T180"
           }
         },
         "sessions": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T178"
+            "$ref": "#/$defs/T181"
           }
         },
         "plannedMinutes": {
@@ -12597,43 +12742,43 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T184": {
-      "type": "object",
-      "properties": {
-        "ok": {
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "ok"
-      ],
-      "additionalProperties": false
-    },
-    "T185": {
-      "type": "object",
-      "properties": {
-        "ok": {
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "ok"
-      ],
-      "additionalProperties": false
-    },
-    "T186": {
-      "type": "object",
-      "properties": {
-        "ok": {
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "ok"
-      ],
-      "additionalProperties": false
-    },
     "T187": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ok"
+      ],
+      "additionalProperties": false
+    },
+    "T188": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ok"
+      ],
+      "additionalProperties": false
+    },
+    "T189": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ok"
+      ],
+      "additionalProperties": false
+    },
+    "T190": {
       "type": "object",
       "properties": {
         "ok": {
@@ -12664,7 +12809,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T188": {
+    "T191": {
       "type": "object",
       "properties": {
         "ok": {
@@ -12676,13 +12821,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T189": {
+    "T192": {
       "type": "object",
       "properties": {
         "members": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T190"
+            "$ref": "#/$defs/T193"
           }
         },
         "page": {
@@ -12703,7 +12848,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T190": {
+    "T193": {
       "type": "object",
       "properties": {
         "id": {
@@ -12749,13 +12894,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T191": {
+    "T194": {
       "type": "object",
       "properties": {
         "roles": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T88"
+            "$ref": "#/$defs/T91"
           }
         }
       },
@@ -12764,100 +12909,18 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T192": {
+    "T195": {
       "type": "object",
       "properties": {
         "templates": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T24"
+            "$ref": "#/$defs/T27"
           }
         }
       },
       "required": [
         "templates"
-      ],
-      "additionalProperties": false
-    },
-    "T193": {
-      "type": "object",
-      "properties": {
-        "iteration": {
-          "$ref": "#/$defs/T194"
-        },
-        "metric": {
-          "type": "string"
-        },
-        "points": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/T195"
-          }
-        }
-      },
-      "required": [
-        "iteration",
-        "metric",
-        "points"
-      ],
-      "additionalProperties": false
-    },
-    "T194": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "name": {
-          "type": "string"
-        },
-        "startDate": {
-          "type": "string",
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-        },
-        "endDate": {
-          "type": "string",
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-        }
-      },
-      "required": [
-        "id",
-        "name",
-        "startDate",
-        "endDate"
-      ],
-      "additionalProperties": false
-    },
-    "T195": {
-      "type": "object",
-      "properties": {
-        "date": {
-          "type": "string",
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-        },
-        "scope": {
-          "type": "number"
-        },
-        "done": {
-          "type": "number"
-        },
-        "remaining": {
-          "type": "number"
-        },
-        "ideal": {
-          "type": "number"
-        },
-        "source": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "date",
-        "scope",
-        "done",
-        "remaining",
-        "ideal",
-        "source"
       ],
       "additionalProperties": false
     },
@@ -12870,13 +12933,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "metric": {
           "type": "string"
         },
-        "categories": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "series": {
+        "points": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/T198"
@@ -12886,8 +12943,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       "required": [
         "iteration",
         "metric",
-        "categories",
-        "series"
+        "points"
       ],
       "additionalProperties": false
     },
@@ -12920,6 +12976,95 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
     "T198": {
       "type": "object",
       "properties": {
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "scope": {
+          "type": "number"
+        },
+        "done": {
+          "type": "number"
+        },
+        "remaining": {
+          "type": "number"
+        },
+        "ideal": {
+          "type": "number"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "date",
+        "scope",
+        "done",
+        "remaining",
+        "ideal",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "T199": {
+      "type": "object",
+      "properties": {
+        "iteration": {
+          "$ref": "#/$defs/T200"
+        },
+        "metric": {
+          "type": "string"
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "series": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/T201"
+          }
+        }
+      },
+      "required": [
+        "iteration",
+        "metric",
+        "categories",
+        "series"
+      ],
+      "additionalProperties": false
+    },
+    "T200": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "startDate": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "endDate": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "startDate",
+        "endDate"
+      ],
+      "additionalProperties": false
+    },
+    "T201": {
+      "type": "object",
+      "properties": {
         "total": {
           "type": "integer"
         },
@@ -12949,7 +13094,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T199": {
+    "T202": {
       "type": "object",
       "properties": {
         "metric": {
@@ -12961,11 +13106,11 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "points": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T200"
+            "$ref": "#/$defs/T203"
           }
         },
         "series": {
-          "$ref": "#/$defs/T201"
+          "$ref": "#/$defs/T204"
         }
       },
       "required": [
@@ -12973,60 +13118,6 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "days",
         "points",
         "series"
-      ],
-      "additionalProperties": false
-    },
-    "T200": {
-      "type": "object",
-      "properties": {
-        "d": {
-          "type": "string"
-        },
-        "n": {
-          "type": "number"
-        }
-      },
-      "required": [
-        "d",
-        "n"
-      ],
-      "additionalProperties": false
-    },
-    "T201": {
-      "type": "object",
-      "properties": {
-        "activity": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/T202"
-          }
-        },
-        "created": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/T203"
-          }
-        }
-      },
-      "required": [
-        "activity",
-        "created"
-      ],
-      "additionalProperties": false
-    },
-    "T202": {
-      "type": "object",
-      "properties": {
-        "d": {
-          "type": "string"
-        },
-        "n": {
-          "type": "number"
-        }
-      },
-      "required": [
-        "d",
-        "n"
       ],
       "additionalProperties": false
     },
@@ -13049,10 +13140,64 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
     "T204": {
       "type": "object",
       "properties": {
-        "dashboards": {
+        "activity": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/T205"
+          }
+        },
+        "created": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/T206"
+          }
+        }
+      },
+      "required": [
+        "activity",
+        "created"
+      ],
+      "additionalProperties": false
+    },
+    "T205": {
+      "type": "object",
+      "properties": {
+        "d": {
+          "type": "string"
+        },
+        "n": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "d",
+        "n"
+      ],
+      "additionalProperties": false
+    },
+    "T206": {
+      "type": "object",
+      "properties": {
+        "d": {
+          "type": "string"
+        },
+        "n": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "d",
+        "n"
+      ],
+      "additionalProperties": false
+    },
+    "T207": {
+      "type": "object",
+      "properties": {
+        "dashboards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/T208"
           }
         }
       },
@@ -13061,7 +13206,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T205": {
+    "T208": {
       "type": "object",
       "properties": {
         "id": {
@@ -13101,13 +13246,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T206": {
+    "T209": {
       "type": "object",
       "properties": {
         "widgets": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T207"
+            "$ref": "#/$defs/T210"
           }
         },
         "id": {
@@ -13148,7 +13293,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T207": {
+    "T210": {
       "type": "object",
       "properties": {
         "id": {
@@ -13181,19 +13326,9 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T208": {
+    "T211": {
       "type": "object",
       "properties": {
-        "projectId": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
         "id": {
           "type": "string"
         },
@@ -13204,6 +13339,16 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "string",
           "format": "date-time"
         },
+        "projectId": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
         "isDefault": {
           "type": "boolean"
         },
@@ -13212,16 +13357,16 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         }
       },
       "required": [
-        "projectId",
         "id",
         "name",
         "createdAt",
+        "projectId",
         "isDefault",
         "ownerId"
       ],
       "additionalProperties": false
     },
-    "T209": {
+    "T212": {
       "type": "object",
       "properties": {
         "id": {
@@ -13261,13 +13406,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T210": {
+    "T213": {
       "type": "object",
       "properties": {
         "widgets": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T207"
+            "$ref": "#/$defs/T210"
           }
         }
       },
@@ -13276,12 +13421,9 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T211": {
+    "T214": {
       "type": "object",
       "properties": {
-        "type": {
-          "type": "string"
-        },
         "id": {
           "type": "string"
         },
@@ -13292,6 +13434,9 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "sortOrder": {
           "type": "integer"
         },
+        "type": {
+          "type": "string"
+        },
         "dashboardId": {
           "type": "string"
         },
@@ -13300,16 +13445,16 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         }
       },
       "required": [
-        "type",
         "id",
         "createdAt",
         "sortOrder",
+        "type",
         "dashboardId",
         "config"
       ],
       "additionalProperties": false
     },
-    "T212": {
+    "T215": {
       "type": "object",
       "properties": {
         "id": {
@@ -13342,7 +13487,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T213": {
+    "T216": {
       "type": "object",
       "properties": {
         "type": {
@@ -13362,7 +13507,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T214": {
+    "T217": {
       "type": "object",
       "properties": {
         "type": {
@@ -13373,7 +13518,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "string"
         },
         "data": {
-          "$ref": "#/$defs/T215"
+          "$ref": "#/$defs/T218"
         }
       },
       "required": [
@@ -13383,7 +13528,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T215": {
+    "T218": {
       "type": "object",
       "properties": {
         "total": {
@@ -13395,64 +13540,12 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T216": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "type": "string",
-          "const": "PIE"
-        },
-        "metric": {
-          "type": "string"
-        },
-        "data": {
-          "$ref": "#/$defs/T217"
-        }
-      },
-      "required": [
-        "type",
-        "metric",
-        "data"
-      ],
-      "additionalProperties": false
-    },
-    "T217": {
-      "type": "object",
-      "properties": {
-        "slices": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/T218"
-          }
-        }
-      },
-      "required": [
-        "slices"
-      ],
-      "additionalProperties": false
-    },
-    "T218": {
-      "type": "object",
-      "properties": {
-        "label": {
-          "type": "string"
-        },
-        "value": {
-          "type": "number"
-        }
-      },
-      "required": [
-        "label",
-        "value"
-      ],
-      "additionalProperties": false
-    },
     "T219": {
       "type": "object",
       "properties": {
         "type": {
           "type": "string",
-          "const": "LIST"
+          "const": "PIE"
         },
         "metric": {
           "type": "string"
@@ -13471,10 +13564,62 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
     "T220": {
       "type": "object",
       "properties": {
-        "rows": {
+        "slices": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/T221"
+          }
+        }
+      },
+      "required": [
+        "slices"
+      ],
+      "additionalProperties": false
+    },
+    "T221": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "label",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "T222": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "LIST"
+        },
+        "metric": {
+          "type": "string"
+        },
+        "data": {
+          "$ref": "#/$defs/T223"
+        }
+      },
+      "required": [
+        "type",
+        "metric",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "T223": {
+      "type": "object",
+      "properties": {
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/T224"
           }
         }
       },
@@ -13483,7 +13628,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T221": {
+    "T224": {
       "type": "object",
       "properties": {
         "key": {
@@ -13510,7 +13655,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T222": {
+    "T225": {
       "type": "object",
       "properties": {
         "type": {
@@ -13521,7 +13666,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "string"
         },
         "data": {
-          "$ref": "#/$defs/T223"
+          "$ref": "#/$defs/T226"
         }
       },
       "required": [
@@ -13531,13 +13676,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T223": {
+    "T226": {
       "type": "object",
       "properties": {
         "cells": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T224"
+            "$ref": "#/$defs/T227"
           }
         }
       },
@@ -13546,7 +13691,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T224": {
+    "T227": {
       "type": "object",
       "properties": {
         "date": {
@@ -13563,13 +13708,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T225": {
+    "T228": {
       "type": "object",
       "properties": {
         "portfolios": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T226"
+            "$ref": "#/$defs/T229"
           }
         }
       },
@@ -13578,7 +13723,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T226": {
+    "T229": {
       "type": "object",
       "properties": {
         "projectCount": {
@@ -13611,7 +13756,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T227": {
+    "T230": {
       "type": "object",
       "properties": {
         "projectCount": {
@@ -13623,7 +13768,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "projects": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T228"
+            "$ref": "#/$defs/T231"
           }
         },
         "id": {
@@ -13651,7 +13796,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T228": {
+    "T231": {
       "type": "object",
       "properties": {
         "id": {
@@ -13671,7 +13816,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T229": {
+    "T232": {
       "type": "object",
       "properties": {
         "projectCount": {
@@ -13704,7 +13849,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T230": {
+    "T233": {
       "type": "object",
       "properties": {
         "id": {
@@ -13729,7 +13874,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T231": {
+    "T234": {
       "type": "object",
       "properties": {
         "ok": {
@@ -13741,7 +13886,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T232": {
+    "T235": {
       "type": "object",
       "properties": {
         "ok": {
@@ -13753,37 +13898,37 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T233": {
+    "T236": {
       "type": "object",
       "properties": {
         "portfolio": {
-          "$ref": "#/$defs/T234"
+          "$ref": "#/$defs/T237"
         },
         "projects": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T235"
+            "$ref": "#/$defs/T238"
           }
         },
         "totals": {
-          "$ref": "#/$defs/T238"
+          "$ref": "#/$defs/T241"
         },
         "risks": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T239"
+            "$ref": "#/$defs/T242"
           }
         },
         "milestones": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T240"
+            "$ref": "#/$defs/T243"
           }
         },
         "activity": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T241"
+            "$ref": "#/$defs/T244"
           }
         }
       },
@@ -13797,7 +13942,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T234": {
+    "T237": {
       "type": "object",
       "properties": {
         "id": {
@@ -13818,7 +13963,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T235": {
+    "T238": {
       "type": "object",
       "properties": {
         "id": {
@@ -13836,7 +13981,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "type": "null"
             },
             {
-              "$ref": "#/$defs/T236"
+              "$ref": "#/$defs/T239"
             }
           ]
         },
@@ -13858,7 +14003,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "type": "null"
             },
             {
-              "$ref": "#/$defs/T237"
+              "$ref": "#/$defs/T240"
             }
           ]
         }
@@ -13876,7 +14021,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T236": {
+    "T239": {
       "type": "object",
       "properties": {
         "key": {
@@ -13896,7 +14041,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T237": {
+    "T240": {
       "type": "object",
       "properties": {
         "overdueMilestones": {
@@ -13932,7 +14077,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T238": {
+    "T241": {
       "type": "object",
       "properties": {
         "projectCount": {
@@ -13960,7 +14105,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T239": {
+    "T242": {
       "type": "object",
       "properties": {
         "projectId": {
@@ -13984,7 +14129,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T240": {
+    "T243": {
       "type": "object",
       "properties": {
         "projectName": {
@@ -14044,7 +14189,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T241": {
+    "T244": {
       "type": "object",
       "properties": {
         "projectName": {
@@ -14080,13 +14225,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T242": {
+    "T245": {
       "type": "object",
       "properties": {
         "definitions": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T243"
+            "$ref": "#/$defs/T246"
           }
         }
       },
@@ -14095,7 +14240,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T243": {
+    "T246": {
       "type": "object",
       "properties": {
         "id": {
@@ -14159,21 +14304,9 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T244": {
+    "T247": {
       "type": "object",
       "properties": {
-        "type": {
-          "type": "string"
-        },
-        "projectId": {
-          "type": "string"
-        },
-        "options": {
-          "$ref": "#/$defs/JsonValue"
-        },
-        "key": {
-          "type": "string"
-        },
         "id": {
           "type": "string"
         },
@@ -14198,6 +14331,18 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
             }
           ]
         },
+        "key": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "options": {
+          "$ref": "#/$defs/JsonValue"
+        },
         "requiredStates": {
           "type": "array",
           "items": {
@@ -14209,21 +14354,21 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         }
       },
       "required": [
-        "type",
-        "projectId",
-        "options",
-        "key",
         "id",
         "name",
         "createdAt",
         "sortOrder",
         "archivedAt",
+        "key",
+        "projectId",
+        "type",
+        "options",
         "requiredStates",
         "isRequired"
       ],
       "additionalProperties": false
     },
-    "T245": {
+    "T248": {
       "type": "object",
       "properties": {
         "id": {
@@ -14287,7 +14432,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T246": {
+    "T249": {
       "type": "object",
       "properties": {
         "filename": {
@@ -14311,7 +14456,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T247": {
+    "T250": {
       "type": "object",
       "properties": {
         "mimeType": {
@@ -14335,13 +14480,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T248": {
+    "T251": {
       "type": "object",
       "properties": {
         "integrations": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T249"
+            "$ref": "#/$defs/T252"
           }
         }
       },
@@ -14350,7 +14495,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T249": {
+    "T252": {
       "type": "object",
       "properties": {
         "id": {
@@ -14393,7 +14538,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T250": {
+    "T253": {
       "type": "object",
       "properties": {
         "id": {
@@ -14443,7 +14588,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T251": {
+    "T254": {
       "type": "object",
       "properties": {
         "ok": {
@@ -14455,7 +14600,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T252": {
+    "T255": {
       "type": "object",
       "properties": {
         "integrationId": {
@@ -14503,7 +14648,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T253": {
+    "T256": {
       "type": "object",
       "properties": {
         "integrationId": {
@@ -14522,10 +14667,10 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "number"
         },
         "pulls": {
-          "$ref": "#/$defs/T254"
+          "$ref": "#/$defs/T257"
         },
         "reviews": {
-          "$ref": "#/$defs/T255"
+          "$ref": "#/$defs/T258"
         },
         "members": {
           "type": "number"
@@ -14543,168 +14688,58 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T254": {
-      "type": "object",
-      "properties": {
-        "fetched": {
-          "type": "number"
-        },
-        "synced": {
-          "type": "number"
-        },
-        "skipped": {
-          "type": "number"
-        }
-      },
-      "required": [
-        "fetched",
-        "synced",
-        "skipped"
-      ],
-      "additionalProperties": false
-    },
-    "T255": {
-      "type": "object",
-      "properties": {
-        "fetched": {
-          "type": "number"
-        },
-        "synced": {
-          "type": "number"
-        },
-        "skipped": {
-          "type": "number"
-        }
-      },
-      "required": [
-        "fetched",
-        "synced",
-        "skipped"
-      ],
-      "additionalProperties": false
-    },
-    "T256": {
-      "type": "object",
-      "properties": {
-        "endpoints": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/T257"
-          }
-        }
-      },
-      "required": [
-        "endpoints"
-      ],
-      "additionalProperties": false
-    },
     "T257": {
       "type": "object",
       "properties": {
-        "id": {
-          "type": "string"
+        "fetched": {
+          "type": "number"
         },
-        "projectId": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
+        "synced": {
+          "type": "number"
         },
-        "name": {
-          "type": "string"
-        },
-        "url": {
-          "type": "string"
-        },
-        "events": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "isActive": {
-          "type": "boolean"
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
+        "skipped": {
+          "type": "number"
         }
       },
       "required": [
-        "id",
-        "projectId",
-        "name",
-        "url",
-        "events",
-        "isActive",
-        "createdAt"
+        "fetched",
+        "synced",
+        "skipped"
       ],
       "additionalProperties": false
     },
     "T258": {
       "type": "object",
       "properties": {
-        "endpoint": {
-          "$ref": "#/$defs/T259"
+        "fetched": {
+          "type": "number"
         },
-        "secret": {
-          "type": "string"
+        "synced": {
+          "type": "number"
+        },
+        "skipped": {
+          "type": "number"
         }
       },
       "required": [
-        "endpoint",
-        "secret"
+        "fetched",
+        "synced",
+        "skipped"
       ],
       "additionalProperties": false
     },
     "T259": {
       "type": "object",
       "properties": {
-        "projectId": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "id": {
-          "type": "string"
-        },
-        "name": {
-          "type": "string"
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "url": {
-          "type": "string"
-        },
-        "isActive": {
-          "type": "boolean"
-        },
-        "events": {
+        "endpoints": {
           "type": "array",
           "items": {
-            "type": "string"
+            "$ref": "#/$defs/T260"
           }
         }
       },
       "required": [
-        "projectId",
-        "id",
-        "name",
-        "createdAt",
-        "url",
-        "isActive",
-        "events"
+        "endpoints"
       ],
       "additionalProperties": false
     },
@@ -14758,6 +14793,116 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
     "T261": {
       "type": "object",
       "properties": {
+        "endpoint": {
+          "$ref": "#/$defs/T262"
+        },
+        "secret": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "endpoint",
+        "secret"
+      ],
+      "additionalProperties": false
+    },
+    "T262": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "projectId": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "type": "string"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "createdAt",
+        "projectId",
+        "url",
+        "isActive",
+        "events"
+      ],
+      "additionalProperties": false
+    },
+    "T263": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "projectId": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "projectId",
+        "name",
+        "url",
+        "events",
+        "isActive",
+        "createdAt"
+      ],
+      "additionalProperties": false
+    },
+    "T264": {
+      "type": "object",
+      "properties": {
         "ok": {
           "type": "boolean"
         }
@@ -14767,13 +14912,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T262": {
+    "T265": {
       "type": "object",
       "properties": {
         "deliveries": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T263"
+            "$ref": "#/$defs/T266"
           }
         }
       },
@@ -14782,7 +14927,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T263": {
+    "T266": {
       "type": "object",
       "properties": {
         "id": {
@@ -14850,7 +14995,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T264": {
+    "T267": {
       "type": "object",
       "properties": {
         "dead": {
@@ -14895,7 +15040,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T265": {
+    "T268": {
       "type": "object",
       "properties": {
         "id": {
@@ -14971,151 +15116,6 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "remainingCount",
         "movedCount",
         "movedWorkItemIds"
-      ],
-      "additionalProperties": false
-    },
-    "T266": {
-      "type": "object",
-      "properties": {
-        "parent": {
-          "$ref": "#/$defs/T267"
-        },
-        "children": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/T268"
-          }
-        }
-      },
-      "required": [
-        "parent",
-        "children"
-      ],
-      "additionalProperties": false
-    },
-    "T267": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "key": {
-          "type": "string"
-        },
-        "title": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "id",
-        "key",
-        "title"
-      ],
-      "additionalProperties": false
-    },
-    "T268": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "key": {
-          "type": "string"
-        },
-        "title": {
-          "type": "string"
-        },
-        "type": {
-          "type": "string"
-        },
-        "priority": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "status_id": {
-          "type": "string"
-        },
-        "statusKey": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "statusName": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "statusCategory": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "assigneeId": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "assigneeName": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
-        "dueDate": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string",
-              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-            }
-          ]
-        }
-      },
-      "required": [
-        "id",
-        "key",
-        "title",
-        "type",
-        "priority",
-        "status_id",
-        "statusKey",
-        "statusName",
-        "statusCategory",
-        "assigneeId",
-        "assigneeName",
-        "dueDate"
       ],
       "additionalProperties": false
     },
@@ -15263,9 +15263,6 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
     "T274": {
       "type": "object",
       "properties": {
-        "projectId": {
-          "type": "string"
-        },
         "id": {
           "type": "string"
         },
@@ -15305,16 +15302,19 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "type": "string"
             }
           ]
+        },
+        "projectId": {
+          "type": "string"
         }
       },
       "required": [
-        "projectId",
         "id",
         "name",
         "parentId",
         "sortOrder",
         "archivedAt",
-        "leadMemberId"
+        "leadMemberId",
+        "projectId"
       ],
       "additionalProperties": false
     },
@@ -15511,7 +15511,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "updates": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T3"
+            "$ref": "#/$defs/T6"
           }
         }
       },
@@ -15560,21 +15560,8 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
     "T282": {
       "type": "object",
       "properties": {
-        "projectId": {
-          "type": "string"
-        },
         "id": {
           "type": "string"
-        },
-        "description": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
         },
         "name": {
           "type": "string"
@@ -15600,6 +15587,19 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "format": "date-time"
             }
           ]
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "projectId": {
+          "type": "string"
         },
         "startDate": {
           "anyOf": [
@@ -15649,14 +15649,14 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         }
       },
       "required": [
-        "projectId",
         "id",
-        "description",
         "name",
         "createdAt",
         "updatedAt",
         "sortOrder",
         "archivedAt",
+        "description",
+        "projectId",
         "startDate",
         "dueDate",
         "progressMode",
@@ -15826,15 +15826,15 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
     "T287": {
       "type": "object",
       "properties": {
-        "projectId": {
-          "type": "string"
-        },
         "id": {
           "type": "string"
         },
         "createdAt": {
           "type": "string",
           "format": "date-time"
+        },
+        "projectId": {
+          "type": "string"
         },
         "milestoneId": {
           "type": "string"
@@ -15874,9 +15874,9 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         }
       },
       "required": [
-        "projectId",
         "id",
         "createdAt",
+        "projectId",
         "milestoneId",
         "authorId",
         "summary",
@@ -16074,7 +16074,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "teams": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T107"
+            "$ref": "#/$defs/T110"
           }
         }
       },
@@ -16333,7 +16333,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "roles": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T88"
+            "$ref": "#/$defs/T91"
           }
         }
       },
@@ -16348,7 +16348,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "groups": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T86"
+            "$ref": "#/$defs/T89"
           }
         }
       },
@@ -16375,7 +16375,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "assignments": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T96"
+            "$ref": "#/$defs/T99"
           }
         }
       },
@@ -16665,6 +16665,18 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
     "T315": {
       "type": "object",
       "properties": {
+        "toolMode": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "code"
+            },
+            {
+              "type": "string",
+              "const": "tools"
+            }
+          ]
+        },
         "id": {
           "type": "string"
         },
@@ -16748,9 +16760,9 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "string",
           "enum": [
             "failed",
+            "cancelled",
             "pending",
             "completed",
-            "cancelled",
             "unavailable"
           ]
         },
@@ -16807,19 +16819,28 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
     "T318": {
       "type": "object",
       "properties": {
-        "executionRequest": {
+        "usage": {
           "$ref": "#/$defs/T319"
+        },
+        "codeExecutions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/T321"
+          }
+        },
+        "executionRequest": {
+          "$ref": "#/$defs/T324"
         },
         "evidence": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T320"
+            "$ref": "#/$defs/T325"
           }
         },
         "actions": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T324"
+            "$ref": "#/$defs/T329"
           }
         },
         "ok": {
@@ -16838,7 +16859,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "citations": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T333"
+            "$ref": "#/$defs/T338"
           }
         },
         "mode": {
@@ -16853,7 +16874,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "string"
         },
         "scope": {
-          "$ref": "#/$defs/T334"
+          "$ref": "#/$defs/T339"
         }
       },
       "required": [
@@ -16866,6 +16887,216 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       "additionalProperties": false
     },
     "T319": {
+      "type": "object",
+      "properties": {
+        "inputTokens": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "outputTokens": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "cachedInputTokens": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "totalTokens": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "available": {
+          "type": "boolean"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "attempts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/T320"
+          }
+        }
+      },
+      "required": [
+        "inputTokens",
+        "outputTokens",
+        "cachedInputTokens",
+        "totalTokens",
+        "available",
+        "complete",
+        "attempts"
+      ],
+      "additionalProperties": false
+    },
+    "T320": {
+      "type": "object",
+      "properties": {
+        "inputTokens": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "outputTokens": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "cachedInputTokens": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "totalTokens": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "failed",
+            "completed"
+          ]
+        }
+      },
+      "required": [
+        "inputTokens",
+        "outputTokens",
+        "cachedInputTokens",
+        "totalTokens",
+        "outcome"
+      ],
+      "additionalProperties": false
+    },
+    "T321": {
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string"
+        },
+        "executionId": {
+          "type": "string"
+        },
+        "plan": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/T322"
+            }
+          ]
+        }
+      },
+      "required": [
+        "requestId",
+        "executionId",
+        "plan"
+      ],
+      "additionalProperties": false
+    },
+    "T322": {
+      "type": "object",
+      "properties": {
+        "planId": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        },
+        "hash": {
+          "type": "string"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "uri": {
+          "type": "string"
+        },
+        "preview": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/T323"
+          }
+        }
+      },
+      "required": [
+        "planId",
+        "version",
+        "hash",
+        "expiresAt",
+        "uri",
+        "preview"
+      ],
+      "additionalProperties": false
+    },
+    "T323": {
+      "type": "object",
+      "properties": {
+        "stepId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "toolName": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "stepId",
+        "title",
+        "toolName"
+      ],
+      "additionalProperties": false
+    },
+    "T324": {
       "type": "object",
       "properties": {
         "origin": {
@@ -16882,7 +17113,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T320": {
+    "T325": {
       "type": "object",
       "properties": {
         "id": {
@@ -16904,17 +17135,17 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "scope": {
           "anyOf": [
             {
-              "$ref": "#/$defs/T321"
+              "$ref": "#/$defs/T326"
             },
             {
-              "$ref": "#/$defs/T322"
+              "$ref": "#/$defs/T327"
             }
           ]
         },
         "verificationReads": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T323"
+            "$ref": "#/$defs/T328"
           }
         },
         "observedAt": {
@@ -16947,7 +17178,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T321": {
+    "T326": {
       "type": "object",
       "properties": {
         "kind": {
@@ -16970,7 +17201,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T322": {
+    "T327": {
       "type": "object",
       "properties": {
         "kind": {
@@ -16990,7 +17221,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T323": {
+    "T328": {
       "type": "object",
       "properties": {
         "toolName": {
@@ -17009,7 +17240,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T324": {
+    "T329": {
       "type": "object",
       "properties": {
         "id": {
@@ -17022,10 +17253,10 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "string"
         },
         "revisionRequest": {
-          "$ref": "#/$defs/T325"
+          "$ref": "#/$defs/T330"
         },
         "lastFailure": {
-          "$ref": "#/$defs/T326"
+          "$ref": "#/$defs/T331"
         },
         "toolName": {
           "type": "string"
@@ -17043,17 +17274,17 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "scope": {
           "anyOf": [
             {
-              "$ref": "#/$defs/T321"
+              "$ref": "#/$defs/T326"
             },
             {
-              "$ref": "#/$defs/T322"
+              "$ref": "#/$defs/T327"
             }
           ]
         },
         "verificationReads": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T323"
+            "$ref": "#/$defs/T328"
           }
         },
         "targetId": {
@@ -17083,7 +17314,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           ]
         },
         "target": {
-          "$ref": "#/$defs/T327"
+          "$ref": "#/$defs/T332"
         },
         "resources": {
           "type": "array",
@@ -17094,25 +17325,25 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "observations": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T328"
+            "$ref": "#/$defs/T333"
           }
         },
         "presentation": {
-          "$ref": "#/$defs/T329"
+          "$ref": "#/$defs/T334"
         },
         "result": {
-          "$ref": "#/$defs/T331"
+          "$ref": "#/$defs/T336"
         },
         "status": {
           "type": "string",
           "enum": [
             "failed",
+            "running",
+            "expired",
             "pending",
             "confirmed",
             "rejected",
-            "expired",
             "queued",
-            "running",
             "uncertain"
           ]
         },
@@ -17138,7 +17369,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T325": {
+    "T330": {
       "type": "object",
       "properties": {
         "id": {
@@ -17154,7 +17385,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T326": {
+    "T331": {
       "type": "object",
       "properties": {
         "code": {
@@ -17171,7 +17402,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T327": {
+    "T332": {
       "type": "object",
       "properties": {
         "kind": {
@@ -17217,7 +17448,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T328": {
+    "T333": {
       "type": "object",
       "properties": {
         "toolName": {
@@ -17240,7 +17471,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T329": {
+    "T334": {
       "type": "object",
       "properties": {
         "title": {
@@ -17249,7 +17480,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "fields": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T330"
+            "$ref": "#/$defs/T335"
           }
         }
       },
@@ -17259,7 +17490,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T330": {
+    "T335": {
       "type": "object",
       "properties": {
         "label": {
@@ -17275,13 +17506,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T331": {
+    "T336": {
       "type": "object",
       "properties": {
         "verificationReads": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T323"
+            "$ref": "#/$defs/T328"
           }
         },
         "projectIds": {
@@ -17311,7 +17542,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "const": "approval_pending"
         },
         "approval": {
-          "$ref": "#/$defs/T332"
+          "$ref": "#/$defs/T337"
         }
       },
       "required": [
@@ -17321,7 +17552,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T332": {
+    "T337": {
       "type": "object",
       "properties": {
         "status": {
@@ -17334,7 +17565,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T333": {
+    "T338": {
       "type": "object",
       "properties": {
         "pageId": {
@@ -17373,7 +17604,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T334": {
+    "T339": {
       "type": "object",
       "properties": {
         "projectIds": {
@@ -17392,7 +17623,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T335": {
+    "T340": {
       "type": "object",
       "properties": {
         "conversation": {
@@ -17408,7 +17639,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T336": {
+    "T341": {
       "type": "object",
       "properties": {
         "items": {
@@ -17435,7 +17666,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T337": {
+    "T342": {
       "type": "object",
       "properties": {
         "conversation": {
@@ -17458,13 +17689,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T338": {
+    "T343": {
       "type": "object",
       "properties": {
         "items": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T339"
+            "$ref": "#/$defs/T344"
           }
         }
       },
@@ -17473,7 +17704,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T339": {
+    "T344": {
       "type": "object",
       "properties": {
         "archived": {
@@ -17505,7 +17736,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T340": {
+    "T345": {
       "type": "object",
       "properties": {
         "mode": {
@@ -17518,14 +17749,14 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "hits": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T341"
+            "$ref": "#/$defs/T346"
           }
         },
         "note": {
           "type": "string"
         },
         "scope": {
-          "$ref": "#/$defs/T334"
+          "$ref": "#/$defs/T339"
         }
       },
       "required": [
@@ -17535,7 +17766,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T341": {
+    "T346": {
       "type": "object",
       "properties": {
         "chunkId": {
@@ -17593,7 +17824,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T342": {
+    "T347": {
       "type": "object",
       "properties": {
         "releaseId": {
@@ -17616,7 +17847,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "type": "null"
             },
             {
-              "$ref": "#/$defs/T343"
+              "$ref": "#/$defs/T348"
             }
           ]
         },
@@ -17626,7 +17857,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "checks": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T345"
+            "$ref": "#/$defs/T350"
           }
         },
         "verification": {
@@ -17635,14 +17866,14 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "type": "null"
             },
             {
-              "$ref": "#/$defs/T346"
+              "$ref": "#/$defs/T351"
             }
           ]
         },
         "feedback": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T347"
+            "$ref": "#/$defs/T352"
           }
         }
       },
@@ -17657,7 +17888,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T343": {
+    "T348": {
       "type": "object",
       "properties": {
         "id": {
@@ -17705,7 +17936,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "workItems": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T344"
+            "$ref": "#/$defs/T349"
           }
         },
         "createdBy": {
@@ -17742,7 +17973,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T344": {
+    "T349": {
       "type": "object",
       "properties": {
         "id": {
@@ -17766,7 +17997,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T345": {
+    "T350": {
       "type": "object",
       "properties": {
         "key": {
@@ -17802,7 +18033,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T346": {
+    "T351": {
       "type": "object",
       "properties": {
         "candidateId": {
@@ -17835,7 +18066,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "checks": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T345"
+            "$ref": "#/$defs/T350"
           }
         },
         "checkedAt": {
@@ -17858,7 +18089,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T347": {
+    "T352": {
       "type": "object",
       "properties": {
         "id": {
@@ -17914,11 +18145,12 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T348": {
+    "T353": {
       "type": "object",
       "properties": {
         "workItemId": {
-          "type": "string"
+          "type": "string",
+          "description": "本次查询的源需求ID；impacts已经限定为该需求的当前影响集合。"
         },
         "projectId": {
           "type": "string"
@@ -17927,7 +18159,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "integer"
         },
         "baseRevision": {
-          "$ref": "#/$defs/T349"
+          "$ref": "#/$defs/T354"
         },
         "impactFingerprint": {
           "type": "string"
@@ -17935,8 +18167,9 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "impacts": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T350"
-          }
+            "$ref": "#/$defs/T355"
+          },
+          "description": "属于源需求的异构影响集合，按kind区分对象类型；统计WORK_ITEM数量时仅按kind筛选。"
         },
         "canCreate": {
           "type": "boolean"
@@ -17953,7 +18186,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T349": {
+    "T354": {
       "type": "object",
       "properties": {
         "description": {
@@ -18028,7 +18261,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T350": {
+    "T355": {
       "type": "object",
       "properties": {
         "kind": {
@@ -18042,7 +18275,8 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           ]
         },
         "targetId": {
-          "type": "string"
+          "type": "string",
+          "description": "由kind指定类型的受影响对象ID；WORK_ITEM时为关联工作项ID，不是源需求ID。"
         },
         "title": {
           "type": "string"
@@ -18081,13 +18315,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T351": {
+    "T356": {
       "type": "object",
       "properties": {
         "items": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T352"
+            "$ref": "#/$defs/T357"
           }
         },
         "nextCursor": {
@@ -18107,7 +18341,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T352": {
+    "T357": {
       "type": "object",
       "properties": {
         "id": {
@@ -18216,11 +18450,11 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T353": {
+    "T358": {
       "type": "object",
       "properties": {
         "baseRevision": {
-          "$ref": "#/$defs/T349"
+          "$ref": "#/$defs/T354"
         },
         "proposedDescription": {
           "anyOf": [
@@ -18258,7 +18492,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "impacts": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T354"
+            "$ref": "#/$defs/T359"
           }
         },
         "cancelledBy": {
@@ -18295,7 +18529,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "participants": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T355"
+            "$ref": "#/$defs/T360"
           }
         },
         "canReview": {
@@ -18430,7 +18664,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T354": {
+    "T359": {
       "type": "object",
       "properties": {
         "id": {
@@ -18484,7 +18718,8 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           ]
         },
         "targetId": {
-          "type": "string"
+          "type": "string",
+          "description": "由kind指定类型的受影响对象ID；WORK_ITEM时为关联工作项ID，不是源需求ID。"
         },
         "title": {
           "type": "string"
@@ -18529,7 +18764,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T355": {
+    "T360": {
       "type": "object",
       "properties": {
         "id": {
@@ -18545,13 +18780,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T356": {
+    "T361": {
       "type": "object",
       "properties": {
         "items": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T357"
+            "$ref": "#/$defs/T362"
           }
         },
         "nextCursor": {
@@ -18575,7 +18810,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T357": {
+    "T362": {
       "type": "object",
       "properties": {
         "id": {
@@ -18684,13 +18919,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T358": {
+    "T363": {
       "type": "object",
       "properties": {
         "cases": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T359"
+            "$ref": "#/$defs/T364"
           }
         },
         "id": {
@@ -18800,7 +19035,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T359": {
+    "T364": {
       "type": "object",
       "properties": {
         "id": {
@@ -18830,7 +19065,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "type": "null"
             },
             {
-              "$ref": "#/$defs/T360"
+              "$ref": "#/$defs/T365"
             }
           ]
         }
@@ -18847,7 +19082,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T360": {
+    "T365": {
       "type": "object",
       "properties": {
         "id": {
@@ -18875,11 +19110,11 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T361": {
+    "T366": {
       "type": "object",
       "properties": {
         "plan": {
-          "$ref": "#/$defs/T357"
+          "$ref": "#/$defs/T362"
         },
         "totalCases": {
           "type": "number"
@@ -18887,11 +19122,17 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "totalAttempts": {
           "type": "number"
         },
+        "linkedDefectCount": {
+          "type": "integer",
+          "description": "计划所有执行尝试关联的独立缺陷数，按缺陷工作项ID去重。执行详情与复测引用的相同缺陷已计入，不再相加。"
+        },
         "latestResults": {
-          "$ref": "#/$defs/T362"
+          "$ref": "#/$defs/T367",
+          "description": "每个用例仅计最新一次执行状态；未执行用例计为NOT_RUN，历史尝试不重复计为用例。"
         },
         "allAttempts": {
-          "$ref": "#/$defs/T363"
+          "$ref": "#/$defs/T368",
+          "description": "所有执行尝试的状态计数，包含原执行与复测；不是独立用例数。"
         },
         "passed": {
           "type": "boolean"
@@ -18919,7 +19160,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "cases": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T364"
+            "$ref": "#/$defs/T369"
           }
         },
         "generatedAt": {
@@ -18931,6 +19172,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "plan",
         "totalCases",
         "totalAttempts",
+        "linkedDefectCount",
         "latestResults",
         "allAttempts",
         "passed",
@@ -18941,7 +19183,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T362": {
+    "T367": {
       "type": "object",
       "properties": {
         "CANCELLED": {
@@ -18977,7 +19219,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T363": {
+    "T368": {
       "type": "object",
       "properties": {
         "CANCELLED": {
@@ -19009,7 +19251,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T364": {
+    "T369": {
       "type": "object",
       "properties": {
         "planCaseId": {
@@ -19045,8 +19287,9 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "runs": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T365"
-          }
+            "$ref": "#/$defs/T370"
+          },
+          "description": "此用例的全部执行尝试，按attempt升序，最后一项为最新执行；与testRun.get相同id表示同一执行，跨尝试的缺陷引用也可能重复。"
         }
       },
       "required": [
@@ -19061,7 +19304,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T365": {
+    "T370": {
       "type": "object",
       "properties": {
         "id": {
@@ -19188,17 +19431,18 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "results": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T366"
+            "$ref": "#/$defs/T371"
           }
         },
         "revision": {
-          "$ref": "#/$defs/T367"
+          "$ref": "#/$defs/T372"
         },
         "defects": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T370"
-          }
+            "$ref": "#/$defs/T375"
+          },
+          "description": "此执行关联及继承的缺陷工作项引用；与报告或其他执行中的引用可能重复，统计独立缺陷时按id去重，重复核验读取不增加缺陷数。"
         },
         "canExecute": {
           "type": "boolean"
@@ -19245,7 +19489,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T366": {
+    "T371": {
       "type": "object",
       "properties": {
         "stepIndex": {
@@ -19278,7 +19522,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T367": {
+    "T372": {
       "type": "object",
       "properties": {
         "id": {
@@ -19299,13 +19543,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "steps": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T368"
+            "$ref": "#/$defs/T373"
           }
         },
         "requirements": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T369"
+            "$ref": "#/$defs/T374"
           }
         },
         "createdBy": {
@@ -19347,7 +19591,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T368": {
+    "T373": {
       "type": "object",
       "properties": {
         "action": {
@@ -19363,7 +19607,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T369": {
+    "T374": {
       "type": "object",
       "properties": {
         "workItemId": {
@@ -19391,11 +19635,12 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T370": {
+    "T375": {
       "type": "object",
       "properties": {
         "id": {
-          "type": "string"
+          "type": "string",
+          "description": "缺陷工作项ID；在报告、执行详情及复测链中相同id始终表示同一缺陷，不是执行或关联记录ID。"
         },
         "key": {
           "type": "string"
@@ -19416,7 +19661,8 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "inherited": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "是否从原执行或祖先复测继承同一缺陷引用；继承不创建新缺陷。"
         }
       },
       "required": [
@@ -19431,14 +19677,14 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T371": {
+    "T376": {
       "type": "object",
       "properties": {
         "runId": {
           "type": "string"
         },
         "defect": {
-          "$ref": "#/$defs/T372"
+          "$ref": "#/$defs/T377"
         }
       },
       "required": [
@@ -19447,7 +19693,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T372": {
+    "T377": {
       "type": "object",
       "properties": {
         "id": {
@@ -19475,13 +19721,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T373": {
+    "T378": {
       "type": "object",
       "properties": {
         "items": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T374"
+            "$ref": "#/$defs/T379"
           }
         },
         "canManage": {
@@ -19494,7 +19740,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T374": {
+    "T379": {
       "type": "object",
       "properties": {
         "id": {
@@ -19542,13 +19788,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T375": {
+    "T380": {
       "type": "object",
       "properties": {
         "items": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T376"
+            "$ref": "#/$defs/T381"
           }
         },
         "nextCursor": {
@@ -19572,7 +19818,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T376": {
+    "T381": {
       "type": "object",
       "properties": {
         "id": {
@@ -19685,11 +19931,11 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T377": {
+    "T382": {
       "type": "object",
       "properties": {
         "revision": {
-          "$ref": "#/$defs/T367"
+          "$ref": "#/$defs/T372"
         },
         "id": {
           "type": "string"
@@ -19802,13 +20048,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T378": {
+    "T383": {
       "type": "object",
       "properties": {
         "items": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T379"
+            "$ref": "#/$defs/T384"
           }
         },
         "nextCursor": {
@@ -19828,7 +20074,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T379": {
+    "T384": {
       "type": "object",
       "properties": {
         "id": {
@@ -19853,7 +20099,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T380": {
+    "T385": {
       "type": "object",
       "properties": {
         "ok": {
@@ -19869,7 +20115,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T381": {
+    "T386": {
       "type": "object",
       "properties": {
         "roomId": {
@@ -19904,7 +20150,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "boolean"
         },
         "rag": {
-          "$ref": "#/$defs/T382"
+          "$ref": "#/$defs/T387"
         },
         "actions": {
           "type": "array",
@@ -19938,7 +20184,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T382": {
+    "T387": {
       "type": "object",
       "properties": {
         "source": {
@@ -19961,11 +20207,11 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T383": {
+    "T388": {
       "type": "object",
       "properties": {
         "member": {
-          "$ref": "#/$defs/T384"
+          "$ref": "#/$defs/T389"
         },
         "tokenTier": {
           "type": "string",
@@ -20035,7 +20281,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T384": {
+    "T389": {
       "type": "object",
       "properties": {
         "id": {
@@ -20055,7 +20301,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T385": {
+    "T390": {
       "type": "object",
       "properties": {
         "id": {
@@ -20075,13 +20321,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T386": {
+    "T391": {
       "type": "object",
       "properties": {
         "items": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T387"
+            "$ref": "#/$defs/T392"
           }
         },
         "total": {
@@ -20094,7 +20340,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T387": {
+    "T392": {
       "type": "object",
       "properties": {
         "id": {
@@ -20112,7 +20358,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "type": "null"
             },
             {
-              "$ref": "#/$defs/T388"
+              "$ref": "#/$defs/T393"
             }
           ]
         },
@@ -20129,7 +20375,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T388": {
+    "T393": {
       "type": "object",
       "properties": {
         "key": {
@@ -20149,7 +20395,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T389": {
+    "T394": {
       "type": "object",
       "properties": {
         "id": {
@@ -20187,7 +20433,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "type": "null"
             },
             {
-              "$ref": "#/$defs/T390"
+              "$ref": "#/$defs/T395"
             }
           ]
         },
@@ -20207,7 +20453,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "type": "null"
             },
             {
-              "$ref": "#/$defs/T391"
+              "$ref": "#/$defs/T396"
             }
           ]
         },
@@ -20233,13 +20479,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "statusDefs": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T392"
+            "$ref": "#/$defs/T397"
           }
         },
         "workflows": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T393"
+            "$ref": "#/$defs/T398"
           }
         }
       },
@@ -20260,7 +20506,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T390": {
+    "T395": {
       "type": "object",
       "properties": {
         "key": {
@@ -20284,7 +20530,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T391": {
+    "T396": {
       "type": "object",
       "properties": {
         "id": {
@@ -20300,7 +20546,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T392": {
+    "T397": {
       "type": "object",
       "properties": {
         "key": {
@@ -20324,7 +20570,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T393": {
+    "T398": {
       "type": "object",
       "properties": {
         "id": {
@@ -20342,7 +20588,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "states": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T394"
+            "$ref": "#/$defs/T399"
           }
         }
       },
@@ -20355,7 +20601,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T394": {
+    "T399": {
       "type": "object",
       "properties": {
         "key": {
@@ -20379,13 +20625,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T395": {
+    "T400": {
       "type": "object",
       "properties": {
         "members": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T396"
+            "$ref": "#/$defs/T401"
           }
         }
       },
@@ -20394,7 +20640,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T396": {
+    "T401": {
       "type": "object",
       "properties": {
         "id": {
@@ -20436,13 +20682,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T397": {
+    "T402": {
       "type": "object",
       "properties": {
         "items": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T398"
+            "$ref": "#/$defs/T403"
           }
         },
         "total": {
@@ -20463,7 +20709,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T398": {
+    "T403": {
       "type": "object",
       "properties": {
         "id": {
@@ -20651,16 +20897,16 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T399": {
+    "T404": {
       "type": "object",
       "properties": {
         "workItem": {
-          "$ref": "#/$defs/T400"
+          "$ref": "#/$defs/T405"
         },
         "allowedTransitions": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T401"
+            "$ref": "#/$defs/T406"
           }
         }
       },
@@ -20670,7 +20916,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T400": {
+    "T405": {
       "type": "object",
       "properties": {
         "statusKey": {
@@ -20941,7 +21187,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T401": {
+    "T406": {
       "type": "object",
       "properties": {
         "toStateKey": {
@@ -20979,13 +21225,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T402": {
+    "T407": {
       "type": "object",
       "properties": {
         "comments": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T18"
+            "$ref": "#/$defs/T21"
           }
         }
       },
@@ -20994,13 +21240,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T403": {
+    "T408": {
       "type": "object",
       "properties": {
         "milestones": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T404"
+            "$ref": "#/$defs/T409"
           }
         }
       },
@@ -21009,24 +21255,11 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T404": {
+    "T409": {
       "type": "object",
       "properties": {
-        "projectId": {
-          "type": "string"
-        },
         "id": {
           "type": "string"
-        },
-        "description": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
         },
         "name": {
           "type": "string"
@@ -21052,6 +21285,19 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "format": "date-time"
             }
           ]
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "projectId": {
+          "type": "string"
         },
         "startDate": {
           "anyOf": [
@@ -21101,14 +21347,14 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         }
       },
       "required": [
-        "projectId",
         "id",
-        "description",
         "name",
         "createdAt",
         "updatedAt",
         "sortOrder",
         "archivedAt",
+        "description",
+        "projectId",
         "startDate",
         "dueDate",
         "progressMode",
@@ -21117,7 +21363,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T405": {
+    "T410": {
       "type": "object",
       "properties": {
         "milestone": {
@@ -21126,7 +21372,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "workItems": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T398"
+            "$ref": "#/$defs/T403"
           }
         }
       },
@@ -21136,13 +21382,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T406": {
+    "T411": {
       "type": "object",
       "properties": {
         "iterations": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T407"
+            "$ref": "#/$defs/T412"
           }
         }
       },
@@ -21151,12 +21397,9 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T407": {
+    "T412": {
       "type": "object",
       "properties": {
-        "projectId": {
-          "type": "string"
-        },
         "id": {
           "type": "string"
         },
@@ -21176,6 +21419,9 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "format": "date-time"
             }
           ]
+        },
+        "projectId": {
+          "type": "string"
         },
         "startDate": {
           "type": "string",
@@ -21202,7 +21448,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "type": "null"
             },
             {
-              "$ref": "#/$defs/T265"
+              "$ref": "#/$defs/T268"
             }
           ]
         },
@@ -21214,11 +21460,11 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         }
       },
       "required": [
-        "projectId",
         "id",
         "name",
         "sortOrder",
         "archivedAt",
+        "projectId",
         "startDate",
         "completedAt",
         "endDate",
@@ -21228,13 +21474,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T408": {
+    "T413": {
       "type": "object",
       "properties": {
         "releases": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T409"
+            "$ref": "#/$defs/T414"
           }
         }
       },
@@ -21243,12 +21489,9 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T409": {
+    "T414": {
       "type": "object",
       "properties": {
-        "projectId": {
-          "type": "string"
-        },
         "id": {
           "type": "string"
         },
@@ -21269,6 +21512,9 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
             }
           ]
         },
+        "projectId": {
+          "type": "string"
+        },
         "completedAt": {
           "anyOf": [
             {
@@ -21286,7 +21532,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "type": "null"
             },
             {
-              "$ref": "#/$defs/T265"
+              "$ref": "#/$defs/T268"
             }
           ]
         },
@@ -21326,11 +21572,11 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         }
       },
       "required": [
-        "projectId",
         "id",
         "name",
         "sortOrder",
         "archivedAt",
+        "projectId",
         "completedAt",
         "completionResult",
         "versionTag",
@@ -21340,13 +21586,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T410": {
+    "T415": {
       "type": "object",
       "properties": {
         "items": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T411"
+            "$ref": "#/$defs/T416"
           }
         },
         "unreadCount": {
@@ -21359,7 +21605,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T411": {
+    "T416": {
       "type": "object",
       "properties": {
         "id": {
@@ -21445,13 +21691,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T412": {
+    "T417": {
       "type": "object",
       "properties": {
         "items": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T413"
+            "$ref": "#/$defs/T418"
           }
         },
         "total": {
@@ -21472,7 +21718,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T413": {
+    "T418": {
       "type": "object",
       "properties": {
         "id": {
@@ -21534,7 +21780,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T414": {
+    "T419": {
       "type": "object",
       "properties": {
         "projectId": {
@@ -21543,7 +21789,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "workflows": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T415"
+            "$ref": "#/$defs/T420"
           }
         }
       },
@@ -21553,7 +21799,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T415": {
+    "T420": {
       "type": "object",
       "properties": {
         "id": {
@@ -21571,13 +21817,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "states": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T416"
+            "$ref": "#/$defs/T421"
           }
         },
         "transitions": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T417"
+            "$ref": "#/$defs/T422"
           }
         }
       },
@@ -21591,7 +21837,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T416": {
+    "T421": {
       "type": "object",
       "properties": {
         "key": {
@@ -21619,7 +21865,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T417": {
+    "T422": {
       "type": "object",
       "properties": {
         "from": {
@@ -21663,13 +21909,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T418": {
+    "T423": {
       "type": "object",
       "properties": {
         "pages": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T419"
+            "$ref": "#/$defs/T424"
           }
         }
       },
@@ -21678,7 +21924,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T419": {
+    "T424": {
       "type": "object",
       "properties": {
         "parentId": {
@@ -21757,7 +22003,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T420": {
+    "T425": {
       "type": "object",
       "properties": {
         "content": {
@@ -21898,7 +22144,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T421": {
+    "T426": {
       "type": "object",
       "properties": {
         "mode": {
@@ -21907,7 +22153,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "hits": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T422"
+            "$ref": "#/$defs/T427"
           }
         },
         "note": {
@@ -21920,7 +22166,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T422": {
+    "T427": {
       "type": "object",
       "properties": {
         "chunkId": {
@@ -21970,7 +22216,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T423": {
+    "T428": {
       "type": "object",
       "properties": {
         "ok": {
@@ -21989,7 +22235,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "citations": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T424"
+            "$ref": "#/$defs/T429"
           }
         },
         "mode": {
@@ -22012,7 +22258,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T424": {
+    "T429": {
       "type": "object",
       "properties": {
         "pageId": {
@@ -22043,17 +22289,17 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T425": {
+    "T430": {
       "type": "object",
       "properties": {
         "fields": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T426"
+            "$ref": "#/$defs/T431"
           }
         },
         "schemas": {
-          "$ref": "#/$defs/T427"
+          "$ref": "#/$defs/T432"
         },
         "note": {
           "type": "string"
@@ -22066,7 +22312,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T426": {
+    "T431": {
       "type": "object",
       "properties": {
         "note": {
@@ -22117,7 +22363,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T427": {
+    "T432": {
       "type": "object",
       "properties": {
         "create": {
@@ -22139,7 +22385,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T428": {
+    "T433": {
       "type": "object",
       "properties": {
         "sla": {
@@ -22148,7 +22394,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "type": "null"
             },
             {
-              "$ref": "#/$defs/T429"
+              "$ref": "#/$defs/T434"
             }
           ]
         }
@@ -22158,7 +22404,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T429": {
+    "T434": {
       "type": "object",
       "properties": {
         "policy": {
@@ -22167,7 +22413,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "type": "null"
             },
             {
-              "$ref": "#/$defs/T124"
+              "$ref": "#/$defs/T127"
             }
           ]
         },
@@ -22277,13 +22523,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T430": {
+    "T435": {
       "type": "object",
       "properties": {
         "approvals": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T431"
+            "$ref": "#/$defs/T436"
           }
         }
       },
@@ -22292,7 +22538,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T431": {
+    "T436": {
       "type": "object",
       "properties": {
         "fromStateName": {
@@ -22410,13 +22656,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T432": {
+    "T437": {
       "type": "object",
       "properties": {
         "rules": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T433"
+            "$ref": "#/$defs/T438"
           }
         }
       },
@@ -22425,7 +22671,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T433": {
+    "T438": {
       "type": "object",
       "properties": {
         "id": {
@@ -22520,13 +22766,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T434": {
+    "T439": {
       "type": "object",
       "properties": {
         "runs": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T435"
+            "$ref": "#/$defs/T440"
           }
         }
       },
@@ -22535,11 +22781,11 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T435": {
+    "T440": {
       "type": "object",
       "properties": {
         "run": {
-          "$ref": "#/$defs/T436"
+          "$ref": "#/$defs/T441"
         },
         "ruleName": {
           "type": "string"
@@ -22551,7 +22797,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T436": {
+    "T441": {
       "type": "object",
       "properties": {
         "id": {
@@ -22606,85 +22852,18 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T437": {
+    "T442": {
       "type": "object",
       "properties": {
         "portfolios": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T226"
+            "$ref": "#/$defs/T229"
           }
         }
       },
       "required": [
         "portfolios"
-      ],
-      "additionalProperties": false
-    },
-    "T438": {
-      "type": "object",
-      "properties": {
-        "ok": {
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "ok"
-      ],
-      "additionalProperties": false
-    },
-    "T439": {
-      "type": "object",
-      "properties": {
-        "forms": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/T149"
-          }
-        }
-      },
-      "required": [
-        "forms"
-      ],
-      "additionalProperties": false
-    },
-    "T440": {
-      "type": "object",
-      "properties": {
-        "form": {
-          "$ref": "#/$defs/T152"
-        },
-        "submitToken": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "form",
-        "submitToken"
-      ],
-      "additionalProperties": false
-    },
-    "T441": {
-      "type": "object",
-      "properties": {
-        "submitToken": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "submitToken"
-      ],
-      "additionalProperties": false
-    },
-    "T442": {
-      "type": "object",
-      "properties": {
-        "ok": {
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "ok"
       ],
       "additionalProperties": false
     },
@@ -22703,42 +22882,43 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
     "T444": {
       "type": "object",
       "properties": {
-        "todos": {
+        "forms": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T174"
+            "$ref": "#/$defs/T152"
           }
         }
       },
       "required": [
-        "todos"
+        "forms"
       ],
       "additionalProperties": false
     },
     "T445": {
       "type": "object",
       "properties": {
-        "ok": {
-          "type": "boolean"
+        "form": {
+          "$ref": "#/$defs/T155"
+        },
+        "submitToken": {
+          "type": "string"
         }
       },
       "required": [
-        "ok"
+        "form",
+        "submitToken"
       ],
       "additionalProperties": false
     },
     "T446": {
       "type": "object",
       "properties": {
-        "blocks": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/T177"
-          }
+        "submitToken": {
+          "type": "string"
         }
       },
       "required": [
-        "blocks"
+        "submitToken"
       ],
       "additionalProperties": false
     },
@@ -22757,10 +22937,76 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
     "T448": {
       "type": "object",
       "properties": {
+        "ok": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ok"
+      ],
+      "additionalProperties": false
+    },
+    "T449": {
+      "type": "object",
+      "properties": {
+        "todos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/T177"
+          }
+        }
+      },
+      "required": [
+        "todos"
+      ],
+      "additionalProperties": false
+    },
+    "T450": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ok"
+      ],
+      "additionalProperties": false
+    },
+    "T451": {
+      "type": "object",
+      "properties": {
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/T180"
+          }
+        }
+      },
+      "required": [
+        "blocks"
+      ],
+      "additionalProperties": false
+    },
+    "T452": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ok"
+      ],
+      "additionalProperties": false
+    },
+    "T453": {
+      "type": "object",
+      "properties": {
         "sessions": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/T178"
+            "$ref": "#/$defs/T181"
           }
         }
       },
@@ -22769,7 +23015,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T449": {
+    "T454": {
       "type": "object",
       "properties": {
         "views": {
@@ -22784,19 +23030,9 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T450": {
+    "T455": {
       "type": "object",
       "properties": {
-        "projectId": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string"
-            }
-          ]
-        },
         "id": {
           "type": "string"
         },
@@ -22813,6 +23049,16 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         },
         "sortOrder": {
           "type": "integer"
+        },
+        "projectId": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
         },
         "ownerId": {
           "type": "string"
@@ -22834,12 +23080,12 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         }
       },
       "required": [
-        "projectId",
         "id",
         "name",
         "createdAt",
         "updatedAt",
         "sortOrder",
+        "projectId",
         "ownerId",
         "scope",
         "viewType",
@@ -22849,7 +23095,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T451": {
+    "T456": {
       "type": "object",
       "properties": {
         "id": {
@@ -22914,72 +23160,6 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T452": {
-      "type": "object",
-      "properties": {
-        "ok": {
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "ok"
-      ],
-      "additionalProperties": false
-    },
-    "T453": {
-      "type": "object",
-      "properties": {
-        "ok": {
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "ok"
-      ],
-      "additionalProperties": false
-    },
-    "T454": {
-      "type": "object",
-      "properties": {
-        "dashboards": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/T205"
-          }
-        }
-      },
-      "required": [
-        "dashboards"
-      ],
-      "additionalProperties": false
-    },
-    "T455": {
-      "type": "object",
-      "properties": {
-        "ok": {
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "ok"
-      ],
-      "additionalProperties": false
-    },
-    "T456": {
-      "type": "object",
-      "properties": {
-        "widgets": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/T207"
-          }
-        }
-      },
-      "required": [
-        "widgets"
-      ],
-      "additionalProperties": false
-    },
     "T457": {
       "type": "object",
       "properties": {
@@ -22995,31 +23175,97 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
     "T458": {
       "type": "object",
       "properties": {
+        "ok": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ok"
+      ],
+      "additionalProperties": false
+    },
+    "T459": {
+      "type": "object",
+      "properties": {
+        "dashboards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/T208"
+          }
+        }
+      },
+      "required": [
+        "dashboards"
+      ],
+      "additionalProperties": false
+    },
+    "T460": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ok"
+      ],
+      "additionalProperties": false
+    },
+    "T461": {
+      "type": "object",
+      "properties": {
+        "widgets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/T210"
+          }
+        }
+      },
+      "required": [
+        "widgets"
+      ],
+      "additionalProperties": false
+    },
+    "T462": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ok"
+      ],
+      "additionalProperties": false
+    },
+    "T463": {
+      "type": "object",
+      "properties": {
         "data": {
           "anyOf": [
             {
               "type": "null"
             },
             {
-              "$ref": "#/$defs/T193"
-            },
-            {
               "$ref": "#/$defs/T196"
             },
             {
-              "$ref": "#/$defs/T213"
-            },
-            {
-              "$ref": "#/$defs/T214"
+              "$ref": "#/$defs/T199"
             },
             {
               "$ref": "#/$defs/T216"
+            },
+            {
+              "$ref": "#/$defs/T217"
             },
             {
               "$ref": "#/$defs/T219"
             },
             {
               "$ref": "#/$defs/T222"
+            },
+            {
+              "$ref": "#/$defs/T225"
             }
           ]
         }
@@ -23029,7 +23275,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T459": {
+    "T464": {
       "type": "object",
       "properties": {
         "replayed": {
@@ -23045,7 +23291,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T460": {
+    "T465": {
       "type": "object",
       "properties": {
         "sequence": {
@@ -23065,14 +23311,14 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T461": {
+    "T466": {
       "type": "object",
       "properties": {
         "replayed": {
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T462"
+          "$ref": "#/$defs/T467"
         }
       },
       "required": [
@@ -23081,11 +23327,11 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T462": {
+    "T467": {
       "type": "object",
       "properties": {
         "page": {
-          "$ref": "#/$defs/T463"
+          "$ref": "#/$defs/T468"
         },
         "sequence": {
           "type": "number"
@@ -23096,13 +23342,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "indexing": {
           "anyOf": [
             {
-              "$ref": "#/$defs/T464"
+              "$ref": "#/$defs/T469"
             },
             {
-              "$ref": "#/$defs/T465"
+              "$ref": "#/$defs/T470"
             },
             {
-              "$ref": "#/$defs/T466"
+              "$ref": "#/$defs/T471"
             }
           ]
         }
@@ -23115,7 +23361,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T463": {
+    "T468": {
       "type": "object",
       "properties": {
         "content": {
@@ -23241,7 +23487,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T464": {
+    "T469": {
       "type": "object",
       "properties": {
         "status": {
@@ -23266,7 +23512,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T465": {
+    "T470": {
       "type": "object",
       "properties": {
         "status": {
@@ -23283,7 +23529,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T466": {
+    "T471": {
       "type": "object",
       "properties": {
         "status": {
@@ -23296,7 +23542,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T467": {
+    "T472": {
       "type": "object",
       "properties": {
         "replayed": {
@@ -23308,7 +23554,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "type": "null"
             },
             {
-              "$ref": "#/$defs/T8"
+              "$ref": "#/$defs/T11"
             }
           ]
         }
@@ -23319,7 +23565,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T468": {
+    "T473": {
       "type": "object",
       "properties": {
         "replayed": {
@@ -23331,7 +23577,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "type": "null"
             },
             {
-              "$ref": "#/$defs/T8"
+              "$ref": "#/$defs/T11"
             }
           ]
         }
@@ -23342,14 +23588,14 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T469": {
+    "T474": {
       "type": "object",
       "properties": {
         "replayed": {
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T19"
+          "$ref": "#/$defs/T22"
         }
       },
       "required": [
@@ -23357,21 +23603,21 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T470": {
+    "T475": {
       "type": "object",
       "properties": {
-        "type": {
-          "type": "string"
-        },
-        "projectId": {
-          "type": "string"
-        },
         "id": {
           "type": "string"
         },
         "createdAt": {
           "type": "string",
           "format": "date-time"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
         },
         "targetId": {
           "type": "string"
@@ -23381,16 +23627,16 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         }
       },
       "required": [
-        "type",
-        "projectId",
         "id",
         "createdAt",
+        "projectId",
+        "type",
         "targetId",
         "sourceId"
       ],
       "additionalProperties": false
     },
-    "T471": {
+    "T476": {
       "type": "object",
       "properties": {
         "id": {
@@ -23463,7 +23709,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T472": {
+    "T477": {
       "type": "object",
       "properties": {
         "ok": {
@@ -23475,14 +23721,14 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T473": {
+    "T478": {
       "type": "object",
       "properties": {
         "replayed": {
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T158"
+          "$ref": "#/$defs/T161"
         }
       },
       "required": [
@@ -23490,7 +23736,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T474": {
+    "T479": {
       "type": "object",
       "properties": {
         "ideaId": {
@@ -23510,7 +23756,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T475": {
+    "T480": {
       "type": "object",
       "properties": {
         "workItem": {
@@ -23519,7 +23765,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "type": "null"
             },
             {
-              "$ref": "#/$defs/T8"
+              "$ref": "#/$defs/T11"
             }
           ]
         },
@@ -23533,14 +23779,14 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T476": {
+    "T481": {
       "type": "object",
       "properties": {
         "replayed": {
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T477"
+          "$ref": "#/$defs/T482"
         }
       },
       "required": [
@@ -23549,7 +23795,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T477": {
+    "T482": {
       "type": "object",
       "properties": {
         "currentRevisionId": {
@@ -23565,16 +23811,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "revisionNo": {
           "type": "integer"
         },
-        "kind": {
-          "type": "string"
-        },
-        "projectId": {
-          "type": "string"
-        },
         "id": {
-          "type": "string"
-        },
-        "title": {
           "type": "string"
         },
         "createdAt": {
@@ -23619,6 +23856,12 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
             }
           ]
         },
+        "projectId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
         "deletedAt": {
           "anyOf": [
             {
@@ -23629,6 +23872,9 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "format": "date-time"
             }
           ]
+        },
+        "kind": {
+          "type": "string"
         },
         "slug": {
           "type": "string"
@@ -23653,17 +23899,17 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       "required": [
         "currentRevisionId",
         "revisionNo",
-        "kind",
-        "projectId",
         "id",
-        "title",
         "createdAt",
         "updatedAt",
         "parentId",
         "sortOrder",
         "archivedAt",
         "createdBy",
+        "projectId",
+        "title",
         "deletedAt",
+        "kind",
         "slug",
         "structureVersion",
         "visibility",
@@ -23671,7 +23917,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T478": {
+    "T483": {
       "type": "object",
       "properties": {
         "replayed": {
@@ -23680,16 +23926,16 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "result": {
           "anyOf": [
             {
-              "$ref": "#/$defs/T479"
+              "$ref": "#/$defs/T484"
             },
             {
               "$ref": "#/$defs/T282"
             },
             {
-              "$ref": "#/$defs/T480"
+              "$ref": "#/$defs/T485"
             },
             {
-              "$ref": "#/$defs/T481"
+              "$ref": "#/$defs/T486"
             }
           ]
         }
@@ -23699,12 +23945,9 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T479": {
+    "T484": {
       "type": "object",
       "properties": {
-        "projectId": {
-          "type": "string"
-        },
         "id": {
           "type": "string"
         },
@@ -23724,6 +23967,9 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "format": "date-time"
             }
           ]
+        },
+        "projectId": {
+          "type": "string"
         },
         "startDate": {
           "type": "string",
@@ -23750,7 +23996,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "type": "null"
             },
             {
-              "$ref": "#/$defs/T265"
+              "$ref": "#/$defs/T268"
             }
           ]
         },
@@ -23759,11 +24005,11 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         }
       },
       "required": [
-        "projectId",
         "id",
         "name",
         "sortOrder",
         "archivedAt",
+        "projectId",
         "startDate",
         "completedAt",
         "endDate",
@@ -23772,12 +24018,9 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T480": {
+    "T485": {
       "type": "object",
       "properties": {
-        "projectId": {
-          "type": "string"
-        },
         "id": {
           "type": "string"
         },
@@ -23817,25 +24060,25 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "type": "string"
             }
           ]
+        },
+        "projectId": {
+          "type": "string"
         }
       },
       "required": [
-        "projectId",
         "id",
         "name",
         "parentId",
         "sortOrder",
         "archivedAt",
-        "leadMemberId"
+        "leadMemberId",
+        "projectId"
       ],
       "additionalProperties": false
     },
-    "T481": {
+    "T486": {
       "type": "object",
       "properties": {
-        "projectId": {
-          "type": "string"
-        },
         "id": {
           "type": "string"
         },
@@ -23856,6 +24099,9 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
             }
           ]
         },
+        "projectId": {
+          "type": "string"
+        },
         "completedAt": {
           "anyOf": [
             {
@@ -23873,7 +24119,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "type": "null"
             },
             {
-              "$ref": "#/$defs/T265"
+              "$ref": "#/$defs/T268"
             }
           ]
         },
@@ -23910,11 +24156,11 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         }
       },
       "required": [
-        "projectId",
         "id",
         "name",
         "sortOrder",
         "archivedAt",
+        "projectId",
         "completedAt",
         "completionResult",
         "versionTag",
@@ -23923,7 +24169,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T482": {
+    "T487": {
       "type": "object",
       "properties": {
         "ok": {
@@ -23943,7 +24189,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T483": {
+    "T488": {
       "type": "object",
       "properties": {
         "ok": {
@@ -23959,14 +24205,14 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T484": {
+    "T489": {
       "type": "object",
       "properties": {
         "replayed": {
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T485"
+          "$ref": "#/$defs/T490"
         }
       },
       "required": [
@@ -23975,7 +24221,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T485": {
+    "T490": {
       "type": "object",
       "properties": {
         "deliveredCount": {
@@ -23988,9 +24234,6 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
           "type": "integer"
         },
         "id": {
-          "type": "string"
-        },
-        "title": {
           "type": "string"
         },
         "createdAt": {
@@ -24007,6 +24250,9 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "format": "date-time"
             }
           ]
+        },
+        "title": {
+          "type": "string"
         },
         "severity": {
           "type": "string"
@@ -24026,9 +24272,9 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "targetCount",
         "failedCount",
         "id",
-        "title",
         "createdAt",
         "revokedAt",
+        "title",
         "severity",
         "authorId",
         "body",
@@ -24036,7 +24282,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T486": {
+    "T491": {
       "type": "object",
       "properties": {
         "alreadyRevoked": {
@@ -24093,14 +24339,14 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T487": {
+    "T492": {
       "type": "object",
       "properties": {
         "replayed": {
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T488"
+          "$ref": "#/$defs/T493"
         }
       },
       "required": [
@@ -24109,7 +24355,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T488": {
+    "T493": {
       "type": "object",
       "properties": {
         "id": {
@@ -24217,7 +24463,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T489": {
+    "T494": {
       "type": "object",
       "properties": {
         "replayed": {
@@ -24226,10 +24472,10 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         "result": {
           "anyOf": [
             {
-              "$ref": "#/$defs/T490"
+              "$ref": "#/$defs/T495"
             },
             {
-              "$ref": "#/$defs/T491"
+              "$ref": "#/$defs/T496"
             }
           ]
         }
@@ -24240,7 +24486,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T490": {
+    "T495": {
       "type": "object",
       "properties": {
         "workItemId": {
@@ -24336,11 +24582,11 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T491": {
+    "T496": {
       "type": "object",
       "properties": {
         "workItem": {
-          "$ref": "#/$defs/T8"
+          "$ref": "#/$defs/T11"
         },
         "id": {
           "type": "string"
@@ -24436,14 +24682,14 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T492": {
+    "T497": {
       "type": "object",
       "properties": {
         "replayed": {
           "type": "boolean"
         },
         "result": {
-          "$ref": "#/$defs/T493"
+          "$ref": "#/$defs/T498"
         }
       },
       "required": [
@@ -24452,12 +24698,9 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
       ],
       "additionalProperties": false
     },
-    "T493": {
+    "T498": {
       "type": "object",
       "properties": {
-        "projectId": {
-          "type": "string"
-        },
         "id": {
           "type": "string"
         },
@@ -24484,6 +24727,9 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
               "type": "string"
             }
           ]
+        },
+        "projectId": {
+          "type": "string"
         },
         "enabled": {
           "type": "boolean"
@@ -24530,13 +24776,13 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
         }
       },
       "required": [
-        "projectId",
         "id",
         "name",
         "createdAt",
         "updatedAt",
         "actions",
         "createdBy",
+        "projectId",
         "enabled",
         "trigger",
         "conditions",
@@ -24549,6 +24795,7 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
     }
   },
   "sources": {
+    "workitem.children": "src/server/application/capabilities/legacy/work-planning-tools.ts:174",
     "workitem.delete": "src/server/application/capabilities/legacy/work-planning-tools.ts:182",
     "workitem.listProgress": "src/server/application/capabilities/collaboration-tools.ts:36",
     "workitem.addProgress": "src/server/application/capabilities/collaboration-tools.ts:37",
@@ -24737,7 +24984,6 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
     "webhook.replay": "src/server/application/capabilities/legacy/project-tools.ts:885",
     "plan.completeIteration": "src/server/application/capabilities/legacy/work-planning-tools.ts:160",
     "plan.completeRelease": "src/server/application/capabilities/legacy/work-planning-tools.ts:163",
-    "workitem.children": "src/server/application/capabilities/legacy/work-planning-tools.ts:174",
     "workitem.transfers": "src/server/application/capabilities/legacy/work-planning-tools.ts:192",
     "workitem.relations": "src/server/application/capabilities/legacy/work-planning-tools.ts:222",
     "workitem.unlink": "src/server/application/capabilities/legacy/work-planning-tools.ts:230",
@@ -24868,32 +25114,32 @@ export const generatedToolOutputs: { results: Record<string, Record<string, unkn
     "collab.command": "src/server/application/capabilities/write-tools.ts:88",
     "collab.update": "src/server/application/capabilities/write-tools.ts:123",
     "collab.publishPage": "src/server/application/capabilities/write-tools.ts:145",
-    "workitem.create": "src/server/application/capabilities/write-tools.ts:173",
-    "workitem.update": "src/server/application/capabilities/write-tools.ts:197",
-    "workitem.transition": "src/server/application/capabilities/write-tools.ts:218",
-    "workitem.assign": "src/server/application/capabilities/write-tools.ts:237",
-    "workitem.comment": "src/server/application/capabilities/write-tools.ts:255",
-    "workitem.link": "src/server/application/capabilities/write-tools.ts:277",
-    "comment.update": "src/server/application/capabilities/write-tools.ts:289",
-    "comment.delete": "src/server/application/capabilities/write-tools.ts:296",
-    "idea.submit": "src/server/application/capabilities/write-tools.ts:311",
-    "idea.vote": "src/server/application/capabilities/write-tools.ts:328",
-    "idea.promote": "src/server/application/capabilities/write-tools.ts:344",
-    "page.create": "src/server/application/capabilities/write-tools.ts:365",
-    "page.update": "src/server/application/capabilities/write-tools.ts:382",
-    "plan.createMilestone": "src/server/application/capabilities/write-tools.ts:417",
-    "plan.createIteration": "src/server/application/capabilities/write-tools.ts:436",
-    "plan.createRelease": "src/server/application/capabilities/write-tools.ts:452",
-    "plan.createModule": "src/server/application/capabilities/write-tools.ts:468",
-    "notification.markRead": "src/server/application/capabilities/write-tools.ts:487",
-    "notification.setPrefs": "src/server/application/capabilities/write-tools.ts:516",
-    "announcement.send": "src/server/application/capabilities/write-tools.ts:556",
-    "announcement.revoke": "src/server/application/capabilities/write-tools.ts:568",
-    "sla.pause": "src/server/application/capabilities/write-tools.ts:575",
-    "sla.resume": "src/server/application/capabilities/write-tools.ts:586",
-    "approval.approve": "src/server/application/capabilities/write-tools.ts:597",
-    "approval.reject": "src/server/application/capabilities/write-tools.ts:608",
-    "automation.createRule": "src/server/application/capabilities/write-tools.ts:619",
+    "workitem.create": "src/server/application/capabilities/write-tools.ts:177",
+    "workitem.update": "src/server/application/capabilities/write-tools.ts:201",
+    "workitem.transition": "src/server/application/capabilities/write-tools.ts:222",
+    "workitem.assign": "src/server/application/capabilities/write-tools.ts:241",
+    "workitem.comment": "src/server/application/capabilities/write-tools.ts:259",
+    "workitem.link": "src/server/application/capabilities/write-tools.ts:281",
+    "comment.update": "src/server/application/capabilities/write-tools.ts:293",
+    "comment.delete": "src/server/application/capabilities/write-tools.ts:300",
+    "idea.submit": "src/server/application/capabilities/write-tools.ts:315",
+    "idea.vote": "src/server/application/capabilities/write-tools.ts:332",
+    "idea.promote": "src/server/application/capabilities/write-tools.ts:348",
+    "page.create": "src/server/application/capabilities/write-tools.ts:369",
+    "page.update": "src/server/application/capabilities/write-tools.ts:386",
+    "plan.createMilestone": "src/server/application/capabilities/write-tools.ts:421",
+    "plan.createIteration": "src/server/application/capabilities/write-tools.ts:440",
+    "plan.createRelease": "src/server/application/capabilities/write-tools.ts:456",
+    "plan.createModule": "src/server/application/capabilities/write-tools.ts:472",
+    "notification.markRead": "src/server/application/capabilities/write-tools.ts:491",
+    "notification.setPrefs": "src/server/application/capabilities/write-tools.ts:520",
+    "announcement.send": "src/server/application/capabilities/write-tools.ts:560",
+    "announcement.revoke": "src/server/application/capabilities/write-tools.ts:572",
+    "sla.pause": "src/server/application/capabilities/write-tools.ts:579",
+    "sla.resume": "src/server/application/capabilities/write-tools.ts:590",
+    "approval.approve": "src/server/application/capabilities/write-tools.ts:601",
+    "approval.reject": "src/server/application/capabilities/write-tools.ts:612",
+    "automation.createRule": "src/server/application/capabilities/write-tools.ts:623",
     "plan.updateMilestone": "src/server/application/capabilities/legacy/work-planning-tools.ts:dynamic-milestone",
     "plan.archiveMilestone": "src/server/application/capabilities/legacy/work-planning-tools.ts:dynamic-milestone",
     "plan.unarchiveMilestone": "src/server/application/capabilities/legacy/work-planning-tools.ts:dynamic-milestone",

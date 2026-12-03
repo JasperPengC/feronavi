@@ -34,6 +34,9 @@ export async function registerSettingsRoutes(app: FastifyInstance): Promise<void
     assertManage(actor);
     const parsed = z.record(z.string(), z.unknown()).safeParse(req.body);
     if (!parsed.success) throw new DomainError("VALIDATION", "参数不合法", parsed.error.issues);
+    if (Object.keys(parsed.data).some(key => ["ai.enabled","ai.baseUrl","ai.model","ai.apiKey","ai.dimensions"].includes(key))) {
+      const {requireEmbeddingApproval}=await import("../services/ai-embedding-approval.ts");requireEmbeddingApproval();
+    }
     const settings = await settingService.putSettings(parsed.data);
     {
       const { writeSecurityAudit } = await import("../services/audit.service.ts");

@@ -9,6 +9,8 @@ import { aiProviderConfig, auditEntry, member, role, roleAssignment, setting as 
 import { hashPassword } from "../src/server/auth/password.ts";
 import { loadActor } from "../src/server/auth/actor-loader.ts";
 import * as ai from "../src/server/services/ai-config.service.ts";
+import {runEmbeddingChange} from "../src/server/services/ai-embedding-rebuild.service.ts";
+import type {ProviderMutation} from "../src/shared/ai-provider-change.ts";
 import { eq, like } from "drizzle-orm";
 
 const BASE = process.env.BASE ?? "http://127.0.0.1:3999";
@@ -44,11 +46,26 @@ try {
   const G = await login(GUEST);
   ok("非管理员访问 AI 配置 → 403", (await fetch(`${BASE}/api/v1/ai/providers`, { headers: { cookie: G.cookie } })).status === 403);
 
+  const confirmChange=async(mutation:ProviderMutation)=>{
+    const preview=await fetch(`${BASE}/api/v1/ai/embedding-changes/preview`,{method:"POST",headers:H,body:JSON.stringify(mutation)});
+    ok("向量变更预览接口通过",preview.status===200);
+    const p=await preview.json() as {id:string;token:string;targetModel:string};
+    const confirmed=await fetch(`${BASE}/api/v1/ai/embedding-changes/${p.id}/confirm`,{method:"POST",headers:H,body:JSON.stringify({token:p.token,modelName:p.targetModel,acknowledged:true})});
+    ok("向量双确认接口入队",confirmed.status===200);
+    const c=await confirmed.json() as {id:string;jobId:string};
+    await sql`update job set status='RUNNING',locked_by='ai-api-test',attempts=1 where id=${c.jobId}`;
+    await runEmbeddingChange(c.id,c.jobId,{lockedBy:'ai-api-test',attempts:1},{probe:async()=>({ok:true})});
+  };
+  ok("普通成员不能读取调用账本",(await fetch(`${BASE}/api/v1/ai/calls`,{headers:G})).status===403);
+  ok("普通成员不能预览向量变更",(await fetch(`${BASE}/api/v1/ai/embedding-changes/preview`,{method:'POST',headers:G,body:JSON.stringify({action:'rebuild',id:'11111111-1111-4111-8111-111111111111'})})).status===403);
+  ok("缺少CSRF不能启动变更",(await fetch(`${BASE}/api/v1/ai/embedding-changes/preview`,{method:'POST',headers:{cookie:H.cookie,'content-type':'application/json'},body:'{}'})).status===403);
   const c1 = await fetch(`${BASE}/api/v1/ai/providers`, {
     method: "POST", headers: H,
     body: JSON.stringify({ provider: "OPENAI_COMPAT", baseUrl: "https://1.1.1.1/v1", model: `chat-${STAMP}`, embeddingModel: "bge-m3", apiKey: "sk-secret-key" }),
   });
-  const p1 = (await c1.json() as { id: string }).id;
+  ok("首次向量配置不能绕过双确认",c1.status===409);
+  await confirmChange({action:'create',input:{provider:'OPENAI_COMPAT',baseUrl:'https://1.1.1.1/v1',model:`chat-${STAMP}`,embeddingModel:'bge-m3',apiKey:'sk-secret-key'}});
+  const p1=(await ai.listProviders(admin))[0]!.id;
   ids.push(p1);
   const c2 = await fetch(`${BASE}/api/v1/ai/providers`, {
     method: "POST", headers: H,
@@ -56,19 +73,21 @@ try {
   });
   const p2 = (await c2.json() as { id: string }).id;
   ids.push(p2);
-  ok("创建两个供应商 201（OpenAI 兼容 + Ollama）", c1.status === 201 && c2.status === 201);
+  ok("双确认创建生效供应商，普通创建非默认供应商", c1.status === 409 && c2.status === 201);
   const listRaw = await (await fetch(`${BASE}/api/v1/ai/providers`, { headers: { cookie: H.cookie } })).text();
   ok("列表不泄露 API Key 明文/密文", !listRaw.includes("sk-secret-key") && !listRaw.includes("apiKeyEncrypted") && listRaw.includes("hasApiKey"));
   const list = JSON.parse(listRaw) as { providers: { id: string; isDefault: boolean; isActive: boolean }[] };
   ok("第一个供应商自动成为默认，第二个不是", list.providers.find((p) => p.id === p1)?.isDefault === true && list.providers.find((p) => p.id === p2)?.isDefault === false, JSON.stringify(list.providers.map((p) => [p.id === p1, p.isDefault])));
 
   const setDefault = await fetch(`${BASE}/api/v1/ai/providers/${p2}/default`, { method: "POST", headers: H, body: JSON.stringify({}) });
-  ok("设默认 200", setDefault.status === 200);
+  ok("默认向量切换要求确认", setDefault.status === 409);
+  await confirmChange({action:"default",id:p2});
   const afterDefault = await (await fetch(`${BASE}/api/v1/ai/providers`, { headers: { cookie: H.cookie } })).json() as { providers: { id: string; isDefault: boolean }[] };
   ok("默认切换成功且唯一", afterDefault.providers.find((p) => p.id === p2)?.isDefault === true && afterDefault.providers.filter((p) => p.isDefault).length === 1, JSON.stringify(afterDefault.providers.map((p) => [p.id === p2, p.isDefault])));
 
   // 停用默认供应商 → 不能设为默认；停用后默认不变但不可用
   await fetch(`${BASE}/api/v1/ai/providers/${p2}`, { method: "PATCH", headers: H, body: JSON.stringify({ isActive: false }) });
+  await confirmChange({action:"update",id:p2,patch:{isActive:false}});
   const setInactiveDefault = await fetch(`${BASE}/api/v1/ai/providers/${p2}/default`, { method: "POST", headers: H, body: JSON.stringify({}) });
   ok("已停用供应商设默认 → 400", setInactiveDefault.status === 400, String(setInactiveDefault.status));
 
@@ -114,6 +133,7 @@ try {
 
   // 删除默认供应商 → 自动回退到另一个启用的供应商；若都停用则关闭 AI
   await fetch(`${BASE}/api/v1/ai/providers/${p2}`, { method: "DELETE", headers: { cookie: H.cookie, "x-csrf-token": H["x-csrf-token"] } });
+  await confirmChange({action:"delete",id:p2});
   const afterDel = await (await fetch(`${BASE}/api/v1/ai/providers`, { headers: { cookie: H.cookie } })).json() as { providers: { id: string; isDefault: boolean }[] };
   ok("删除默认后回退到剩余默认", afterDel.providers.length === 1 && afterDel.providers[0]!.isDefault === true, JSON.stringify(afterDel.providers));
   ids = [p1];

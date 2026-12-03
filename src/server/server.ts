@@ -96,13 +96,20 @@ const retentionInterval = Number(process.env.RETENTION_SWEEP_INTERVAL_MS ?? 86_4
 if (retentionInterval > 0) {
   const { pruneHistoricalLogs } = await import("./services/retention.service.ts");
   const { purgeExpired } = await import("./services/idempotency.service.ts");
+  const { pruneCodeHistory } = await import("./repos/code-mode.repo.ts");
   const task = schedule("保留期清理", { intervalMs: retentionInterval, lockKey: 742008,
-    run: async () => ({ ...(await pruneHistoricalLogs()), idempotencyDeleted: await purgeExpired() }),
+    run: async () => { await pruneCodeHistory(); return { ...(await pruneHistoricalLogs()), idempotencyDeleted: await purgeExpired() }; },
     onResult: (result) => {
       if (result.auditDeleted + result.activityDeleted + result.knowledgeDeleted + result.idempotencyDeleted > 0) app.log.info(result, "历史日志与幂等结果已清理");
     },
   });
   await task.runOnce().catch((error) => app.log.warn({ err: error }, "首次保留期清理失败"));
+}
+{
+  const { recoverExpiredLeases } = await import("./repos/code-mode.repo.ts");
+  await recoverExpiredLeases();
+  const intervalMs=Number(process.env.CODE_RECOVERY_INTERVAL_MS??30_000);
+  if(intervalMs>0)schedule("代码执行状态恢复",{intervalMs,lockKey:742011,run:recoverExpiredLeases});
 }
 
 const ipGeoInterval = Number(process.env.IPGEO_UPDATE_INTERVAL_MS ?? 7 * 86_400_000);

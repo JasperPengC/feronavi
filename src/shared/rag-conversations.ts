@@ -3,7 +3,7 @@ import type { RagChatResult } from "./rag.ts";
 import type { AgentExecutionSummary } from "./agent-execution.ts";
 import {ragReferencesShape,type RagReferences} from "./rag.ts";
 
-export const ragConversationCreateSchema = z.object({ projectId: z.string().uuid().optional(), title: z.string().trim().min(1).max(120).optional() }).strict();
+export const ragConversationCreateSchema = z.object({ projectId: z.string().uuid().optional(), title: z.string().trim().min(1).max(120).optional(), toolMode: z.enum(["tools", "code"]).optional() }).strict();
 export const ragConversationUpdateSchema = z.object({ title: z.string().trim().min(1).max(120).optional(), deleted: z.boolean().optional() }).strict().refine(v => v.title !== undefined || v.deleted !== undefined);
 export const ragConversationListSchema = z.object({ deleted: z.enum(["true", "false"]).default("false"), page: z.coerce.number().int().min(1).default(1), pageSize: z.coerce.number().int().min(1).max(50).default(50) }).strict();
 export const ragConversationDetailSchema = z.object({ before: z.string().uuid().optional() }).strict();
@@ -22,6 +22,7 @@ export type RagConversationUpdate = z.infer<typeof ragConversationUpdateSchema>;
 export type RagConversationListInput = z.infer<typeof ragConversationListSchema>;
 export type RagMessageCreate = z.infer<typeof ragMessageCreateSchema>;
 export interface RagConversation {
+  toolMode?: "tools" | "code";
   id: string; title: string; projectId: string | null; projectName: string | null;
   available: boolean; createdAt: string; updatedAt: string; deletedAt: string | null;
 }
@@ -38,6 +39,9 @@ export interface RagExecutionResult extends RagMessageResult { execution: AgentE
 
 export const ragActionDecisionSchema = z.object({ decision: z.enum(["confirm", "reject"]) }).strict();
 export const ragActionIdSchema = ragRequestIdSchema.extend({ actionId: z.string().uuid() });
+export const ragCodePlanIdSchema = ragRequestIdSchema.extend({ planId: z.string().uuid() });
+export const ragCodePlanDecisionSchema = z.object({ decision: z.enum(["confirm", "reject"]), requestId: z.string().uuid(), hash: z.string().regex(/^[a-f0-9]{64}$/), version: z.number().int().positive() }).strict();
+export type RagCodePlanDecision = z.infer<typeof ragCodePlanDecisionSchema>;
 export type RagAssistantStreamEvent =
   | { type: "accepted"; result: RagMessageResult }
   | { type: "status"; phase: "thinking" | "tool" | "answering"; toolName?: string }

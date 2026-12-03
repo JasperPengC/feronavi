@@ -69,7 +69,11 @@ beforeEach(() => {
     const base = "/api/v1/rag/conversations";
     const body = init?.body ? JSON.parse(String(init.body)) : {};
     if (path === base) {
-      if (init?.method === "POST") return create(seed(body.title ?? "新对话", body.projectId ?? null));
+      if (init?.method === "POST") {
+        const conversation = seed(body.title ?? "新对话", body.projectId ?? null);
+        conversation.toolMode = body.toolMode ?? "tools";
+        return create(conversation);
+      }
       const deleted = url.searchParams.get("deleted") === "true", page = Number(url.searchParams.get("page") ?? 1);
       const items = [...records.values()].map((r) => r.conversation).filter((c) => owners.get(c.id) === memberId && !!c.deletedAt === deleted);
       return json({ items: items.slice((page - 1) * 50, page * 50), total: items.length, page, pageSize: 50 });
@@ -133,6 +137,26 @@ function send(question: string) { fireEvent.change(textbox(), { target: { value:
 async function completed() { await screen.findByText("回归测试", { selector: "strong" }); await waitFor(() => expect(textbox().readOnly).toBe(false)); }
 async function selectScope(name: string) { fireEvent.click(screen.getByRole("button", { name: "资料范围" })); fireEvent.click(await screen.findByRole("option", { name })); }
 async function switchTo(name: string) { fireEvent.click(await screen.findByRole("link", { name: new RegExp(name) })); }
+
+it("新会话默认Tools，切换Code新建会话且保留原模式和历史", async () => {
+  await show();
+  expect(screen.getByRole("button", { name: "工具模式" }).textContent).toContain("普通工具");
+  send("统计当前任务"); await completed();
+  const first = calls[0]!.id;
+  expect(records.get(first)!.conversation.toolMode).toBe("tools");
+  fireEvent.click(screen.getByRole("button", { name: "工具模式" }));
+  fireEvent.click(await screen.findByRole("option", { name: "Code Mode" }));
+  await waitFor(() => expect(screen.queryByText("统计当前任务", { selector: ".assistant-question" })).toBeNull());
+  send("创建父子任务"); await completed();
+  const second = calls[1]!.id;
+  expect(second).not.toBe(first);
+  expect(records.get(second)!.conversation.toolMode).toBe("code");
+  await switchTo("统计当前任务");
+  await waitFor(() => expect(screen.getByRole("button", { name: "工具模式" }).textContent).toContain("普通工具"));
+  expect(records.get(first)!.messages).toHaveLength(1);
+  await switchTo("创建父子任务");
+  await waitFor(() => expect(screen.getByRole("button", { name: "工具模式" }).textContent).toContain("Code Mode"));
+});
 
 it("首次发送创建真实会话并写入URL，追问只传question与requestId", async () => {
   const router = await show(); expect(records.size).toBe(0);

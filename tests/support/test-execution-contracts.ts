@@ -164,6 +164,7 @@ export async function verifyExecutionContracts(
     });
     assert.equal(report.totalAttempts, 1);
     assert.equal(report.allAttempts.FAILED, 1);
+    assert.equal(report.linkedDefectCount, 1);
     assert.equal(report.passed, false);
     assert.equal(calls.size, 12, "全部执行域工具应通过真实SDK和输出合同");
     for (const [context, args, code] of [
