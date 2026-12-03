@@ -3,9 +3,10 @@
 <div align="center">
   <img src="public/brand/feronavi-icon.svg" alt="Feronavi" width="64" height="64" />
   <h1>Feronavi</h1>
-  <h3>Your team and agents, moving projects forward together.</h3>
-  <p><strong>An open-source workspace connecting requirements, knowledge and delivery.</strong><br />Write together, get answers from your documents, and let agents move work forward.</p>
+  <h3>Give agents the goal. Keep your team in control.</h3>
+  <p><strong>An open-source project workspace powered by Code Mode.</strong><br />Let agents connect project queries, data analysis and change plans through code.<br />Bring collaboration, confirmation and delivery into one shared workspace.</p>
   <p>
+    <a href="#code-mode"><img src="https://img.shields.io/badge/Code_Mode-v1-4f6bed?style=flat" alt="Code Mode v1" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-526178?style=flat" alt="License: AGPL-3.0-only" /></a>
     <a href="#mcp"><img src="https://img.shields.io/badge/MCP-Server-4f6bed?style=flat" alt="Complete MCP server" /></a>
     <a href="#rag"><img src="https://img.shields.io/badge/RAG-Built--in-247a73?style=flat" alt="Built-in RAG assistant" /></a>
@@ -13,56 +14,85 @@
     <a href="#get-started"><img src="https://img.shields.io/badge/deploy-Self--hosted-526178?style=flat" alt="Self-hosted deployment" /></a>
   </p>
   <p>
+    <strong><a href="#code-mode">See Code Mode in action</a></strong> ·
+    <strong><a href="#get-started">Deploy Feronavi</a></strong> ·
+    <a href="#mcp">Connect an agent</a> ·
     <a href="https://feronavi.com/en/">Website</a> ·
     <a href="https://feronavi.com/en/docs/overview/">Documentation</a> ·
     <a href="CHANGELOG.md">Changelog (Chinese)</a> ·
-    <strong><a href="#get-started">Deploy Feronavi</a></strong> ·
-    <a href="#overview">Highlights</a> ·
-    <a href="#collaboration">Collaboration</a> ·
-    <a href="#mcp">Connect an agent</a> ·
     <a href="#feedback">Feedback</a>
   </p>
   <p><a href="README.md">简体中文</a> / <strong>English</strong></p>
+  <p><strong>Hundreds of business capabilities</strong> · <strong>3 Code Mode tools</strong> · <strong>Full plans before changes</strong></p>
 </div>
+
+<a id="overview"></a>
+
+## From a task to a result you can verify
+
+Review progress, find risks, propose a plan and update work items as one connected workflow. Feronavi brings requirements, work items, iterations, documents and releases together, giving agents the project context to act and teams the control to decide what changes and ships.
+
+| Core capability | What it makes possible |
+| --- | --- |
+| **Code Mode** | Discover capabilities as needed, organize queries and data processing through code, and prepare change plans for confirmation |
+| **Built-in RAG assistant** | Search across projects, answer with current business context and follow citations to the source |
+| **Live collaboration** | Edit together, merge changes automatically and sync after a brief disconnection |
+| **Dedicated AI usage tracking** | Review platform model calls by model, source and time, with historical usage and configuration snapshots |
+| **Your deployment** | Keep data in your environment and choose your models and identity systems |
+
+<a id="code-mode"></a>
+
+## Code Mode: hundreds of capabilities, three tools
+
+**Write queries and data processing as code, run them on the server, and return the results the model needs.** Agents discover business capabilities available to their identity, then organize reads, filtering and aggregation in a sandbox. Changes begin with a complete plan for review.
+
+Discover and compose supported capabilities across tasks, iterations, documents, testing and releases through three entry points, connecting multiple steps into one workflow.
+
+For example, hand an iteration review to your agent:
+
+> Review unfinished work in the current iteration, group it by assignee, and identify overdue items. Propose a plan first. After my confirmation, update assignments and states, then verify the results.
+
+| Tool | What the agent does | What you get |
+| --- | --- | --- |
+| **`code.search`** | Find capabilities for the task, with precise input and output schemas | The tools needed for the job, filtered by current access |
+| **`code.execute`** | Run JavaScript in a sandbox to read and aggregate data and prepare changes | Task results, execution evidence and a complete change plan for confirmation |
+| **`code.commit`** | Submit fixed steps after user confirmation, with fresh permission checks | An execution receipt, followed by business reads to verify the outcome |
+
+- **Process intermediate data where it runs.** Paginate, filter, group and deduplicate within a script, keeping returned content focused on the task.
+- **Review the full plan before changes.** See the steps and fields for task creation, assignment changes and status updates before the confirmed plan executes.
+- **Check what actually happened.** Server-recorded execution facts preserve partial completion, failures and unknown outcomes for verification and recovery.
+
+[**Connect an agent and try Code Mode →**](#mcp) · [**Explore execution, examples and limits →**](CODE_MODE.md)
+
+<details>
+<summary>When should I use Code Mode or Tools?</summary>
+
+| Entry point | Default | How to choose |
+| --- | --- | --- |
+| External MCP / npm stdio bridge | **Code Mode** | Discover capabilities and organize multi-step work through code; select Tools explicitly for the traditional interface |
+| Built-in knowledge assistant / RAG | **Tools** | Retrieve knowledge and ask everyday questions directly; choose Code Mode manually for multi-step work in a new conversation |
+
+Code Mode moves data processing to the execution environment. Actual token usage and latency depend on the model, task and data volume. Mode selection is explicit and does not change automatically based on the question. External clients must display the complete plan and obtain user confirmation before submitting it. Both modes enforce the same business permissions.
+
+</details>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/01-workbench-dark.png" />
   <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/10-workbench-light.png" />
-  <img src="docs/screenshots/10-workbench-light.png" alt="Feronavi workbench with a custom narrow frame that matches the light or dark theme" width="100%" />
+  <img src="docs/screenshots/10-workbench-light.png" alt="Feronavi workbench showing projects, work items and team progress" width="100%" />
 </picture>
 
-<p align="center"><sub>Product preview · Demo data · Light / dark · <a href="#more-views">More views&nbsp;→</a></sub></p>
-
-<a id="overview"></a>
-
-## From the first idea to the next release.
-
-From breaking down requirements and planning iterations to writing proposals and shipping releases, Feronavi brings project work into one workspace. Teams collaborate in the platform, agents act with real project context, and accumulated knowledge is ready to search and cite.
-
-| Core capability | What it makes possible |
-| --- | --- |
-| **Complete MCP server** | Let agents read context, perform business operations and verify results |
-| **Built-in RAG assistant** | Search across projects, answer with current business context and follow citations to the source |
-| **Live collaboration** | Edit together, merge changes automatically and sync after a brief disconnection |
-| **Your deployment** | Keep data in your environment and choose your models and identity systems |
+<p align="center"><sub>A shared project workspace for teams and agents · Product preview · Demo data · <a href="#more-views">More views&nbsp;→</a></sub></p>
 
 <a id="mcp"></a>
 
-## A complete MCP server. Put your agent in the delivery loop.
+## Connect your agent. Put project context to work.
 
-**Read context. Take action. Verify the outcome.** Agents can create work items, change assignments and states, maintain documents, and manage iterations and releases, then read the data back to confirm what happened.
+Connect Codex, Claude Desktop, Cursor, VS Code and other MCP-compatible clients through **Streamable HTTP or stdio**. Code Mode uses `/api/v1/mcp/code`, and the companion `feronavi-mcp@0.2.0` bridge defaults to Code Mode. The traditional Tools endpoint `/api/v1/mcp` remains available.
 
-For example, you can ask an agent to prepare a release:
+Agents can create work items, change assignments and states, maintain documents, manage iterations and releases, and read the data back to verify the outcome. The platform UI, built-in assistant and MCP share business services, permissions and audit rules. Account permissions and token scopes govern each operation.
 
-> Review unfinished work in this iteration and identify release risks. Propose changes first. After my confirmation, update assignments and states, prepare the release documentation, and verify the results.
-
-The server provides MCP **tools, resources and prompts**, with **Streamable HTTP and stdio** access. Codex, Claude Desktop, Cursor, VS Code and other MCP-compatible clients can connect through the standard protocol and dynamically discover the capabilities each task needs.
-
-The platform UI, built-in assistant and MCP share business services, permissions and audit rules. Agent actions are bound by account permissions and token scopes, with idempotent execution and version conflict handling.
-
-[**Connect your MCP client →**](https://feronavi.com/en/docs/mcp/)
-
-The 0.4.0 [Code Mode v1 guide](CODE_MODE.md) covers the shared engine, data aggregation, full-plan confirmation and compatibility. The built-in assistant defaults to Tools; external MCP defaults to Code. Token usage depends on the model and task, with no fixed savings promised. A dedicated AI usage page records each call by model and configuration version, with trends, filters and durable settlement recovery.
+[**MCP setup guide →**](https://feronavi.com/en/docs/mcp/) · [**Client configuration examples →**](packages/feronavi-mcp/README.md)
 
 <a id="rag"></a>
 
@@ -90,6 +120,18 @@ Configure compatible chat and embedding models to use the assistant. Retrieval a
 The OpenAPI description covers the public RAG API. Retrieval and citations respect the current identity, the token's project scope and document permissions.
 
 </details>
+
+<a id="ai-usage"></a>
+
+## Track AI usage, even as your models change
+
+**Dedicated call records and analytics make model usage visible.** Model requests made by the platform retain the model and configuration version used at the time, so their history remains traceable after a model change.
+
+- **See trends and individual calls.** Filter by time, model, source and status to review token usage and latency.
+- **Reconcile usage after failures.** Durable recovery records usage after persistence failures; usage missing from the provider is marked as unknown.
+- **Switch knowledge indexes with confidence.** Embedding model changes require an impact preview and a second confirmation. The new configuration takes effect after a successful rebuild; failures retain the previous configuration and index.
+
+Model requests made independently by external MCP clients are tracked by those clients.
 
 <a id="collaboration"></a>
 
@@ -212,6 +254,7 @@ The [documentation](https://feronavi.com/en/docs/overview/) covers installation,
 | **Manage projects and tasks** | [Projects and plans](https://feronavi.com/en/docs/projects/) · [Work items and views](https://feronavi.com/en/docs/work-items/) |
 | **Write and collaborate on documents** | [Project documents](https://feronavi.com/en/docs/documents/) |
 | **Connect an agent** | [MCP client configuration and access](https://feronavi.com/en/docs/mcp/) |
+| **Understand Code Mode** | [The three-tool workflow](#code-mode) · [Execution and compatibility](CODE_MODE.md) |
 | **Use the knowledge assistant** | [Model setup, retrieval and conversations](https://feronavi.com/en/docs/assistant/) |
 | **Manage members and permissions** | [Permissions and identity](https://feronavi.com/en/docs/permissions/) |
 | **Back up or upgrade an instance** | [Backups, migration and upgrades](https://feronavi.com/en/docs/operations/) |

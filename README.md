@@ -3,9 +3,10 @@
 <div align="center">
   <img src="public/brand/feronavi-icon.svg" alt="Feronavi" width="64" height="64" />
   <h1>Feronavi</h1>
-  <h3>让团队与 Agent，一起推进项目。</h3>
-  <p><strong>开源项目协作平台，连接需求、知识与交付。</strong><br />多人一起写文档，项目知识随问随用，Agent 直接参与业务执行。</p>
+  <h3>把目标交给 Agent，把决定留给团队。</h3>
+  <p><strong>Code Mode 驱动的开源项目协作平台。</strong><br />让 Agent 用代码串联项目查询、数据汇总与变更计划，<br />让团队在同一个空间完成协作、确认与交付。</p>
   <p>
+    <a href="#code-mode"><img src="https://img.shields.io/badge/Code_Mode-v1-4f6bed?style=flat" alt="Code Mode v1" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-526178?style=flat" alt="许可证：AGPL-3.0-only" /></a>
     <a href="#mcp"><img src="https://img.shields.io/badge/MCP-Server-4f6bed?style=flat" alt="完整 MCP Server" /></a>
     <a href="#rag"><img src="https://img.shields.io/badge/RAG-Built--in-247a73?style=flat" alt="内置 RAG 助手" /></a>
@@ -13,56 +14,85 @@
     <a href="#get-started"><img src="https://img.shields.io/badge/deploy-Self--hosted-526178?style=flat" alt="支持自托管部署" /></a>
   </p>
   <p>
+    <strong><a href="#code-mode">看看 Code Mode 如何工作</a></strong> ·
+    <strong><a href="#get-started">开始部署</a></strong> ·
+    <a href="#mcp">连接 Agent</a> ·
     <a href="https://feronavi.com/zh/">官网</a> ·
     <a href="https://feronavi.com/zh/docs/overview/">使用文档</a> ·
     <a href="CHANGELOG.md">变更日志</a> ·
-    <strong><a href="#get-started">开始部署</a></strong> ·
-    <a href="#overview">产品亮点</a> ·
-    <a href="#collaboration">多人协作</a> ·
-    <a href="#mcp">Agent 接入</a> ·
     <a href="#feedback">反馈</a>
   </p>
   <p><strong>简体中文</strong> / <a href="README.en.md">English</a></p>
+  <p><strong>数百项业务能力</strong> · <strong>3 个 Code Mode 入口</strong> · <strong>修改前完整确认</strong></p>
 </div>
+
+<a id="overview"></a>
+
+## 从一句任务，到可核验的项目结果
+
+“查进度、找风险、整理方案、调整任务”可以成为一段连贯的工作。Feronavi 把需求、工作项、迭代、文档与发布放在同一个空间，让 Agent 带着项目上下文推进任务，让团队掌握修改与交付的决定。
+
+| 核心能力 | 带来的改变 |
+| --- | --- |
+| **Code Mode** | Agent 按需发现能力，用代码组织多次查询与数据处理，生成待确认的变更计划 |
+| **内置 RAG 助手** | 跨项目检索知识，结合当前业务回答，引用可回到原文 |
+| **多人实时协作** | 一起编辑文档、自动合并修改，短时断网后恢复同步 |
+| **独立 AI 调用统计** | 按模型、来源与时间查看平台模型调用，保留历史用量与配置快照 |
+| **自主部署与接入** | 数据留在自己的环境，模型与身份体系由团队选择 |
+
+<a id="code-mode"></a>
+
+## Code Mode：数百项业务能力，3 个工具入口
+
+**把查询和数据处理写成代码，在服务端完成，再把所需结果交给模型。** Agent 按任务发现当前身份可用的业务能力，在沙箱内组织多次读取、筛选与聚合；涉及修改时，先生成完整变更计划。
+
+从任务、迭代到文档、测试与发布，通过三个入口按需组合受支持的业务能力，让多步工作有一个连贯的执行流程。
+
+例如，把一次迭代检查交给 Agent：
+
+> 检查当前迭代的未完成工作，按负责人汇总并找出逾期项。先给我处理方案；确认后更新指派与状态，最后核对结果。
+
+| 入口 | Agent 做什么 | 你得到什么 |
+| --- | --- | --- |
+| **`code.search`** | 按任务查找业务能力，获取准确的参数与返回结构 | 从当前有权访问的能力中选择所需工具 |
+| **`code.execute`** | 在沙箱中运行 JavaScript，读取、汇总数据并准备变更计划 | 任务结果、执行依据，以及等待确认的完整修改内容 |
+| **`code.commit`** | 用户确认计划后，提交固定步骤并重新检查权限 | 执行回执，可继续回读业务数据核对结果 |
+
+- **中间数据在执行端处理。** 分页读取、筛选、分组、去重可以在脚本内完成，让返回内容聚焦任务所需的结果。
+- **修改前，先看完整计划。** 创建任务、调整负责人、更新状态等操作先列出具体步骤和字段，再按确认的计划执行。
+- **执行后，有据可查。** 保留服务端执行事实，部分完成、失败或未知结果按实际状态呈现，便于核对与恢复。
+
+[**连接 Agent，体验 Code Mode →**](#mcp) · [**查看执行机制、示例与边界 →**](CODE_MODE.md)
+
+<details>
+<summary>Code Mode 和 Tools 怎么选？</summary>
+
+| 使用入口 | 默认模式 | 选择方式 |
+| --- | --- | --- |
+| 外部 MCP / npm stdio 桥接 | **Code Mode** | 按任务发现能力并用代码组织多步工作；需要传统工具时显式选择 Tools |
+| 内置知识助手 / RAG | **Tools** | 直接进行检索与日常问答；多步任务可手动选择 Code Mode，并新建会话 |
+
+Code Mode 将数据处理放到执行端，实际 Token 用量与耗时取决于模型、任务和数据量。模式由配置或用户选择，不会按提问内容自动切换。外部客户端须展示完整计划并取得用户确认后再提交；两种模式都受相同的业务权限约束。
+
+</details>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/01-workbench-dark.png" />
   <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/10-workbench-light.png" />
-  <img src="docs/screenshots/10-workbench-light.png" alt="Feronavi 工作台，界面与自绘窄边外框随明暗主题切换" width="100%" />
+  <img src="docs/screenshots/10-workbench-light.png" alt="Feronavi 工作台，集中展示项目、工作项与团队进展" width="100%" />
 </picture>
 
-<p align="center"><sub>真实界面 · 演示数据 · 明暗自适应 · <a href="#more-views">更多界面&nbsp;→</a></sub></p>
-
-<a id="overview"></a>
-
-## 从一个想法，到下一次交付。
-
-从需求拆解、迭代推进，到方案沉淀与版本发布，Feronavi 把项目工作放在一个空间。团队在平台里协作，Agent 带着真实项目上下文参与执行，积累下来的知识随时可查、可引用。
-
-| 核心能力 | 带来的改变 |
-| --- | --- |
-| **完整 MCP Server** | 让 Agent 读取上下文、执行业务操作并核验结果 |
-| **内置 RAG 助手** | 跨项目检索知识，结合当前业务回答，引用可回到原文 |
-| **多人实时协作** | 一起编辑文档、自动合并修改，短时断网后恢复同步 |
-| **自主部署与接入** | 数据留在自己的环境，模型与身份体系由团队选择 |
+<p align="center"><sub>团队与 Agent 共用的项目空间 · 真实界面 · 演示数据 · <a href="#more-views">更多界面&nbsp;→</a></sub></p>
 
 <a id="mcp"></a>
 
-## 完整 MCP Server，让 Agent 参与交付
+## 接上你的 Agent，带着项目上下文开始工作
 
-**读取上下文、执行操作、核验结果。** Agent 可以创建工作项、调整指派与状态、维护文档、管理迭代和版本，并在操作后重新读取数据，确认执行结果。
+通过 **Streamable HTTP 或 stdio**，让 Codex、Claude Desktop、Cursor、VS Code 等支持 MCP 的客户端接入。外部 MCP 的 Code 入口是 `/api/v1/mcp/code`，配套 `feronavi-mcp@0.2.0` 桥接包默认使用 Code Mode；传统 Tools 入口 `/api/v1/mcp` 继续可用。
 
-例如，你可以这样安排一次版本准备：
+Agent 可以创建工作项、调整指派与状态、维护文档、管理迭代和版本，并回读核验执行结果。平台界面、内置助手与 MCP 共用业务服务、权限和审计规则，操作受账号权限与令牌范围约束。
 
-> 检查本次迭代的未完成事项，梳理发布风险。先给我调整建议，确认后更新指派和状态，整理发布文档，最后核对执行结果。
-
-服务器提供 MCP **工具、资源和提示词**，支持 **Streamable HTTP 与 stdio**。Codex、Claude Desktop、Cursor、VS Code 等支持 MCP 的客户端均可按协议接入，按任务动态发现所需能力。
-
-平台界面、内置助手与 MCP 共用业务服务、权限和审计规则。Agent 的操作受账号权限与令牌范围约束，并支持幂等执行和版本冲突处理。
-
-[**连接你的 MCP 客户端 →**](https://feronavi.com/zh/docs/mcp/)
-
-0.4.0 的 [Code Mode v1 说明](CODE_MODE.md)包含统一架构、读取聚合、完整计划确认及兼容边界。内置助手默认 Tools，外部 MCP 默认 Code；Token 表现取决于模型和任务，不承诺固定节省比例。独立 AI 统计按调用时的模型和版本记录用量，支持趋势、筛选和故障补记。
+[**MCP 接入指南 →**](https://feronavi.com/zh/docs/mcp/) · [**客户端配置示例 →**](packages/feronavi-mcp/README.md)
 
 <a id="rag"></a>
 
@@ -90,6 +120,18 @@
 OpenAPI 描述覆盖 RAG 公共 API。检索与引用遵循当前身份、令牌项目范围和文档权限。
 
 </details>
+
+<a id="ai-usage"></a>
+
+## AI 用了多少，换过什么模型，都有记录
+
+**独立的调用记录与统计，让模型使用情况看得见。** 平台发起的模型请求按调用时的模型与配置版本记录，切换模型后仍能追溯历史。
+
+- **看趋势，也看单次调用**：按时间、模型、来源和状态筛选，查看 Token 用量与耗时。
+- **故障之后继续核对**：支持用量持久化补记；供应商未返回的用量标记为未知。
+- **知识索引稳妥切换**：更换向量模型先预览影响、再次确认，重建成功后切换；失败保留原配置与索引。
+
+外部 MCP 客户端自行发起的模型请求，由对应客户端统计。
 
 <a id="collaboration"></a>
 
@@ -212,6 +254,7 @@ docker compose -f compose.yaml -f compose.source.yaml up -d --build --wait
 | **管理项目与任务** | [项目与计划](https://feronavi.com/zh/docs/projects/) · [工作项与视图](https://feronavi.com/zh/docs/work-items/) |
 | **编写与协作文档** | [项目文档](https://feronavi.com/zh/docs/documents/) |
 | **连接 Agent** | [MCP 客户端配置与接入](https://feronavi.com/zh/docs/mcp/) |
+| **了解 Code Mode** | [三工具执行流程](#code-mode) · [执行机制与兼容说明](CODE_MODE.md) |
 | **使用知识助手** | [模型配置、检索与对话](https://feronavi.com/zh/docs/assistant/) |
 | **管理成员与权限** | [权限与身份](https://feronavi.com/zh/docs/permissions/) |
 | **备份或升级实例** | [备份、迁移与升级](https://feronavi.com/zh/docs/operations/) |

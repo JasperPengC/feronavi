@@ -1,10 +1,22 @@
 # feronavi-mcp
 
+**把你的 Agent 接入 Feronavi，用 Code Mode 推进项目工作。**
+
+通过 stdio 将 Codex、Claude Desktop、Cursor 等 MCP 客户端连接到 Feronavi。默认 Code Mode 提供三个入口，让 Agent 按任务发现能力、用代码汇总数据，并在用户确认后提交变更：
+
+| 入口 | 用途 |
+| --- | --- |
+| `code.search` | 发现当前有权访问的业务能力，获取准确契约 |
+| `code.execute` | 在服务端沙箱中组织查询与数据处理，准备完整变更计划 |
+| `code.commit` | 提交已确认的固定计划，复核权限并取得执行回执 |
+
+例如：“汇总本次迭代的未完成工作，按负责人列出逾期项；先给我处理方案，确认后调整任务并核对结果。”
+
+[了解 Code Mode](https://github.com/JasperPengC/feronavi/blob/main/CODE_MODE.md) · [部署 Feronavi](https://github.com/JasperPengC/feronavi#get-started)
+
 ## 版本兼容
 
 版本 `0.2.0` 新增 Code Mode v1 桥接。默认 `code` 需要服务端支持 Code Mode v1，握手不支持时明确失败；连接旧平台须显式设置 `--mode tools` 或 `FERONAVI_MODE=tools`。桥接器独立版本号，实际业务能力和权限仍由连接的服务端提供。本包与 Feronavi `0.4.0` 配套，安装版本以 npm 和正式发布页为准。
-
-把 Feronavi 的 MCP 能力接到任意支持 MCP 的 AI 客户端。
 
 它**不需要**本地运行 Feronavi 仓库，也**不需要**写 skills 说明：
 客户端启动本进程后，工具列表、参数说明全部来自 Feronavi 服务端。
