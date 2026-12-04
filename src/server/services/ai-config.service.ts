@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { emptyAiUsage, normalizeAiUsage, modelSnapshot } from "../../shared/ai-usage.ts";
 import { beginAiCall, settleAiCall } from "./ai-usage.service.ts";
 import { requireEmbeddingApproval } from "./ai-embedding-approval.ts";
+import { assertAiCredentialDestination } from "./ai-credential-destination.ts";
 /**
  * AI 供应商配置与用量（第十三期，规范 9.1/9.2）
  *
@@ -12,7 +13,7 @@ import { requireEmbeddingApproval } from "./ai-embedding-approval.ts";
  *      组织级上限属最终一致（worker 周期校验），本文件**不混用**两种语义。
  */
 import { safeOutboundFetch } from "../lib/safe-fetch.ts";
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "../../db/index.ts";
 import { aiProviderConfig, aiUsageCounter, setting } from "../../db/schema.ts";
 import { DomainError, forbidden } from "../../shared/errors.ts";
@@ -124,6 +125,7 @@ export async function updateProvider(actor: Actor, id: string, patch: {
   const cur = await loadProvider(id);
   if (!cur) throw forbidden();
   if (patch.baseUrl) await assertSafeOutboundUrl(patch.baseUrl);
+  assertAiCredentialDestination(cur, patch.baseUrl, patch.apiKey);
   if (cur.isDefault && (cur.purpose !== "LLM" || patch.purpose && patch.purpose !== "LLM") &&
       (patch.baseUrl !== undefined && patch.baseUrl.replace(/\/+$/, "") !== cur.baseUrl || patch.embeddingModel !== undefined && patch.embeddingModel !== cur.embeddingModel || patch.apiKey !== undefined || patch.isActive !== undefined && patch.isActive !== cur.isActive || patch.purpose !== undefined && patch.purpose !== cur.purpose)) requireEmbeddingApproval();
   const sharedChanged = patch.baseUrl!==undefined && patch.baseUrl.replace(/\/+$/, "")!==cur.baseUrl || patch.apiKey!==undefined || patch.purpose!==undefined && patch.purpose!==cur.purpose;
@@ -138,7 +140,8 @@ export async function updateProvider(actor: Actor, id: string, patch: {
     ...(patch.purpose && (PURPOSES as readonly string[]).includes(patch.purpose) ? { purpose: patch.purpose } : {}),
     ...(patch.note !== undefined ? { note: patch.note?.trim() || null } : {}),
     updatedAt: new Date(),
-  }).where(eq(aiProviderConfig.id, id)).returning();
+  }).where(and(eq(aiProviderConfig.id, id), eq(aiProviderConfig.baseUrl, cur.baseUrl), cur.apiKeyEncrypted === null ? isNull(aiProviderConfig.apiKeyEncrypted) : eq(aiProviderConfig.apiKeyEncrypted, cur.apiKeyEncrypted))).returning();
+  if (!row) throw new DomainError("VERSION_CONFLICT", "模型配置已被修改，请刷新后重新保存", null);
   if (row?.isDefault && Object.keys(patch).some(key => key !== "note")) await applyEffectiveProvider(row,cur);
   return { ...row!, apiKeyEncrypted: undefined };
   });
@@ -280,6 +283,7 @@ export async function listModelsForProvider(actor: Actor, id: string, input?: { 
   assertConfigure(actor);
   const row = await loadProvider(id);
   if (!row) throw forbidden();
+  assertAiCredentialDestination(row, input?.baseUrl);
   const apiKey = row.apiKeyEncrypted ? decryptSecret(row.apiKeyEncrypted) : null;
   return listRemoteModels(actor, {
     provider: row.provider,

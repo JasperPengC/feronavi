@@ -110,7 +110,7 @@ try {
     console.log(`${variant}: ${routes.length} 个列表通过`);
   }
 
-  // 展开状态和筛选动作不能将表格或分页挤出屏幕。
+  // 统计、筛选和字段创建弹窗不能将表格或分页挤出屏幕。
   for (const [width, height] of [[1440, 950], [1280, 650], [390, 844]]) {
     await page.setViewportSize({ width, height });
     await visit("/issues");
@@ -131,10 +131,20 @@ try {
     assert((await page.locator(".data-scroll").boundingBox()).height >= 100, "展开问题筛选后数据区不足");
     await page.screenshot({ path: `${directory}/issues-expanded-${width}.png` });
     await visit(`/projects/${project.id}/fields`);
-    await page.locator(".page-header button[aria-controls=custom-field-create]").click();
-    await fit("字段创建表单");
+    await page.getByRole("button", { name: "新建字段", exact: true }).click();
+    const fieldCreate = page.getByRole("dialog", { name: "创建", exact: true });
+    await fieldCreate.waitFor({ state: "visible" });
+    const modal = await fieldCreate.evaluate(element => {
+      const r = element.getBoundingClientRect();
+      return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, overflow: element.scrollWidth > element.clientWidth + 1 };
+    });
+    assert(modal.left >= 0 && modal.right <= width + 1 && modal.top >= 0 && modal.bottom <= height + 1, `字段创建弹窗越出视口 ${JSON.stringify(modal)}`);
+    assert.equal(modal.overflow, false, "字段创建弹窗横向溢出");
+    await fit("字段创建弹窗");
     assert((await page.locator(".data-scroll").boundingBox()).height >= 100);
     await page.screenshot({ path: `${directory}/fields-expanded-${width}.png` });
+    await fieldCreate.getByRole("button", { name: "取消", exact: true }).click();
+    await fieldCreate.waitFor({ state: "hidden" });
     checks.push(`${width}/展开统计筛选与字段表单`);
   }
   await page.setViewportSize({ width: 1440, height: 950 });

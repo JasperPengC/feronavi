@@ -12,7 +12,7 @@ export async function registerSetupRoutes(app: FastifyInstance): Promise<void> {
   /** 是否已初始化（公开：前端要知道该跳向导还是跳登录） */
   /**
    * 公开状态查询。除向导状态外，额外暴露一个**能力标志**（第七期 D3）：
-   * `passwordResetEnabled` = 是否已配 SMTP（规范要求"未配 SMTP 时界面不显示自助找回入口"）。
+   * `passwordResetEnabled` = 已配邮件和可信实例地址；与找回接口使用相同条件。
    * 只暴露布尔值，不泄露任何 SMTP 细节。
    */
   app.get("/api/v1/setup/state", async (req) => {
@@ -25,7 +25,10 @@ export async function registerSetupRoutes(app: FastifyInstance): Promise<void> {
       const state = await setupService.getState();
       const { loadMailConfig } = await import("../services/mail.service.ts");
       const mail = await loadMailConfig().catch(() => null);
-      return { ...state, passwordResetEnabled: mail !== null };
+      const { getSettingRaw } = await import("../services/setting.service.ts");
+      const { configuredInstanceOrigin } = await import("../lib/public-origin.ts");
+      const origin = configuredInstanceOrigin(await getSettingRaw("mcp.publicUrl"));
+      return { ...state, passwordResetEnabled: mail !== null && origin !== null };
     } catch (e) {
       req.log?.warn?.({ err: e }, "setup/state 读不到状态（通常表示全新库尚未迁移），按未初始化处理");
       return { initialized: false, schemaReady: false, passwordResetEnabled: false };

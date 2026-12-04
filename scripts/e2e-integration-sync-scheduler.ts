@@ -40,15 +40,15 @@ await db.insert(roleAssignment).values({ memberId: devRow!.id, roleId: mr!.id, s
 const admin = (await loadActor(adminRow!.id))!;
 
 const active = await integrationService.createIntegration(admin, {
-  kind: "GITHUB", name: "调度同步集成", baseUrl: "https://api.github.com", token: "ghp_sched",
+  kind: "GITHUB", name: "调度同步集成", baseUrl: "https://1.1.1.1", token: "ghp_sched",
   config: { repo: "acme/sched", userMap: { alice: DEV } },
 });
 await integrationService.createIntegration(admin, {
-  kind: "GITLAB", name: "调度停用集成", baseUrl: "https://gitlab.com", token: "glpat_sched",
+  kind: "GITLAB", name: "调度停用集成", baseUrl: "https://8.8.8.8", token: "glpat_sched",
   config: { repo: "group/x", userMap: { bob: DEV } }, isActive: false,
 });
 await integrationService.createIntegration(admin, {
-  kind: "GITEE", name: "调度缺配置集成", baseUrl: "https://gitee.com", token: "gitee_sched",
+  kind: "GITEE", name: "调度缺配置集成", baseUrl: "https://9.9.9.9", token: "gitee_sched",
 });
 
 const requested: string[] = [];
@@ -65,7 +65,7 @@ try {
   const handle = startIntegrationSyncScheduler({ intervalMs: 60, deps: { fetchImpl: fake } });
   let rows = await db.select().from(devActivityDaily).where(eq(devActivityDaily.memberId, devRow!.id));
   for (let i = 0; i < 80 && rows.length === 0; i++) { await sleep(50); rows = await db.select().from(devActivityDaily).where(eq(devActivityDaily.memberId, devRow!.id)); }
-  handle.stop();
+  await handle.stop();
   ok("调度器触发同步并写入活跃度", rows.length === 1 && rows[0]!.commits === 1, JSON.stringify(rows));
   ok("只请求已启用且配置 repo 的集成（1 个）", requested.length >= 1 && requested.filter((u) => u.includes("acme/sched")).length >= 1
     && !requested.some((u) => u.includes("group/x")) && !requested.some((u) => u.includes("gitee")), JSON.stringify(requested));

@@ -412,4 +412,6 @@ html[data-density="compact"] .board-card { padding-block: 8px; }
   .data-page.table-page .work-items-help.table-plan-context:has(a) { display: flex; }
   .table-plan-context > span { display: none; }
   .page.table-page .table-view-toolbar { max-height: 34dvh; overflow: auto; }
+  /* 批量操作出现后让筛选独立滚动，给数据列表保留可用高度。 */
+  .page.table-page:has(> .table-batch-bar) .table-view-toolbar { max-height: 24dvh; }
 }

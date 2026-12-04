@@ -36,13 +36,13 @@ try {
 
   await page.goto(`${BASE}/projects`, { waitUntil: "domcontentloaded" }); await page.waitForTimeout(2200);
   await page.getByRole("button", { name: "新建项目", exact: true }).click();
-  const drawer = page.locator(".ui-drawer");
-  await drawer.locator("#p-key").fill(KEY);
-  await drawer.locator("#p-name").fill(NAME);
-  await drawer.getByRole("button", { name: "所属部门", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "新建项目", exact: true });
+  await dialog.getByLabel("项目标识", { exact: true }).fill(KEY);
+  await dialog.getByLabel("项目名称", { exact: true }).fill(NAME);
+  await dialog.getByRole("button", { name: "所属部门", exact: true }).click();
   await page.getByRole("option", { name: DEPT, exact: true }).click();
-  await drawer.getByRole("button", { name: "创建", exact: true }).click();
-  await page.waitForTimeout(2000);
+  await dialog.getByRole("button", { name: "创建", exact: true }).click();
+  await dialog.waitFor({ state: "hidden" });
   const [created] = await sql`select id, department_id from project where key = ${KEY}`;
   projectId = created?.id ?? null;
   check("UI 新建项目并真实写入归属部门", !!projectId && created?.department_id === deptId);

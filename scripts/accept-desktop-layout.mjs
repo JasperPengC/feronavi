@@ -2,7 +2,7 @@ import "./_env.ts";
 /**
  * PC 桌面布局验收（Round 104）
  * 常见桌面视口 + 浏览器缩放近似（125%/150% 的 CSS 视口）：
- * 1280/1366/1440/1920/2560、1152/1024/960；检查横向溢出、卡片重叠、侧栏/外壳、超宽屏主体全宽。
+ * 1280/1366/1440/1920/2560、1152/1024/960；检查横向溢出、卡片重叠、侧栏/外壳、超宽屏主体最大宽度及居中。
  */
 import { chromium } from "playwright";
 const BASE = process.env.BASE;
@@ -43,20 +43,27 @@ try {
         const contentEl = document.querySelector(".shell-content");
         const cs = pageEl ? getComputedStyle(pageEl) : null;
         const contentStyle = contentEl ? getComputedStyle(contentEl) : null;
+        const pageRect = pageEl?.getBoundingClientRect();
+        const contentRect = contentEl?.getBoundingClientRect();
+        const availableWidth = contentRect ? Math.round(contentRect.width - parseFloat(contentStyle.paddingLeft) - parseFloat(contentStyle.paddingRight)) : 0;
+        const configuredMaxWidth = parseFloat(cs?.maxWidth ?? "");
         return {
           overflow: document.documentElement.scrollWidth > innerWidth + 2,
           overlap,
           sidebar: !!document.querySelector(".shell-sidebar"),
           menuButton: !!document.querySelector(".shell-menu-button") && getComputedStyle(document.querySelector(".shell-menu-button")).display !== "none",
-          pageWidth: pageEl ? Math.round(pageEl.getBoundingClientRect().width) : 0,
-          availableWidth: contentEl ? Math.round(contentEl.getBoundingClientRect().width - parseFloat(contentStyle.paddingLeft) - parseFloat(contentStyle.paddingRight)) : 0,
+          pageWidth: pageRect ? Math.round(pageRect.width) : 0,
+          availableWidth,
+          expectedWidth: Math.min(availableWidth, Number.isFinite(configuredMaxWidth) ? configuredMaxWidth : availableWidth),
+          leftGap: pageRect && contentRect ? Math.round(pageRect.left - contentRect.left) : 0,
+          rightGap: pageRect && contentRect ? Math.round(contentRect.right - pageRect.right) : 0,
           maxWidth: cs?.maxWidth ?? "",
         };
       });
       if (state.overflow || state.overlap > 0) { ok = false; check(`${label} ${route}`, false, JSON.stringify(state)); }
       if (width >= 1280 && !state.sidebar) { ok = false; check(`${label} ${route} 侧栏存在`, false); }
       if (width >= 1280 && state.menuButton) { ok = false; check(`${label} ${route} 不应出现移动汉堡`, false); }
-      if (width === 2560 && Math.abs(state.pageWidth - state.availableWidth) > 2) { ok = false; check(`${label} ${route} 主体占满可用宽度`, false, JSON.stringify(state)); }
+      if (width === 2560 && (state.pageWidth <= 0 || Math.abs(state.pageWidth - state.expectedWidth) > 2 || Math.abs(state.leftGap - state.rightGap) > 2)) { ok = false; check(`${label} ${route} 主体遵循配置最大宽度并居中`, false, JSON.stringify(state)); }
     }
     check(`${label}：9 个页面无溢出/重叠，桌面外壳正确`, ok);
   }
@@ -67,9 +74,11 @@ try {
     const el = document.querySelector(".page"); const content = document.querySelector(".shell-content");
     const r = el.getBoundingClientRect(); const c = content.getBoundingClientRect();
     const style = getComputedStyle(content);
-    return { width: Math.round(r.width), availableWidth: Math.round(c.width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)), leftGap: Math.round(r.left - c.left), rightGap: Math.round(c.right - r.right) };
+    const availableWidth = Math.round(c.width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
+    const maxWidth = parseFloat(getComputedStyle(el).maxWidth);
+    return { width: Math.round(r.width), availableWidth, maxWidth, expectedWidth: Math.min(availableWidth, Number.isFinite(maxWidth) ? maxWidth : availableWidth), leftGap: Math.round(r.left - c.left), rightGap: Math.round(c.right - r.right) };
   });
-  check("2560 超宽屏主体占满可用宽度并保留对称留白", wide.width > 1920 && Math.abs(wide.width - wide.availableWidth) <= 2 && wide.leftGap > 0 && Math.abs(wide.leftGap - wide.rightGap) <= 2, JSON.stringify(wide));
+  check("2560 超宽屏主体遵循配置最大宽度并保留对称留白", wide.width > 0 && Math.abs(wide.width - wide.expectedWidth) <= 2 && wide.leftGap > 0 && Math.abs(wide.leftGap - wide.rightGap) <= 2, JSON.stringify(wide));
   await page.screenshot({ path: "/tmp/pc-ultrawide-workbench.png" });
   // 1024/960 缩放近似：移动外壳应可用（汉堡能打开侧栏）
   for (const [label, width, height] of [["1024×640", 1024, 640], ["960×600", 960, 600]]) {

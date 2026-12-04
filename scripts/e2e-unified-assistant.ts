@@ -260,7 +260,9 @@ try {
     assert.equal(body.stream, true);
     modelCalls++;
     let delta: unknown;
-    if (body.tools && modelCalls === 1)
+    const readDone = body.messages.some((message: { tool_calls?: { function: { name: string } }[] }) =>
+      message.tool_calls?.some(call => call.function.name === readToolName));
+    if (body.tools && !readDone)
       delta = {
         reasoning_content: "never expose",
         tool_calls: [
@@ -269,13 +271,15 @@ try {
             id: "read-1",
             type: "function",
             function: {
-              name: readToolName,
-              arguments: JSON.stringify(readArgs),
+              name: body.tools.some((tool: { function: { name: string } }) => tool.function.name === readToolName)
+                ? readToolName : "assistant_loadWorkflow",
+              arguments: JSON.stringify(body.tools.some((tool: { function: { name: string } }) => tool.function.name === readToolName)
+                ? readArgs : { names: [readToolName] }),
             },
           },
         ],
       };
-    else if (body.tools) delta = { content: "internal planning" };
+    else if (body.tools) delta = { content: "完成" };
     else delta = { content: "来自实时工作项的最终答案" };
     return new Response(
       `data: ${JSON.stringify({ choices: [{ delta }] })}\n\ndata: [DONE]\n\n`,
@@ -465,16 +469,11 @@ try {
   globalThis.fetch = async (_url, init) => {
     const body = JSON.parse(String(init?.body));
     modelCalls++;
-    if (body.tools && modelCalls === 1)
-      assert.ok(
-        body.tools.some(
-          (tool: { function: { name: string } }) =>
-            tool.function.name === "propose_workitem_update",
-        ),
-        "模型提供的工具必须包含登记建议的内部别名",
-      );
+    const proposed = body.messages.some((message: { tool_calls?: { function: { name: string } }[] }) =>
+      message.tool_calls?.some(call => call.function.name === "propose_workitem_update"));
+    const loaded = body.tools?.some((tool: { function: { name: string } }) => tool.function.name === "propose_workitem_update");
     const delta =
-      body.tools && modelCalls === 1
+      body.tools && !proposed
         ? {
             tool_calls: [
               {
@@ -482,18 +481,18 @@ try {
                 id: "proposal-1",
                 type: "function",
                 function: {
-                  name: "propose_workitem_update",
-                  arguments: JSON.stringify({
+                  name: loaded ? "propose_workitem_update" : "assistant_loadWorkflow",
+                  arguments: JSON.stringify(loaded ? {
                     workItemId: item.id,
                     expectedVersion: beforeNativeAction.version,
                     title: "native-confirmed",
-                  }),
+                  } : { names: ["propose_workitem_update"] }),
                 },
               },
             ],
           }
         : body.tools
-          ? { content: "planning" }
+          ? { content: "完成" }
           : { content: "请确认操作建议" };
     return new Response(
       `data: ${JSON.stringify({ choices: [{ delta }] })}\n\ndata: [DONE]\n\n`,
@@ -677,20 +676,17 @@ try {
   }
   for (const mixed of [false, true]) {
     const beforeDeniedStream = await getWorkItem(actor, item.id);
-    let deniedTurns = 0;
+    let policyRevoked = false;
     globalThis.fetch = async (_url, init) => {
       const body = JSON.parse(String(init?.body));
-      deniedTurns++;
-      if (!body.tools)
-        await db.insert(mcpToolPolicy).values({
-          tokenId: proposalIdentity.ctx.tokenId,
-          toolName: "workitem.update",
-          effect: "DENY",
-        });
+      const proposed = body.messages.some((message: { tool_calls?: { function: { name: string } }[] }) =>
+        message.tool_calls?.some(call => call.function.name === "propose_workitem_update"));
+      const names = ["propose_workitem_update", ...(mixed ? ["workitem_get"] : [])];
+      const loaded = names.every(name => body.tools?.some((tool: { function: { name: string } }) => tool.function.name === name));
       const delta =
-        deniedTurns === 1
+        !proposed
           ? {
-              tool_calls: [
+              tool_calls: loaded ? [
                 ...(mixed
                   ? [
                       {
@@ -717,7 +713,8 @@ try {
                     }),
                   },
                 },
-              ],
+              ] : [{ index: 0, id: "load-denied-contracts", type: "function",
+                function: { name: "assistant_loadWorkflow", arguments: JSON.stringify({ names }) } }],
             }
           : { content: "不得交付的建议正文" };
       return new Response(
@@ -734,12 +731,22 @@ try {
       {
         token: proposalIdentity.ctx,
         emit: async (event) => {
+          if (event.type === "status" && event.phase === "answering" && !policyRevoked) {
+            policyRevoked = true;
+            await db.insert(mcpToolPolicy).values({ tokenId: proposalIdentity.ctx.tokenId, toolName: "workitem.update", effect: "DENY" });
+          }
           deniedEvents.push(event);
         },
       },
     );
+    assert.equal(policyRevoked, true);
     assert.equal(deniedStream.message.status, "failed");
-    assert.equal(deniedStream.message.reply, null);
+    assert.ok(deniedStream.message.reply?.usage?.attempts.length);
+    const { usage: _deniedUsage, ...deniedFailure } = deniedStream.message.reply!;
+    assert.deepEqual(deniedFailure, {
+      ok: false, answer: null, citations: [], mode: "none",
+      scope: { projectIds: [], projectCount: 0 }, note: "本轮回答未完成",
+    });
     assert.ok(deniedEvents.some((e) => e.type === "reset"));
     assert.ok(!deniedEvents.some((e) => e.type === "delta"));
     assert.equal(

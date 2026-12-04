@@ -17,10 +17,11 @@ if (!script || local.startsWith(`..${sep}`) || local === ".." || !/\.(?:ts|mjs)$
     || !existsSync(target) || local === "run-isolated-test.ts") {
   throw new Error("请指定仓库 scripts 目录中存在的测试脚本");
 }
-const browserMode = !!mode;
+const installationSuite = ["accept-setup-wizard.mjs", "accept-install-e2e.mjs"].includes(basename(target));
+const browserMode = mode === "--browser" || mode === "--demo" || mode === "--empty" && installationSuite;
 // 该总验收有独立的内层runner；为其1秒终止及随机库DROP留出清理预算。
 const terminationGraceMs = basename(target) === "e2e-system-backup.ts" ? 30_000 : 10_000;
-const empty = mode === "--empty" || ["accept-setup-wizard.mjs", "accept-install-e2e.mjs"].includes(basename(target));
+const empty = mode === "--empty" || installationSuite;
 let database: IsolatedDatabase | undefined;
 const controller = new AbortController();
 let child: ChildProcess | undefined;
@@ -47,7 +48,7 @@ process.once("SIGTERM", interrupt);
 try {
   database = await createIsolatedDatabase(controller.signal);
   console.log(`使用一次性测试库 ${database.name}`);
-  if (!empty) await prepareDatabase(database, controller.signal);
+  if (!empty || !browserMode) await prepareDatabase(database, controller.signal);
   if (browserMode) {
     if (!empty) {
       await runNode(["scripts/prepare-browser-test.ts"], database.env, 120_000, controller.signal);
@@ -72,7 +73,9 @@ try {
     const agentBudget = Number(process.env.MCP_AGENT_TIMEOUT_MS ?? 1_200_000);
     const codeBudget = Number(process.env.FERONAVI_CODE_TEST_TIMEOUT_MS ?? 600_000);
     const longCodeSuite = basename(target) === "benchmark-code-mode.ts" || basename(target) === "e2e-assistant-business-workflows.ts" && process.env.FERONAVI_BUSINESS_TOOL_MODE === "code";
-    const timeoutMs = performanceSuite ? Math.max(1_800_000, Number(process.env.PERF_DURATION_MS ?? 0) + 600_000)
+    // 备份总验收串行执行safe/full与多类失败恢复；每阶段仍由内层runner限制为180秒。
+    const timeoutMs = basename(target) === "e2e-system-backup.ts" ? 1_800_000
+      : performanceSuite ? Math.max(1_800_000, Number(process.env.PERF_DURATION_MS ?? 0) + 600_000)
       : basename(target) === "e2e-mcp-agent.ts" && Number.isInteger(agentBudget) && agentBudget >= 60_000 && agentBudget <= 1_800_000
         ? agentBudget + 120_000 : longCodeSuite && Number.isSafeInteger(codeBudget) && codeBudget >= 600_000 && codeBudget <= (basename(target) === "benchmark-code-mode.ts" ? 28_800_000 : 7_200_000) ? codeBudget : 600_000;
     const timer = setTimeout(interrupt, timeoutMs);

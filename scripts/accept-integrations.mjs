@@ -76,10 +76,11 @@ try {
 
   // ⑤ 两步确认删除
   await row2.getByRole("button", { name: "删除" }).click();
-  await page.waitForTimeout(300);
-  check("删除需要二次确认", (await row2.getByRole("button", { name: "确认删除" }).count()) === 1);
-  await row2.getByRole("button", { name: "确认删除" }).click();
-  await page.waitForTimeout(1200);
+  const deleteDialog = page.getByRole("dialog", { name: `确认删除？ ${NAME}（改）`, exact: true });
+  await deleteDialog.waitFor();
+  check("删除需要二次确认且确认前列表行保留", await deleteDialog.getByRole("button", { name: "确认", exact: true }).count() === 1 && await row2.count() === 1);
+  await deleteDialog.getByRole("button", { name: "确认", exact: true }).click();
+  await row2.waitFor({ state: "hidden" });
   check("确认后列表行消失", (await section.locator(".settings-record-list li", { hasText: `${NAME}（改）` }).count()) === 0);
 } finally {
   await browser.close();

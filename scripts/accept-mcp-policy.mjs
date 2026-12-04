@@ -46,10 +46,12 @@ try {
   check("调用次数已显示", /调用 \d+ 次/.test(await row.innerText()));
 
   await row.getByRole("button", { name: "编辑策略" }).click();
-  await section.getByLabel("工具名").fill("ping");
-  await section.getByRole("button", { name: "添加策略" }).click();
-  await section.getByRole("button", { name: "保存策略" }).click();
-  await page.waitForTimeout(1300);
+  const policyDialog = page.getByRole("dialog", { name: "工具策略", exact: true });
+  await policyDialog.getByLabel("工具名").fill("ping");
+  await policyDialog.getByRole("button", { name: "添加策略" }).click();
+  await policyDialog.getByRole("button", { name: "保存策略" }).click();
+  await policyDialog.waitFor({ state: "hidden" });
+  await row.getByText("ping=DENY", { exact: true }).waitFor();
   check("保存后行内显示 ping=DENY", (await row.innerText()).includes("ping=DENY"), (await row.innerText()).replace(/\n/g, " | "));
 
   // 用同一个真实令牌再调 MCP：确认策略真的**拦截执行**（不只是界面上显示）

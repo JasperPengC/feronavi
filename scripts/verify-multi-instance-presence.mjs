@@ -1,15 +1,17 @@
 import "./_env.ts";
 /**
  * 多副本在线状态界面验收（Round 61）——可重复执行、自建自清。
- * 两个真实浏览器上下文分别访问两个隔离 app 实例（同测试库及独立缓存）：
- * A demo 在线 → B 临时成员登录后 A **无刷新**变 2 人 → 关 B 后 A 回落 1 人。
+ * 两个真实浏览器上下文分别访问两个隔离 app 实例（共享同一测试库及同一独立缓存）：
+ * A demo 在线 → B 临时成员登录后 A **无刷新**变 2 人 → 关 B 后仅 A 在线、顶栏头像组隐藏。
  */
 import { chromium } from "playwright";
+import { waitSnapshot } from "./presence-snapshot.mjs";
 import postgres from "postgres";
 import { join } from "node:path";
 const A = process.env.A_URL;
 const B = process.env.B_URL;
 if (!A || !B || A === B || A !== process.env.FERONAVI_TEST_A_URL || B !== process.env.FERONAVI_TEST_B_URL) throw new Error("多副本地址必须由隔离 runner 提供");
+if (!process.env.REDIS_URL) throw new Error("多副本在线验收必须使用隔离 runner 的真实共享缓存");
 const DB = process.env.DATABASE_URL;
 const stamp = Date.now().toString(36).slice(-6);
 const U = `multiui${stamp}`;
@@ -17,6 +19,8 @@ const NAME = `多副本验收成员 ${stamp}`;
 const PW = "multi-ui-pass-123456";
 const results = [];
 const check = (n, p, d = "") => { results.push(p); console.log(`  ${p ? "✓" : "✗"} ${n}${d ? "  " + d : ""}`); };
+const waitGroup = (locator, state, timeout) => locator.waitFor({ state, timeout })
+  .then(() => ({ ok: true, detail: "" }), (error) => ({ ok: false, detail: error.message.slice(0, 160) }));
 const sql = postgres(DB, { max: 1 });
 const browser = await chromium.launch({ channel: "chrome" });
 const ctxA = await browser.newContext({ viewport: { width: 1440, height: 950 }, colorScheme: "light" });
@@ -26,8 +30,11 @@ let memberId = null;
 try {
   await pageA.goto(`${A}/login`); await pageA.waitForTimeout(600);
   await pageA.evaluate(async (a) => { await fetch(`${a}/api/v1/auth/login`, { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ username: "demo", password: "demo-password-12345" }) }); }, A);
-  await pageA.goto(`${A}/projects`, { waitUntil: "domcontentloaded" }); await pageA.waitForTimeout(2200);
-  check("A 初始「1 人在线」", /1 人在线/.test(await pageA.locator(".presence-avatars").innerText().catch(() => "")), await pageA.locator(".presence-avatars").innerText().catch(() => ""));
+  await pageA.goto(`${A}/projects`, { waitUntil: "domcontentloaded" });
+  const headerA = pageA.locator(".shell-header > .presence-avatars");
+  const initial = await waitSnapshot(pageA, ["demo"], 2200);
+  check("A 初始共享注册表仅自身在线", initial.ok, initial.detail);
+  check("A 独自在线时顶栏隐藏头像组", await headerA.count() === 0);
 
   const created = await pageA.evaluate(async ({ a, u, name, pw }) => {
     const csrf = decodeURIComponent(document.cookie.match(/(?:^|;\s*)csrf_token=([^;]*)/)?.[1] || "");
@@ -63,27 +70,27 @@ try {
     return response.status;
   }, { b: B, u: U, pw: PW });
   check("修改密码后重新登录 B 实例", reloginB === 200, String(reloginB));
-  await pageB.goto(`${B}/projects`, { waitUntil: "domcontentloaded" }); await pageB.waitForTimeout(2200);
-  const bText = await pageB.locator(".presence-avatars").innerText().catch(() => "");
-  check("B 看到「2 人在线」（共享注册表）", /2 人在线/.test(bText), bText);
-
-  let aText = "";
-  for (let i = 0; i < 20; i++) {
-    await pageA.waitForTimeout(300);
-    aText = await pageA.locator(".presence-avatars").innerText().catch(() => "");
-    if (/2 人在线/.test(aText)) break;
-  }
-  check("A 无刷新实时变「2 人在线」（跨实例）", /2 人在线/.test(aText), aText);
+  await pageB.goto(`${B}/projects`, { waitUntil: "domcontentloaded" });
+  // 两边必须读取同一份精确名单；A 的界面仍需在 6 秒内由跨实例事件更新。
+  const [bOnline, aOnline, snapshotA, snapshotB] = await Promise.all([
+    waitGroup(pageB.locator(".shell-header").getByRole("group", { name: "2 人在线", exact: true }), "visible", 2200),
+    waitGroup(pageA.locator(".shell-header").getByRole("group", { name: "2 人在线", exact: true }), "visible", 6000),
+    waitSnapshot(pageA, ["demo", U], 6000),
+    waitSnapshot(pageB, ["demo", U], 6000),
+  ]);
+  check("B 看到「2 人在线」（共享注册表）", bOnline.ok, bOnline.detail);
+  check("A 无刷新实时变「2 人在线」（跨实例）", aOnline.ok, aOnline.detail);
+  check("A 实例共享注册表精确包含 A 与 B", snapshotA.ok, snapshotA.detail);
+  check("B 实例共享注册表精确包含 A 与 B", snapshotB.ok, snapshotB.detail);
   await pageA.screenshot({ path: join(process.env.FERONAVI_TEST_DIRECTORY, "multi-instance-presence.png") });
 
   await ctxB.close();
-  let back = "";
-  for (let i = 0; i < 25; i++) {
-    await pageA.waitForTimeout(300);
-    back = await pageA.locator(".presence-avatars").innerText().catch(() => "");
-    if (/1 人在线/.test(back)) break;
-  }
-  check("B 关闭后 A 回落「1 人在线」（跨实例）", /1 人在线/.test(back), back);
+  const [hidden, onlyA] = await Promise.all([
+    waitGroup(headerA, "hidden", 7500),
+    waitSnapshot(pageA, ["demo"], 7500),
+  ]);
+  check("B 关闭后 A 无刷新实时隐藏头像组（跨实例）", hidden.ok, hidden.detail);
+  check("B 关闭后共享注册表精确回落为 A", onlyA.ok, onlyA.detail);
 } finally {
   if (memberId) {
     try {

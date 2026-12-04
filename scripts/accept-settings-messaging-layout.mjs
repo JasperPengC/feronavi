@@ -159,7 +159,7 @@ try {
     await page.goto(`${base}/projects/${projectId}/milestones`);
     for (const [kind, label] of [["iteration", locale === "zh-CN" ? "迭代" : "Iteration"], ["release", locale === "zh-CN" ? "版本" : "Release"], ["module", locale === "zh-CN" ? "模块" : "Module"]]) {
       await page.getByRole("tab", { name: label, exact: true }).click();
-      const planAdd = page.locator(".plan-entities-head").getByRole("button", { name: locale === "zh-CN" ? "新建" : "New", exact: true });
+      const planAdd = page.locator(".plan-entities-head").getByRole("button", { name: locale === "zh-CN" ? `新建${label}` : `New ${label}`, exact: true });
       await planAdd.click(); await checkModal(kind, width, theme, locale); await expect(planAdd).toBeFocused();
     }
     await page.goto(`${base}/members`);

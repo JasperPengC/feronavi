@@ -181,13 +181,15 @@ try {
       const isWorkbench = path === "/workbench";
       const minMainWidth = width - 100;
       const minCellWidth = width === 390 ? 110 : 180;
+      const expectedFieldLabels = ["状态", "优先级", "负责人", "截止"];
       const tableFits = r.table && r.available && r.tableSurface
         && r.table.w >= minMainWidth && Math.abs(r.table.w - (r.available.right - r.available.left)) <= 2
         && r.table.x >= r.available.left - 1 && r.table.x + r.table.w <= r.available.right + 1
         && Math.abs(r.tableSurface.w - r.table.w) <= 2;
       const fieldsAvailable = r.rows.length > 0 && r.rows.every((row) =>
         row.width >= r.table.w - 2 && row.titleAvailable && row.selectionAvailable && !row.overlap
-        && row.fields.length === 2 && new Set(row.fields.map((field) => field.label)).size === 2
+        && row.fields.length === expectedFieldLabels.length && new Set(row.fields.map((field) => field.label)).size === expectedFieldLabels.length
+        && row.fields.every((field) => expectedFieldLabels.includes(field.label))
         && row.fields.every((field) => field.labelVisible && field.hasValue && field.inside && field.height > 0 && field.width >= minCellWidth));
       const ok = r && !r.route.includes("/login") && (isWorkbench
         ? (r.metrics.length === 4 && r.metrics.every((w) => w >= width * .34) && !r.metricOverlap && r.trend?.w >= minMainWidth && r.contentOverflow <= 0)

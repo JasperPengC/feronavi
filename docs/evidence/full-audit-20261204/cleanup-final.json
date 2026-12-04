@@ -1,0 +1,24 @@
+{
+  "completedAt": "2026-12-04T18:37:14.573Z",
+  "removedContainer": "feronavi-full-audit-20261204-87bec8",
+  "destroyedDatabases": [
+    "feronavi_test_067f761f43f1494dba3dc8fcb2804ccc"
+  ],
+  "removedPaths": [
+    ".cache/full-audit-20261204/candidate-tree",
+    ".cache/full-audit-20261204/state.json",
+    ".cache/full-audit-20261204/minimal-store",
+    ".cache/full-audit-20261204/container-os-inputs",
+    ".cache/full-audit-20261204/trivy-db-20a07345cdd0f4e59dbd79c2a042620118d3a092bad7cab708457d290afe275c.tar.gz",
+    "/tmp/feronavi-full-audit-linux-waqwjj"
+  ],
+  "auditDatabaseProcessesRemaining": 0,
+  "remainingAuditContainers": [],
+  "userContainersPreserved": true,
+  "unexpectedRemoved": [],
+  "retained": "脱敏原始日志/JSON、扫描工具与漏洞库缓存、候选应用镜像及本地证据；没有删除其他容器或工作区。",
+  "removedVolumes": [
+    "034623a76b30ae717175754091c5d223ae40cc409e4fa3ab2a4652a9664efd6f"
+  ],
+  "volumeOwnershipEvidence": "cleanup-volume-events.json"
+}

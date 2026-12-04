@@ -72,7 +72,12 @@ try {
   check("处理进展真实写入库", upd.n === 1);
   await page.screenshot({ path: "/tmp/issues-page.png" });
   await detailDrawer.locator(".wi-drawer__progress .md-timeline li").filter({ hasText: SUMMARY }).getByRole("button", { name: "删除", exact: true }).click();
-  await page.waitForTimeout(1000);
+  const deleteDialog = page.getByRole("dialog", { name: "确认删除这条进展记录？删除后不可恢复。", exact: true });
+  await deleteDialog.waitFor();
+  const [beforeConfirm] = await sql`select count(*)::int as n from work_item_progress_update where work_item_id = ${createdId} and summary = ${SUMMARY}`;
+  check("删除进展需要确认且确认前记录保留", await detailDrawer.getByText(SUMMARY, { exact: true }).count() === 1 && beforeConfirm.n === 1);
+  await deleteDialog.getByRole("button", { name: "确认", exact: true }).click();
+  await detailDrawer.getByText(SUMMARY, { exact: true }).waitFor({ state: "hidden" });
   check("删除后处理进展消失", !(await detailDrawer.innerText()).includes(SUMMARY));
   const [removed] = await sql`select count(*)::int as n from work_item_progress_update where work_item_id = ${createdId} and summary = ${SUMMARY}`;
   check("删除进展同步写回数据库", removed.n === 0);

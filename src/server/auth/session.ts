@@ -89,7 +89,9 @@ export async function verifySession(token: string): Promise<SessionRow | null> {
   }
 
   // 节流更新 last_seen_at：每 5 分钟一次就够，避免每个请求都写库
-  void touchLastSeen(row.id);
+  void touchLastSeen(row.id).catch(() => {
+    console.warn("[session] 更新会话活跃时间失败");
+  });
   await cacheSet(token, { memberId: row.memberId, expiresAt: row.expiresAt });
   return row;
 }

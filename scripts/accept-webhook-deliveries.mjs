@@ -35,17 +35,18 @@ try {
     values (${endpointId}, 'work_item.created', ${sql.json({ workItemKey: `ACC-${stamp}` })}, 'DEAD', 5, 500, 'connection refused')`;
   await page.goto(`${BASE}/settings/integrations`, { waitUntil: "domcontentloaded" }); await page.waitForTimeout(2600);
   await page.getByRole("tab", { name: "消息与 Webhook", exact: true }).click();
-  const section = page.locator(".settings-section", { hasText: "集成（Webhook 出站）" });
+  const section = page.locator(".settings-section").filter({ has: page.getByRole("heading", { name: "Webhook", exact: true }) });
   await section.scrollIntoViewIfNeeded();
   const row = section.locator(".settings-record-list > li", { hasText: NAME });
   check("设置页列出该端点", (await row.count()) === 1);
   await row.getByRole("button", { name: "投递记录" }).click();
-  await page.waitForTimeout(1000);
-  const text = await row.innerText();
+  const deliveries = row.getByRole("region", { name: "投递记录", exact: true });
+  await deliveries.getByText("已死信", { exact: true }).waitFor({ state: "visible", timeout: 1000 });
+  const text = await deliveries.innerText();
   check("投递记录显示「已死信」", text.includes("已死信"), text.replace(/\n/g, " | "));
   check("显示尝试次数 5", text.includes("尝试 5 次"));
   check("显示响应码 500", text.includes("响应 500"));
-  check("死信记录出现「重放」按钮", (await row.getByRole("button", { name: "重放" }).count()) === 1);
+  check("死信记录出现「重放」按钮", (await deliveries.getByRole("button", { name: "重放", exact: true }).count()) === 1);
   await page.screenshot({ path: "/tmp/webhook-deliveries.png" });
 } finally {
   if (endpointId) await sql`delete from webhook_endpoint where id = ${endpointId}`;

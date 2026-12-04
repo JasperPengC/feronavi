@@ -13,7 +13,11 @@ const PAGES = [
   ["issues", "/issues", ".metric-grid,.issues-chart-grid,.issues-filterbar,.data-table tbody,.shell-tabbar,.shell-footer,.eyebrow"],
   ["system", "/system", ".sys-kpi-grid,.sys-alert-stack,.sys-all-ok,.sys-groups,.sys-details,.sys-scheduler-summary,.shell-tabbar,.shell-footer,.eyebrow"],
 ];
-if (!existsSync(DIR)) mkdirSync(DIR, { recursive: true });
+if (!UPDATE) {
+  const missing = PAGES.map(([name]) => `${DIR}/${name}.png`).filter(path => !existsSync(path));
+  if (missing.length) throw new Error(`缺少 ${missing.length} 份已审阅视觉基线，不能判为通过：${missing.join(", ")}`);
+}
+if (UPDATE && !existsSync(DIR)) mkdirSync(DIR, { recursive: true });
 const browser = await chromium.launch({ channel: "chrome" });
 const ctx = await browser.newContext({ viewport: { width: 2560, height: 1440 }, colorScheme: "light", reducedMotion: "reduce" });
 const page = await ctx.newPage();
@@ -26,7 +30,7 @@ try {
     await page.addStyleTag({ content: `${masks.split(",").map((s) => s.trim()).filter(Boolean).join(",")} { visibility: hidden !important; }` });
     const shot = await page.screenshot();
     const baseline = `${DIR}/${name}.png`;
-    if (UPDATE || !existsSync(baseline)) { writeFileSync(baseline, shot); console.log(`  ✓ ${name} 2560 基线已生成`); continue; }
+    if (UPDATE) { writeFileSync(baseline, shot); console.log(`  ✓ ${name} 2560 基线已生成`); continue; }
     const a = PNG.sync.read(readFileSync(baseline)); const b = PNG.sync.read(Buffer.from(shot));
     if (a.width !== b.width || a.height !== b.height) { failures.push(name); continue; }
     const diff = new PNG({ width: a.width, height: a.height });

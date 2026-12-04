@@ -71,8 +71,9 @@ try {
   await secondRow.getByRole("button", { name: "删除", exact: true }).click();
   await page.waitForTimeout(300);
   const stillThere = await sql`select count(*)::int as n from ai_provider_config where id = ${created[1]}`;
-  check("危险操作第一次点击只进入确认态（不删除）", stillThere[0].n === 1 && (await secondRow.innerText()).includes("确认删除"));
-  await secondRow.getByRole("button", { name: "确认删除？", exact: true }).click();
+  const confirmation = page.getByRole("dialog");
+  check("危险操作第一次点击打开确认弹窗（不删除）", stillThere[0].n === 1 && await confirmation.isVisible());
+  await confirmation.getByRole("button", { name: "确认", exact: true }).click();
   await page.waitForTimeout(900);
   const left = await sql`select count(*)::int as n from ai_provider_config where id = ${created[1]}`;
   check("UI 确认后删除真实生效", left[0].n === 0);

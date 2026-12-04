@@ -32,7 +32,9 @@ try {
   const link = (await pageA.getByTestId("invite-link").innerText()).trim();
   check("界面生成邀请并展示一次性链接", /\/invite\/[A-Za-z0-9_-]{20,}/.test(link), link.slice(0, 60));
   check("未配 SMTP 时提示直接复制链接", (await pageA.getByText(/未配置 SMTP/).count()) > 0);
-  await pageA.locator(".ui-drawer-body").getByRole("button", { name: "关闭", exact: true }).click();
+  const inviteDialog = pageA.getByRole("dialog", { name: "邀请成员", exact: true });
+  await inviteDialog.locator(".ui-modal-body").getByRole("button", { name: "关闭", exact: true }).click();
+  await inviteDialog.waitFor({ state: "hidden" });
 
   const ctxB = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: "light" });
   const pageB = await ctxB.newPage();

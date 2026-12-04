@@ -191,7 +191,7 @@ try {
   ok("P5 未配 SMTP：forgot 明确未启用", forgotOffBody.ok === false && forgotOffBody.enabled === false, JSON.stringify(forgotOffBody));
 
   // ── P6：配了（假）SMTP → 三条链路真的投递 ──
-  await settingService.putSettings({ "smtp.host": "127.0.0.1", "smtp.port": smtp.port, "smtp.from": "feronavi@test.local" });
+  await settingService.putSettings({ "smtp.host": "127.0.0.1", "smtp.port": smtp.port, "smtp.from": "feronavi@test.local", "mcp.publicUrl": `${BASE}/mcp` });
   // D1 配置能读出来（密码解密）
   const cfg = await mailService.loadMailConfig();
   ok("P6 配置读取含解密后的密码", cfg?.password === "super-secret-pw-123");
@@ -283,7 +283,7 @@ try {
   await db.delete(notification); await db.delete(subscription);
   await db.delete(timeLog); await db.delete(workItemCollaborator); await db.delete(workItemRelation);
   await db.delete(memberPreference); await db.delete(passwordResetToken);
-  await db.delete(setting).where(inArray(setting.key, ["smtp.host", "smtp.port", "smtp.password", "smtp.from", "smtp.user"]));
+  await db.delete(setting).where(inArray(setting.key, ["smtp.host", "smtp.port", "smtp.password", "smtp.from", "smtp.user", "mcp.publicUrl"]));
   await db.delete(comment);
   await db.delete(workItem).where(eq(workItem.projectId, pid));
   await db.delete(project).where(eq(project.key, KEY));

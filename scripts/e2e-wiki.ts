@@ -114,6 +114,10 @@ try {
 
   // ── 软删改写 slug ──
   const beforeSlug = pub!.slug;
+  let parentDeleteBlocked = false;
+  try { await wiki.deletePage(admin, pub!.id); } catch (e) { parentDeleteBlocked = (e as { code?: string }).code === "VALIDATION"; }
+  ok("有子内容时不能单独删除父页面", parentDeleteBlocked);
+  await wiki.deletePage(admin, child!.id);
   await wiki.deletePage(admin, pub!.id);
   ok("软删后列表不含", !(await wiki.listPages(admin, pid)).some((p) => p.id === pub!.id));
   const deletedRow = await sql<{ slug: string }[]>`select slug from page where id = ${pub!.id}`;

@@ -1,0 +1,12 @@
+{
+  "manifestDigest": "sha256:834f684873c5ab385a7aba63427766e89e1c0208cc077444542c28d60e130f61",
+  "layer": {
+    "mediaType": "application/vnd.aquasec.trivy.db.layer.v1.tar+gzip",
+    "digest": "sha256:20a07345cdd0f4e59dbd79c2a042620118d3a092bad7cab708457d290afe275c",
+    "size": 149839062,
+    "annotations": {
+      "org.opencontainers.image.title": "db.tar.gz"
+    }
+  },
+  "downloadStarted": "2026-12-04T17:13:28.591Z"
+}

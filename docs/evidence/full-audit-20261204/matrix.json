@@ -1,0 +1,2580 @@
+{
+  "source": {
+    "baseline": "c887238f1adb223e2428d95ffd68974b242b17b2",
+    "branch": "feat/cli-0.4.1",
+    "clientReportDate": "2026-12-04",
+    "timezone": "Asia/Shanghai"
+  },
+  "unit": {
+    "log": "unit-coverage-final3.log",
+    "files": 275,
+    "tests": 2363,
+    "passed": true,
+    "coverage": {
+      "statements": 44.36,
+      "branches": 46.01,
+      "functions": 42.77,
+      "lines": 45.53
+    }
+  },
+  "groups": {
+    "server": {
+      "eligible": 179,
+      "counts": {
+        "passed": 179
+      },
+      "results": [
+        {
+          "name": "scripts/check-db-constraints.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 31445,
+          "log": ".cache/full-audit-20261204/server-scripts_check-db-constraints.ts.log"
+        },
+        {
+          "name": "scripts/check-pdf-report.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 21028,
+          "log": ".cache/full-audit-20261204/server-check-pdf-reportts-final-scripts_check-pdf-report.ts.log"
+        },
+        {
+          "name": "scripts/e2e-2fa.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 39057,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-2fa.ts.log"
+        },
+        {
+          "name": "scripts/e2e-activity-coverage.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 30497,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-activity-coverage.ts.log"
+        },
+        {
+          "name": "scripts/e2e-activity-export.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 24078,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-activity-export.ts.log"
+        },
+        {
+          "name": "scripts/e2e-ai-config.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 13606,
+          "log": ".cache/full-audit-20261204/server-e2e-ai-configts-final-scripts_e2e-ai-config.ts.log"
+        },
+        {
+          "name": "scripts/e2e-ai-embedding-change.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 45362,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-ai-embedding-change.ts.log"
+        },
+        {
+          "name": "scripts/e2e-ai-usage-adversarial.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 31451,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-ai-usage-adversarial.ts.log"
+        },
+        {
+          "name": "scripts/e2e-ai-usage-recovery.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 71550,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-ai-usage-recovery.ts.log"
+        },
+        {
+          "name": "scripts/e2e-ai-usage.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 25308,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-ai-usage.ts.log"
+        },
+        {
+          "name": "scripts/e2e-ai.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 31229,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-ai.ts.log"
+        },
+        {
+          "name": "scripts/e2e-announcement-visibility.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 24581,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-announcement-visibility.ts.log"
+        },
+        {
+          "name": "scripts/e2e-announcements.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 24438,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-announcements.ts.log"
+        },
+        {
+          "name": "scripts/e2e-approval-import-safety.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 20285,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-approval-import-safety.ts.log"
+        },
+        {
+          "name": "scripts/e2e-assistant-artifacts.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 23082,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-assistant-artifacts.ts.log"
+        },
+        {
+          "name": "scripts/e2e-assistant-business-workflows.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 122609,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-assistant-business-workflows.ts.log"
+        },
+        {
+          "name": "scripts/e2e-assistant-business.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 35041,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-assistant-business.ts.log"
+        },
+        {
+          "name": "scripts/e2e-assistant-closure-more.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 49736,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-assistant-closure-more.ts.log"
+        },
+        {
+          "name": "scripts/e2e-assistant-closure.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 33941,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-assistant-closure.ts.log"
+        },
+        {
+          "name": "scripts/e2e-assistant-code-mode.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 31789,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-assistant-code-mode.ts.log"
+        },
+        {
+          "name": "scripts/e2e-assistant-external-action.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 31224,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-assistant-external-action.ts.log"
+        },
+        {
+          "name": "scripts/e2e-assistant-full-scopes.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 34687,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-assistant-full-scopes.ts.log"
+        },
+        {
+          "name": "scripts/e2e-assistant-quality-read.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 50381,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-assistant-quality-read.ts.log"
+        },
+        {
+          "name": "scripts/e2e-assistant-scope-negative-review.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 35447,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-assistant-scope-negative-review.ts.log"
+        },
+        {
+          "name": "scripts/e2e-async-export.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 19172,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-async-export.ts.log"
+        },
+        {
+          "name": "scripts/e2e-attachments.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 25190,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-attachments.ts.log"
+        },
+        {
+          "name": "scripts/e2e-audit-batch2.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 28832,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-audit-batch2.ts.log"
+        },
+        {
+          "name": "scripts/e2e-audit-export.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 26757,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-audit-export.ts.log"
+        },
+        {
+          "name": "scripts/e2e-audit-security.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 22628,
+          "log": ".cache/full-audit-20261204/server-e2e-audit-securityts-final-scripts_e2e-audit-security.ts.log"
+        },
+        {
+          "name": "scripts/e2e-audit-sessions.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 45380,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-audit-sessions.ts.log"
+        },
+        {
+          "name": "scripts/e2e-audit.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 27283,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-audit.ts.log"
+        },
+        {
+          "name": "scripts/e2e-auth.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 32437,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-auth.ts.log"
+        },
+        {
+          "name": "scripts/e2e-automation-recovery.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 107275,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-automation-recovery.ts.log"
+        },
+        {
+          "name": "scripts/e2e-batch.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 37865,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-batch.ts.log"
+        },
+        {
+          "name": "scripts/e2e-business-remediation.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 98565,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-business-remediation.ts.log"
+        },
+        {
+          "name": "scripts/e2e-changelog.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 28226,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-changelog.ts.log"
+        },
+        {
+          "name": "scripts/e2e-cli.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 100260,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-cli.ts.log"
+        },
+        {
+          "name": "scripts/e2e-code-mode-faults.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 67074,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-code-mode-faults.ts.log"
+        },
+        {
+          "name": "scripts/e2e-code-mode-permissions.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 32545,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-code-mode-permissions.ts.log"
+        },
+        {
+          "name": "scripts/e2e-code-mode-repo.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 16976,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-code-mode-repo.ts.log"
+        },
+        {
+          "name": "scripts/e2e-code-mode-upgrade.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 59625,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-code-mode-upgrade.ts.log"
+        },
+        {
+          "name": "scripts/e2e-code-mode.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 32127,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-code-mode.ts.log"
+        },
+        {
+          "name": "scripts/e2e-collab.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 18980,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-collab.ts.log"
+        },
+        {
+          "name": "scripts/e2e-comments.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 22168,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-comments.ts.log"
+        },
+        {
+          "name": "scripts/e2e-compliance.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 22333,
+          "log": ".cache/full-audit-20261204/server-e2e-compliancets-final-scripts_e2e-compliance.ts.log"
+        },
+        {
+          "name": "scripts/e2e-config-audit.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 29694,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-config-audit.ts.log"
+        },
+        {
+          "name": "scripts/e2e-crdt-page-revisions.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 43418,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-crdt-page-revisions.ts.log"
+        },
+        {
+          "name": "scripts/e2e-custom-fields.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 26517,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-custom-fields.ts.log"
+        },
+        {
+          "name": "scripts/e2e-data-export.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 29501,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-data-export.ts.log"
+        },
+        {
+          "name": "scripts/e2e-db-image.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 339343,
+          "log": ".cache/full-audit-20261204/server-e2e-db-imagets-final-scripts_e2e-db-image.ts.log"
+        },
+        {
+          "name": "scripts/e2e-db-reservation-recovery.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 28000,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-db-reservation-recovery.ts.log"
+        },
+        {
+          "name": "scripts/e2e-department-scope.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 28081,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-department-scope.ts.log"
+        },
+        {
+          "name": "scripts/e2e-dev-activity-ingest.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 27910,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-dev-activity-ingest.ts.log"
+        },
+        {
+          "name": "scripts/e2e-domain-webhook-commit.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 29150,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-domain-webhook-commit.ts.log"
+        },
+        {
+          "name": "scripts/e2e-events-replay-cache.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 37228,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-events-replay-cache.ts.log"
+        },
+        {
+          "name": "scripts/e2e-events-security.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 27845,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-events-security.ts.log"
+        },
+        {
+          "name": "scripts/e2e-events.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 39390,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-events.ts.log"
+        },
+        {
+          "name": "scripts/e2e-export-filters.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 31341,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-export-filters.ts.log"
+        },
+        {
+          "name": "scripts/e2e-export-retention.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 40559,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-export-retention.ts.log"
+        },
+        {
+          "name": "scripts/e2e-feature-flags.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 43163,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-feature-flags.ts.log"
+        },
+        {
+          "name": "scripts/e2e-focus.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 35119,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-focus.ts.log"
+        },
+        {
+          "name": "scripts/e2e-full-export.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 34030,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-full-export.ts.log"
+        },
+        {
+          "name": "scripts/e2e-idea-insight-activity.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 31800,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-idea-insight-activity.ts.log"
+        },
+        {
+          "name": "scripts/e2e-ideas.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 31586,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-ideas.ts.log"
+        },
+        {
+          "name": "scripts/e2e-im-app.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 44332,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-im-app.ts.log"
+        },
+        {
+          "name": "scripts/e2e-im.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 29820,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-im.ts.log"
+        },
+        {
+          "name": "scripts/e2e-import-connection-safety.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 38208,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-import-connection-safety.ts.log"
+        },
+        {
+          "name": "scripts/e2e-import-sources.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 28410,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-import-sources.ts.log"
+        },
+        {
+          "name": "scripts/e2e-import.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 32238,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-import.ts.log"
+        },
+        {
+          "name": "scripts/e2e-insight.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 29667,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-insight.ts.log"
+        },
+        {
+          "name": "scripts/e2e-intake.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 34580,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-intake.ts.log"
+        },
+        {
+          "name": "scripts/e2e-integration-sync-scheduler.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 16470,
+          "log": ".cache/full-audit-20261204/server-e2e-integration-sync-schedulerts-final-scripts_e2e-integration-sync-scheduler.ts.log"
+        },
+        {
+          "name": "scripts/e2e-integration-sync.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 45665,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-integration-sync.ts.log"
+        },
+        {
+          "name": "scripts/e2e-integrations.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 14358,
+          "log": ".cache/full-audit-20261204/server-e2e-integrationsts-final-scripts_e2e-integrations.ts.log"
+        },
+        {
+          "name": "scripts/e2e-invite-maintenance.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 42668,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-invite-maintenance.ts.log"
+        },
+        {
+          "name": "scripts/e2e-invites.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 45194,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-invites.ts.log"
+        },
+        {
+          "name": "scripts/e2e-issue-quick-filters.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 42485,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-issue-quick-filters.ts.log"
+        },
+        {
+          "name": "scripts/e2e-issues-global.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 42574,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-issues-global.ts.log"
+        },
+        {
+          "name": "scripts/e2e-issues.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 37070,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-issues.ts.log"
+        },
+        {
+          "name": "scripts/e2e-jobs.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 31247,
+          "log": ".cache/full-audit-20261204/server-e2e-jobsts-final-scripts_e2e-jobs.ts.log"
+        },
+        {
+          "name": "scripts/e2e-knowledge-ask.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 35861,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-knowledge-ask.ts.log"
+        },
+        {
+          "name": "scripts/e2e-knowledge-generation.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 35521,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-knowledge-generation.ts.log"
+        },
+        {
+          "name": "scripts/e2e-knowledge-query-log.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 28325,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-knowledge-query-log.ts.log"
+        },
+        {
+          "name": "scripts/e2e-knowledge.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 28554,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-knowledge.ts.log"
+        },
+        {
+          "name": "scripts/e2e-ldap-login-limits.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 41405,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-ldap-login-limits.ts.log"
+        },
+        {
+          "name": "scripts/e2e-login-security.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 74908,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-login-security.ts.log"
+        },
+        {
+          "name": "scripts/e2e-mail-perm.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 45793,
+          "log": ".cache/full-audit-20261204/server-e2e-mail-permts-final-scripts_e2e-mail-perm.ts.log"
+        },
+        {
+          "name": "scripts/e2e-mcp-business-config.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 34424,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-mcp-business-config.ts.log"
+        },
+        {
+          "name": "scripts/e2e-mcp-business-workflows.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 62728,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-mcp-business-workflows.ts.log"
+        },
+        {
+          "name": "scripts/e2e-mcp-capabilities.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 44901,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-mcp-capabilities.ts.log"
+        },
+        {
+          "name": "scripts/e2e-mcp-collaboration-extras.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 47441,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-mcp-collaboration-extras.ts.log"
+        },
+        {
+          "name": "scripts/e2e-mcp-content.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 34860,
+          "log": ".cache/full-audit-20261204/server-e2e-mcp-contentts-final-scripts_e2e-mcp-content.ts.log"
+        },
+        {
+          "name": "scripts/e2e-mcp-notify.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 27935,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-mcp-notify.ts.log"
+        },
+        {
+          "name": "scripts/e2e-mcp-operations.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 24288,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-mcp-operations.ts.log"
+        },
+        {
+          "name": "scripts/e2e-mcp-organization.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 38653,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-mcp-organization.ts.log"
+        },
+        {
+          "name": "scripts/e2e-mcp-policy.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 18430,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-mcp-policy.ts.log"
+        },
+        {
+          "name": "scripts/e2e-mcp-project-management.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 19791,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-mcp-project-management.ts.log"
+        },
+        {
+          "name": "scripts/e2e-mcp-project-tools.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 11951,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-mcp-project-tools.ts.log"
+        },
+        {
+          "name": "scripts/e2e-mcp-relations.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 11372,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-mcp-relations.ts.log"
+        },
+        {
+          "name": "scripts/e2e-mcp-work-item-extras.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 31930,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-mcp-work-item-extras.ts.log"
+        },
+        {
+          "name": "scripts/e2e-mcp-work-planning.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 52105,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-mcp-work-planning.ts.log"
+        },
+        {
+          "name": "scripts/e2e-mcp-workflow-closure.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 21747,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-mcp-workflow-closure.ts.log"
+        },
+        {
+          "name": "scripts/e2e-mcp-workspace.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 90411,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-mcp-workspace.ts.log"
+        },
+        {
+          "name": "scripts/e2e-mcp-write.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 32983,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-mcp-write.ts.log"
+        },
+        {
+          "name": "scripts/e2e-mcp.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 21892,
+          "log": ".cache/full-audit-20261204/server-e2e-mcpts-final2-scripts_e2e-mcp.ts.log"
+        },
+        {
+          "name": "scripts/e2e-member.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 23402,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-member.ts.log"
+        },
+        {
+          "name": "scripts/e2e-migration-lock.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 75144,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-migration-lock.ts.log"
+        },
+        {
+          "name": "scripts/e2e-milestone-detail.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 27282,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-milestone-detail.ts.log"
+        },
+        {
+          "name": "scripts/e2e-operations-health.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 27739,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-operations-health.ts.log"
+        },
+        {
+          "name": "scripts/e2e-operations-restore.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 43876,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-operations-restore.ts.log"
+        },
+        {
+          "name": "scripts/e2e-org-structure.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 33039,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-org-structure.ts.log"
+        },
+        {
+          "name": "scripts/e2e-organization.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 18013,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-organization.ts.log"
+        },
+        {
+          "name": "scripts/e2e-page-permission-race.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 15244,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-page-permission-race.ts.log"
+        },
+        {
+          "name": "scripts/e2e-phase2.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 21595,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-phase2.ts.log"
+        },
+        {
+          "name": "scripts/e2e-plan-archive-links.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 20770,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-plan-archive-links.ts.log"
+        },
+        {
+          "name": "scripts/e2e-plan-auth.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 22666,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-plan-auth.ts.log"
+        },
+        {
+          "name": "scripts/e2e-plan-lifecycle.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 33285,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-plan-lifecycle.ts.log"
+        },
+        {
+          "name": "scripts/e2e-plan-upgrade.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 25278,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-plan-upgrade.ts.log"
+        },
+        {
+          "name": "scripts/e2e-planning-capacity.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 25293,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-planning-capacity.ts.log"
+        },
+        {
+          "name": "scripts/e2e-planning-lifecycle.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 48612,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-planning-lifecycle.ts.log"
+        },
+        {
+          "name": "scripts/e2e-planning.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 37180,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-planning.ts.log"
+        },
+        {
+          "name": "scripts/e2e-portfolios.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 76526,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-portfolios.ts.log"
+        },
+        {
+          "name": "scripts/e2e-presence-recovery.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 98033,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-presence-recovery.ts.log"
+        },
+        {
+          "name": "scripts/e2e-presence.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 58325,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-presence.ts.log"
+        },
+        {
+          "name": "scripts/e2e-product-source-upgrade.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 545530,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-product-source-upgrade.ts.log"
+        },
+        {
+          "name": "scripts/e2e-project-department.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 36791,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-project-department.ts.log"
+        },
+        {
+          "name": "scripts/e2e-project-field-activity.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 35503,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-project-field-activity.ts.log"
+        },
+        {
+          "name": "scripts/e2e-project-members.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 93122,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-project-members.ts.log"
+        },
+        {
+          "name": "scripts/e2e-project-templates.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 95008,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-project-templates.ts.log"
+        },
+        {
+          "name": "scripts/e2e-project.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 63264,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-project.ts.log"
+        },
+        {
+          "name": "scripts/e2e-rag-conversation-protocol.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 31241,
+          "log": ".cache/full-audit-20261204/server-e2e-rag-conversation-protocolts-final-scripts_e2e-rag-conversation-protocol.ts.log"
+        },
+        {
+          "name": "scripts/e2e-rag-conversation-restore.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 116775,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-rag-conversation-restore.ts.log"
+        },
+        {
+          "name": "scripts/e2e-rag-conversations.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 63000,
+          "log": ".cache/full-audit-20261204/server-e2e-rag-conversationsts-final2-scripts_e2e-rag-conversations.ts.log"
+        },
+        {
+          "name": "scripts/e2e-rag-protocol.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 43570,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-rag-protocol.ts.log"
+        },
+        {
+          "name": "scripts/e2e-rag.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 54040,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-rag.ts.log"
+        },
+        {
+          "name": "scripts/e2e-release-team-handoff.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 73964,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-release-team-handoff.ts.log"
+        },
+        {
+          "name": "scripts/e2e-resource-events.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 25161,
+          "log": ".cache/full-audit-20261204/server-e2e-resource-eventsts-scripts_e2e-resource-events.ts.log"
+        },
+        {
+          "name": "scripts/e2e-retention-settings.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 40549,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-retention-settings.ts.log"
+        },
+        {
+          "name": "scripts/e2e-retention.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 42998,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-retention.ts.log"
+        },
+        {
+          "name": "scripts/e2e-saved-views.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 40882,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-saved-views.ts.log"
+        },
+        {
+          "name": "scripts/e2e-scoped-rbac.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 38101,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-scoped-rbac.ts.log"
+        },
+        {
+          "name": "scripts/e2e-search.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 53137,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-search.ts.log"
+        },
+        {
+          "name": "scripts/e2e-settings-null.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 44841,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-settings-null.ts.log"
+        },
+        {
+          "name": "scripts/e2e-setup.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 81694,
+          "log": ".cache/full-audit-20261204/server-e2e-setupts-final-scripts_e2e-setup.ts.log"
+        },
+        {
+          "name": "scripts/e2e-spa.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 15355,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-spa.ts.log"
+        },
+        {
+          "name": "scripts/e2e-sso-login.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 38848,
+          "log": ".cache/full-audit-20261204/server-e2e-sso-logints-final-scripts_e2e-sso-login.ts.log"
+        },
+        {
+          "name": "scripts/e2e-sso.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 35218,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-sso.ts.log"
+        },
+        {
+          "name": "scripts/e2e-system-backup-admin-gate.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 36225,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-system-backup-admin-gate.ts.log"
+        },
+        {
+          "name": "scripts/e2e-system-backup-api.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 50376,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-system-backup-api.ts.log"
+        },
+        {
+          "name": "scripts/e2e-system-backup-export.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 36719,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-system-backup-export.ts.log"
+        },
+        {
+          "name": "scripts/e2e-system-backup-full.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 91821,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-system-backup-full.ts.log"
+        },
+        {
+          "name": "scripts/e2e-system-backup-registry.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 37007,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-system-backup-registry.ts.log"
+        },
+        {
+          "name": "scripts/e2e-system-backup.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 200843,
+          "log": ".cache/full-audit-20261204/server-e2e-system-backupts-final2-scripts_e2e-system-backup.ts.log"
+        },
+        {
+          "name": "scripts/e2e-system-ops.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 32310,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-system-ops.ts.log"
+        },
+        {
+          "name": "scripts/e2e-system-restore-attachments.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 36139,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-system-restore-attachments.ts.log"
+        },
+        {
+          "name": "scripts/e2e-system-restore-data.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 47437,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-system-restore-data.ts.log"
+        },
+        {
+          "name": "scripts/e2e-system-restore-preflight.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 29155,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-system-restore-preflight.ts.log"
+        },
+        {
+          "name": "scripts/e2e-table.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 24894,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-table.ts.log"
+        },
+        {
+          "name": "scripts/e2e-teams.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 36191,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-teams.ts.log"
+        },
+        {
+          "name": "scripts/e2e-transfer-watchers.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 26452,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-transfer-watchers.ts.log"
+        },
+        {
+          "name": "scripts/e2e-unified-assistant.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 30733,
+          "log": ".cache/full-audit-20261204/server-e2e-unified-assistantts-final-scripts_e2e-unified-assistant.ts.log"
+        },
+        {
+          "name": "scripts/e2e-upgrade-restore-rehearsal.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 85405,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-upgrade-restore-rehearsal.ts.log"
+        },
+        {
+          "name": "scripts/e2e-upgrade.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 44324,
+          "log": ".cache/full-audit-20261204/server-e2e-upgradets-final-scripts_e2e-upgrade.ts.log"
+        },
+        {
+          "name": "scripts/e2e-webhook-recovery.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 26899,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-webhook-recovery.ts.log"
+        },
+        {
+          "name": "scripts/e2e-webhook-retry-scheduler.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 26870,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-webhook-retry-scheduler.ts.log"
+        },
+        {
+          "name": "scripts/e2e-webhooks.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 40160,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-webhooks.ts.log"
+        },
+        {
+          "name": "scripts/e2e-wiki.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 22236,
+          "log": ".cache/full-audit-20261204/server-e2e-wikits-final-scripts_e2e-wiki.ts.log"
+        },
+        {
+          "name": "scripts/e2e-work-item-links.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 23039,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-work-item-links.ts.log"
+        },
+        {
+          "name": "scripts/e2e-work-item.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 22451,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-work-item.ts.log"
+        },
+        {
+          "name": "scripts/e2e-workbench-cross.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 23961,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-workbench-cross.ts.log"
+        },
+        {
+          "name": "scripts/e2e-worker-crash.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 23917,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-worker-crash.ts.log"
+        },
+        {
+          "name": "scripts/e2e-workflow-activity.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 27925,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-workflow-activity.ts.log"
+        },
+        {
+          "name": "scripts/e2e-workflow-config.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 25240,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-workflow-config.ts.log"
+        },
+        {
+          "name": "scripts/e2e-workflow.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 18317,
+          "log": ".cache/full-audit-20261204/server-e2e-workflowts-final-scripts_e2e-workflow.ts.log"
+        },
+        {
+          "name": "scripts/e2e-workspace-events.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 33030,
+          "log": ".cache/full-audit-20261204/server-scripts_e2e-workspace-events.ts.log"
+        },
+        {
+          "name": "scripts/e2e-xlsx-import.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 17873,
+          "log": ".cache/full-audit-20261204/server-e2e-xlsx-importts-final-scripts_e2e-xlsx-import.ts.log"
+        },
+        {
+          "name": "scripts/run-proxy-suite.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 20948,
+          "log": ".cache/full-audit-20261204/server-scripts_run-proxy-suite.ts.log"
+        },
+        {
+          "name": "scripts/verify-cascade.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 25774,
+          "log": ".cache/full-audit-20261204/server-scripts_verify-cascade.ts.log"
+        },
+        {
+          "name": "scripts/verify-fixes.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 18189,
+          "log": ".cache/full-audit-20261204/server-scripts_verify-fixes.ts.log"
+        }
+      ]
+    },
+    "browser": {
+      "eligible": 106,
+      "counts": {
+        "passed": 106
+      },
+      "results": [
+        {
+          "name": "scripts/accept-a11y.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 166173,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-a11y.mjs.log"
+        },
+        {
+          "name": "scripts/accept-action-errors.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 50796,
+          "log": ".cache/full-audit-20261204/browser-accept-action-errorsmjs-final-scripts_accept-action-errors.mjs.log"
+        },
+        {
+          "name": "scripts/accept-activity-export.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 84077,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-activity-export.mjs.log"
+        },
+        {
+          "name": "scripts/accept-ai.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 60392,
+          "log": ".cache/full-audit-20261204/browser-accept-aimjs-final-scripts_accept-ai.mjs.log"
+        },
+        {
+          "name": "scripts/accept-approval.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 60953,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-approval.mjs.log"
+        },
+        {
+          "name": "scripts/accept-async-export.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 69635,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-async-export.mjs.log"
+        },
+        {
+          "name": "scripts/accept-automation-sla.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 75461,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-automation-sla.mjs.log"
+        },
+        {
+          "name": "scripts/accept-backup-restore.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 74341,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-backup-restore.mjs.log"
+        },
+        {
+          "name": "scripts/accept-board-pagination.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 71123,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-board-pagination.mjs.log"
+        },
+        {
+          "name": "scripts/accept-changelog.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 39801,
+          "log": ".cache/full-audit-20261204/browser-accept-changelogmjs-final-scripts_accept-changelog.mjs.log"
+        },
+        {
+          "name": "scripts/accept-code-mode.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 78657,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-code-mode.mjs.log"
+        },
+        {
+          "name": "scripts/accept-config-audit.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 73234,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-config-audit.mjs.log"
+        },
+        {
+          "name": "scripts/accept-crdt-browser.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 79641,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-crdt-browser.ts.log"
+        },
+        {
+          "name": "scripts/accept-cross-browser.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 131304,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-cross-browser.mjs.log"
+        },
+        {
+          "name": "scripts/accept-department-scope.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 72528,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-department-scope.mjs.log"
+        },
+        {
+          "name": "scripts/accept-design-baseline.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 49084,
+          "log": ".cache/full-audit-20261204/browser-accept-design-baselinemjs-final-scripts_accept-design-baseline.mjs.log"
+        },
+        {
+          "name": "scripts/accept-desktop-interactions.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 156801,
+          "log": ".cache/full-audit-20261204/browser-accept-desktop-interactions-scripts_accept-desktop-interactions.mjs.log"
+        },
+        {
+          "name": "scripts/accept-desktop-layout.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 102697,
+          "log": ".cache/full-audit-20261204/browser-accept-desktop-layoutmjs-final-scripts_accept-desktop-layout.mjs.log"
+        },
+        {
+          "name": "scripts/accept-empty-states.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 75041,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-empty-states.mjs.log"
+        },
+        {
+          "name": "scripts/accept-export-retention.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 76092,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-export-retention.mjs.log"
+        },
+        {
+          "name": "scripts/accept-export.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 57866,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-export.mjs.log"
+        },
+        {
+          "name": "scripts/accept-feature-flags.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 82013,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-feature-flags.mjs.log"
+        },
+        {
+          "name": "scripts/accept-fields-tree.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 96016,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-fields-tree.mjs.log"
+        },
+        {
+          "name": "scripts/accept-form-actions.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 97104,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-form-actions.mjs.log"
+        },
+        {
+          "name": "scripts/accept-forms.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 138708,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-forms.mjs.log"
+        },
+        {
+          "name": "scripts/accept-functional-closure.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 47144,
+          "log": ".cache/full-audit-20261204/browser-accept-functional-closuremjs-final-scripts_accept-functional-closure.mjs.log"
+        },
+        {
+          "name": "scripts/accept-idea-insight-activity.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 96788,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-idea-insight-activity.mjs.log"
+        },
+        {
+          "name": "scripts/accept-im.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 40702,
+          "log": ".cache/full-audit-20261204/browser-accept-immjs-final2-scripts_accept-im.mjs.log"
+        },
+        {
+          "name": "scripts/accept-import-activity.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 96782,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-import-activity.mjs.log"
+        },
+        {
+          "name": "scripts/accept-insight-dashboard.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 101329,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-insight-dashboard.mjs.log"
+        },
+        {
+          "name": "scripts/accept-install-e2e.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 40679,
+          "log": ".cache/full-audit-20261204/browser-accept-install-e2emjs-final-scripts_accept-install-e2e.mjs.log"
+        },
+        {
+          "name": "scripts/accept-intake-activity.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 82009,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-intake-activity.mjs.log"
+        },
+        {
+          "name": "scripts/accept-integration-sync.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 84639,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-integration-sync.mjs.log"
+        },
+        {
+          "name": "scripts/accept-integrations.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 185896,
+          "log": ".cache/full-audit-20261204/browser-accept-integrations-scripts_accept-integrations.mjs.log"
+        },
+        {
+          "name": "scripts/accept-invites.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 174600,
+          "log": ".cache/full-audit-20261204/browser-accept-invites-scripts_accept-invites.mjs.log"
+        },
+        {
+          "name": "scripts/accept-issue-filters.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 55693,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-issue-filters.mjs.log"
+        },
+        {
+          "name": "scripts/accept-issues-global.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 37581,
+          "log": ".cache/full-audit-20261204/browser-accept-issues-globalmjs-final2-scripts_accept-issues-global.mjs.log"
+        },
+        {
+          "name": "scripts/accept-issues.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 121502,
+          "log": ".cache/full-audit-20261204/browser-accept-issuesmjs-scripts_accept-issues.mjs.log"
+        },
+        {
+          "name": "scripts/accept-jobs.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 60600,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-jobs.mjs.log"
+        },
+        {
+          "name": "scripts/accept-keyboard-a11y.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 64691,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-keyboard-a11y.mjs.log"
+        },
+        {
+          "name": "scripts/accept-knowledge-log.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 54511,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-knowledge-log.mjs.log"
+        },
+        {
+          "name": "scripts/accept-layout-audit.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 90240,
+          "log": ".cache/full-audit-20261204/browser-accept-layout-auditmjs-final-scripts_accept-layout-audit.mjs.log"
+        },
+        {
+          "name": "scripts/accept-link-semantics.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 51617,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-link-semantics.mjs.log"
+        },
+        {
+          "name": "scripts/accept-login-brand.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 128437,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-login-brand.mjs.log"
+        },
+        {
+          "name": "scripts/accept-mcp-npx.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 46194,
+          "log": ".cache/full-audit-20261204/browser-accept-mcp-npxmjs-final-scripts_accept-mcp-npx.mjs.log"
+        },
+        {
+          "name": "scripts/accept-mcp-policy.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 39678,
+          "log": ".cache/full-audit-20261204/browser-accept-mcp-policymjs-final-scripts_accept-mcp-policy.mjs.log"
+        },
+        {
+          "name": "scripts/accept-member-permissions.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 138414,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-member-permissions.mjs.log"
+        },
+        {
+          "name": "scripts/accept-members-directory.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 111993,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-members-directory.mjs.log"
+        },
+        {
+          "name": "scripts/accept-migrations.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 126583,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-migrations.mjs.log"
+        },
+        {
+          "name": "scripts/accept-milestone-detail.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 119184,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-milestone-detail.mjs.log"
+        },
+        {
+          "name": "scripts/accept-mobile-layout.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 87847,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-mobile-layout.mjs.log"
+        },
+        {
+          "name": "scripts/accept-notifications.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 106136,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-notifications.mjs.log"
+        },
+        {
+          "name": "scripts/accept-ops.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 103069,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-ops.mjs.log"
+        },
+        {
+          "name": "scripts/accept-org-brand.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 108629,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-org-brand.mjs.log"
+        },
+        {
+          "name": "scripts/accept-org-chart.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 124778,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-org-chart.mjs.log"
+        },
+        {
+          "name": "scripts/accept-organization.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 133352,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-organization.mjs.log"
+        },
+        {
+          "name": "scripts/accept-page-sections.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 137751,
+          "log": ".cache/full-audit-20261204/browser-accept-page-sectionsmjs-final-scripts_accept-page-sections.mjs.log"
+        },
+        {
+          "name": "scripts/accept-planning-capacity-wip.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 86043,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-planning-capacity-wip.mjs.log"
+        },
+        {
+          "name": "scripts/accept-planning-lifecycle.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 41525,
+          "log": ".cache/full-audit-20261204/browser-accept-planning-lifecyclemjs-final3-scripts_accept-planning-lifecycle.mjs.log"
+        },
+        {
+          "name": "scripts/accept-portfolio.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 79626,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-portfolio.mjs.log"
+        },
+        {
+          "name": "scripts/accept-presence.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 32773,
+          "log": ".cache/full-audit-20261204/browser-accept-presencemjs-final2-scripts_accept-presence.mjs.log"
+        },
+        {
+          "name": "scripts/accept-project-cards.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 66624,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-project-cards.mjs.log"
+        },
+        {
+          "name": "scripts/accept-project-department.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 46562,
+          "log": ".cache/full-audit-20261204/browser-accept-project-departmentmjs-final-scripts_accept-project-department.mjs.log"
+        },
+        {
+          "name": "scripts/accept-project-invite.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 75252,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-project-invite.mjs.log"
+        },
+        {
+          "name": "scripts/accept-project-members.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 70165,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-project-members.mjs.log"
+        },
+        {
+          "name": "scripts/accept-project-overview.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 67601,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-project-overview.mjs.log"
+        },
+        {
+          "name": "scripts/accept-project-templates.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 68442,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-project-templates.mjs.log"
+        },
+        {
+          "name": "scripts/accept-pwa.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 39925,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-pwa.mjs.log"
+        },
+        {
+          "name": "scripts/accept-resource-realtime.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 40727,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-resource-realtime.mjs.log"
+        },
+        {
+          "name": "scripts/accept-roles-tree.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 50591,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-roles-tree.mjs.log"
+        },
+        {
+          "name": "scripts/accept-saved-views.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 64541,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-saved-views.mjs.log"
+        },
+        {
+          "name": "scripts/accept-scheduled.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 45048,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-scheduled.mjs.log"
+        },
+        {
+          "name": "scripts/accept-settings-messaging-layout.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 226996,
+          "log": ".cache/full-audit-20261204/browser-accept-settings-messaging-layoutmjs-final-scripts_accept-settings-messaging-layout.mjs.log"
+        },
+        {
+          "name": "scripts/accept-setup-wizard.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 43373,
+          "log": ".cache/full-audit-20261204/browser-accept-setup-wizardmjs-final-scripts_accept-setup-wizard.mjs.log"
+        },
+        {
+          "name": "scripts/accept-shared-confirm.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 97340,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-shared-confirm.mjs.log"
+        },
+        {
+          "name": "scripts/accept-shell-workspace.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 81572,
+          "log": ".cache/full-audit-20261204/browser-accept-shell-workspacemjs-final-scripts_accept-shell-workspace.mjs.log"
+        },
+        {
+          "name": "scripts/accept-sidebar-groups.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 67972,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-sidebar-groups.mjs.log"
+        },
+        {
+          "name": "scripts/accept-smtp.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 52558,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-smtp.mjs.log"
+        },
+        {
+          "name": "scripts/accept-sso-ui.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 51367,
+          "log": ".cache/full-audit-20261204/browser-accept-sso-uimjs-final-scripts_accept-sso-ui.mjs.log"
+        },
+        {
+          "name": "scripts/accept-stress-layout.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 71577,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-stress-layout.mjs.log"
+        },
+        {
+          "name": "scripts/accept-system-backup.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 161433,
+          "log": ".cache/full-audit-20261204/browser-accept-system-backupmjs-final-scripts_accept-system-backup.mjs.log"
+        },
+        {
+          "name": "scripts/accept-system-ops.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 66087,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-system-ops.mjs.log"
+        },
+        {
+          "name": "scripts/accept-table-polish.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 142739,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-table-polish.mjs.log"
+        },
+        {
+          "name": "scripts/accept-table-scroll.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 218976,
+          "log": ".cache/full-audit-20261204/browser-accept-table-scrollmjs-final2-scripts_accept-table-scroll.mjs.log"
+        },
+        {
+          "name": "scripts/accept-teams.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 71347,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-teams.mjs.log"
+        },
+        {
+          "name": "scripts/accept-theme-system.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 77424,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-theme-system.mjs.log"
+        },
+        {
+          "name": "scripts/accept-token-audit.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 93568,
+          "log": ".cache/full-audit-20261204/browser-accept-token-auditmjs-final-scripts_accept-token-audit.mjs.log"
+        },
+        {
+          "name": "scripts/accept-tooltip-layout.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 89831,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-tooltip-layout.mjs.log"
+        },
+        {
+          "name": "scripts/accept-transfer-watchers.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 45464,
+          "log": ".cache/full-audit-20261204/browser-accept-transfer-watchersmjs-final-scripts_accept-transfer-watchers.mjs.log"
+        },
+        {
+          "name": "scripts/accept-ui-states.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 38947,
+          "log": ".cache/full-audit-20261204/browser-accept-ui-statesmjs-final2-scripts_accept-ui-states.mjs.log"
+        },
+        {
+          "name": "scripts/accept-ui.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 292859,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-ui.mjs.log"
+        },
+        {
+          "name": "scripts/accept-webhook-deliveries.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 88871,
+          "log": ".cache/full-audit-20261204/browser-accept-webhook-deliveriesmjs-final-scripts_accept-webhook-deliveries.mjs.log"
+        },
+        {
+          "name": "scripts/accept-work-item-advanced.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 89886,
+          "log": ".cache/full-audit-20261204/browser-accept-work-item-advancedmjs-final-scripts_accept-work-item-advanced.mjs.log"
+        },
+        {
+          "name": "scripts/accept-work-item-drawer.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 49261,
+          "log": ".cache/full-audit-20261204/browser-accept-work-item-drawermjs-final-scripts_accept-work-item-drawer.mjs.log"
+        },
+        {
+          "name": "scripts/accept-workbench-cross.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 41952,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-workbench-cross.mjs.log"
+        },
+        {
+          "name": "scripts/accept-workbench-groups.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 45530,
+          "log": ".cache/full-audit-20261204/browser-accept-workbench-groupsmjs-final-scripts_accept-workbench-groups.mjs.log"
+        },
+        {
+          "name": "scripts/accept-workspace-tabs.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 63832,
+          "log": ".cache/full-audit-20261204/browser-scripts_accept-workspace-tabs.mjs.log"
+        },
+        {
+          "name": "scripts/e2e-multi-instance.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 52776,
+          "log": ".cache/full-audit-20261204/browser-scripts_e2e-multi-instance.ts.log"
+        },
+        {
+          "name": "scripts/run-multi-instance-acceptance.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 39274,
+          "log": ".cache/full-audit-20261204/browser-run-multi-instance-acceptancemjs-final2-scripts_run-multi-instance-acceptance.mjs.log"
+        },
+        {
+          "name": "scripts/verify-density.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 59274,
+          "log": ".cache/full-audit-20261204/browser-verify-densitymjs-final-scripts_verify-density.mjs.log"
+        },
+        {
+          "name": "scripts/verify-i18n-dom.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 50197,
+          "log": ".cache/full-audit-20261204/browser-scripts_verify-i18n-dom.mjs.log"
+        },
+        {
+          "name": "scripts/verify-mcp-package.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 51373,
+          "log": ".cache/full-audit-20261204/browser-scripts_verify-mcp-package.mjs.log"
+        },
+        {
+          "name": "scripts/verify-performance.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 42105,
+          "log": ".cache/full-audit-20261204/browser-scripts_verify-performance.mjs.log"
+        },
+        {
+          "name": "scripts/verify-realtime-capacity.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 38973,
+          "log": ".cache/full-audit-20261204/browser-scripts_verify-realtime-capacity.mjs.log"
+        },
+        {
+          "name": "scripts/verify-row-style.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 39619,
+          "log": ".cache/full-audit-20261204/browser-verify-row-stylemjs-final-scripts_verify-row-style.mjs.log"
+        },
+        {
+          "name": "scripts/verify-structure.mjs",
+          "status": "passed",
+          "exit": 0,
+          "ms": 96500,
+          "log": ".cache/full-audit-20261204/browser-scripts_verify-structure.mjs.log"
+        }
+      ]
+    },
+    "integration": {
+      "eligible": 30,
+      "counts": {
+        "passed": 30
+      },
+      "results": [
+        {
+          "name": "tests/integration/agent-execution.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 58347,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_agent-execution.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/assistant-business.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 29487,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_assistant-business.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/assistant-closure-more.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 34616,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_assistant-closure-more.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/assistant-closure.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 39267,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_assistant-closure.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/authorization-boundaries.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 26822,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_authorization-boundaries.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/bootstrap-integrity.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 17765,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_bootstrap-integrity.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/cli.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 104639,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_cli.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/delivery-evidence.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 143156,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_delivery-evidence.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/document-folders.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 77547,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_document-folders.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/document-links.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 93179,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_document-links.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/domain-integrity.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 104262,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_domain-integrity.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/identity-security.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 53973,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_identity-security.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/job-heartbeat.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 29445,
+          "log": ".cache/full-audit-20261204/integration-job-heartbeatintegrationtestts-final-tests_integration_job-heartbeat.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/job-ownership.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 62672,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_job-ownership.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/member-create.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 54130,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_member-create.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/planning-queries.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 48233,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_planning-queries.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/product-attribution.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 85535,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_product-attribution.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/release-gate.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 81039,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_release-gate.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/requirement-changes.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 83394,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_requirement-changes.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/requirement-history-restore.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 48157,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_requirement-history-restore.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/requirement-history.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 29686,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_requirement-history.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/requirement-terminal.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 54943,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_requirement-terminal.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/runtime.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 194662,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_runtime.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/test-case-library.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 70203,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_test-case-library.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/test-execution.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 90395,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_test-execution.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/transaction-idempotency.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 52821,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_transaction-idempotency.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/work-breakdown.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 24718,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_work-breakdown.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/work-item-list.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 25332,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_work-item-list.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/work-item-progress.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 22249,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_work-item-progress.integration.test.ts.log"
+        },
+        {
+          "name": "tests/integration/workbench-groups.integration.test.ts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 26451,
+          "log": ".cache/full-audit-20261204/integration-tests_integration_workbench-groups.integration.test.ts.log"
+        }
+      ]
+    },
+    "static": {
+      "eligible": 14,
+      "counts": {
+        "passed": 14
+      },
+      "results": [
+        {
+          "name": "client-typecheck",
+          "status": "passed",
+          "exit": 0,
+          "ms": 21818,
+          "log": ".cache/full-audit-20261204/static-final2-client-typecheck.log"
+        },
+        {
+          "name": "server-typecheck",
+          "status": "passed",
+          "exit": 0,
+          "ms": 12459,
+          "log": ".cache/full-audit-20261204/static-final2-server-typecheck.log"
+        },
+        {
+          "name": "lint",
+          "status": "passed",
+          "exit": 0,
+          "ms": 15816,
+          "log": ".cache/full-audit-20261204/static-final2-lint.log"
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "exit": 0,
+          "ms": 1062,
+          "log": ".cache/full-audit-20261204/static-final2-architecture.log"
+        },
+        {
+          "name": "tool-contracts",
+          "status": "passed",
+          "exit": 0,
+          "ms": 6333,
+          "log": ".cache/full-audit-20261204/static-final2-tool-contracts.log"
+        },
+        {
+          "name": "assistant-coverage",
+          "status": "passed",
+          "exit": 0,
+          "ms": 1575,
+          "log": ".cache/full-audit-20261204/static-final2-assistant-coverage.log"
+        },
+        {
+          "name": "i18n",
+          "status": "passed",
+          "exit": 0,
+          "ms": 106,
+          "log": ".cache/full-audit-20261204/static-final2-i18n.log"
+        },
+        {
+          "name": "contrast",
+          "status": "passed",
+          "exit": 0,
+          "ms": 55,
+          "log": ".cache/full-audit-20261204/static-final2-contrast.log"
+        },
+        {
+          "name": "icons",
+          "status": "passed",
+          "exit": 0,
+          "ms": 1047,
+          "log": ".cache/full-audit-20261204/static-final2-icons.log"
+        },
+        {
+          "name": "client-build",
+          "status": "passed",
+          "exit": 0,
+          "ms": 11398,
+          "log": ".cache/full-audit-20261204/static-final2-client-build.log"
+        },
+        {
+          "name": "server-build",
+          "status": "passed",
+          "exit": 0,
+          "ms": 13457,
+          "log": ".cache/full-audit-20261204/static-final2-server-build.log"
+        },
+        {
+          "name": "cli-node24",
+          "status": "passed",
+          "exit": 0,
+          "ms": 1159,
+          "log": ".cache/full-audit-20261204/static-final2-cli-node24.log"
+        },
+        {
+          "name": "cli-node20",
+          "status": "passed",
+          "exit": 0,
+          "ms": 2140,
+          "log": ".cache/full-audit-20261204/static-final2-cli-node20.log"
+        },
+        {
+          "name": "mcp-package",
+          "status": "passed",
+          "exit": 0,
+          "ms": 2151,
+          "log": ".cache/full-audit-20261204/static-final2-mcp-package.log"
+        }
+      ]
+    },
+    "playwright": {
+      "eligible": 1,
+      "counts": {
+        "passed": 1
+      },
+      "results": [
+        {
+          "name": "playwright",
+          "status": "passed",
+          "exit": 0,
+          "ms": 88460,
+          "log": ".cache/full-audit-20261204/playwright-final2-playwright.log"
+        }
+      ]
+    },
+    "perf": {
+      "eligible": 3,
+      "counts": {
+        "passed": 3
+      },
+      "results": [
+        {
+          "name": "perf-load-10m",
+          "status": "passed",
+          "rawStatus": "passed",
+          "exit": 0,
+          "ms": 662309,
+          "log": ".cache/full-audit-20261204/perf-perf-load-10m-final-perf-load-10m.log",
+          "performanceReport": ".cache/performance/load-10m-9APHAQ.json"
+        },
+        {
+          "name": "perf-sse-10m",
+          "status": "passed",
+          "rawStatus": "passed",
+          "exit": 0,
+          "ms": 666263,
+          "log": ".cache/full-audit-20261204/perf-perf-sse-10m.log",
+          "performanceReport": ".cache/performance/sse-1796399560538.json"
+        },
+        {
+          "name": "perf-sustained-20m",
+          "status": "passed",
+          "rawStatus": "passed",
+          "exit": 0,
+          "ms": 1309940,
+          "log": ".cache/full-audit-20261204/perf-perf-sustained-20m.log",
+          "performanceReport": ".cache/performance/soak-96B81K.json"
+        }
+      ]
+    }
+  },
+  "browserExclusions": [
+    {
+      "name": "scripts/accept-db-image.mjs",
+      "reason": "deduplicated: independently accepted exact DB image",
+      "raw": "failed"
+    },
+    {
+      "name": "scripts/accept-deployment.mjs",
+      "reason": "separate candidate-image deployment acceptance",
+      "raw": "failed"
+    },
+    {
+      "name": "scripts/accept-image-upgrade.mjs",
+      "reason": "separate candidate-image upgrade acceptance",
+      "raw": "failed"
+    },
+    {
+      "name": "scripts/accept-ldap-scim.mjs",
+      "reason": "environment blocked: additional LDAP/SCIM image download",
+      "raw": "failed"
+    },
+    {
+      "name": "scripts/accept-linux-browsers.mjs",
+      "reason": "environment blocked: Linux browser image download",
+      "raw": "failed"
+    },
+    {
+      "name": "scripts/accept-ops-db-restore.mjs",
+      "reason": "environment skipped: required explicit OS restore target absent",
+      "raw": "skipped"
+    },
+    {
+      "name": "scripts/accept-published-npx-docker.mjs",
+      "reason": "separate candidate-image acceptance with registry feronavi-mcp@0.2.0",
+      "raw": "failed"
+    },
+    {
+      "name": "scripts/accept-rag-codex.mjs",
+      "reason": "helper-only; no assertions executed",
+      "raw": "passed"
+    },
+    {
+      "name": "scripts/accept-vector-codex.mjs",
+      "reason": "helper-only; no assertions executed",
+      "raw": "passed"
+    },
+    {
+      "name": "scripts/accept-visible-business.mjs",
+      "reason": "not applicable: hard-coded historical instance; isolation guard preserved",
+      "raw": "failed"
+    },
+    {
+      "name": "scripts/accept-visible-codex.mjs",
+      "reason": "helper-only; no assertions executed",
+      "raw": "passed"
+    },
+    {
+      "name": "scripts/accept-visible-rag.mjs",
+      "reason": "not applicable: hard-coded historical instance; isolation guard preserved",
+      "raw": "failed"
+    },
+    {
+      "name": "scripts/accept-visible-vector.mjs",
+      "reason": "not applicable: hard-coded historical instance; isolation guard preserved",
+      "raw": "failed"
+    },
+    {
+      "name": "scripts/accept-visual-routes.mjs",
+      "reason": "blocked: missing reviewed route baselines",
+      "raw": "failed"
+    },
+    {
+      "name": "scripts/accept-visual-wide.mjs",
+      "reason": "blocked: missing reviewed visual baselines; generated references not accepted",
+      "raw": "failed"
+    },
+    {
+      "name": "scripts/accept-visual.mjs",
+      "reason": "blocked: missing reviewed visual baselines; generated references not accepted",
+      "raw": "failed"
+    }
+  ],
+  "external": [
+    {
+      "name": "e2e-code-mode-llm.ts",
+      "reason": "需要真实外部模型及来源实例 runtime-env.json"
+    },
+    {
+      "name": "e2e-mcp-agent.ts",
+      "reason": "需要真实外部 Codex/model 调用"
+    },
+    {
+      "name": "e2e-code-mode-image.ts",
+      "reason": "候选镜像构建后单独执行"
+    }
+  ],
+  "images": [
+    {
+      "name": "image-build-final",
+      "exit": 0,
+      "ms": 46711,
+      "log": ".cache/full-audit-20261204/image-build-final.log"
+    },
+    {
+      "name": "deployment-final",
+      "exit": 0,
+      "ms": 64311,
+      "log": ".cache/full-audit-20261204/deployment-final.log"
+    },
+    {
+      "name": "upgrade-final",
+      "exit": 0,
+      "ms": 116684,
+      "log": ".cache/full-audit-20261204/upgrade-final.log"
+    },
+    {
+      "name": "code-mode-image-final",
+      "exit": 0,
+      "ms": 39088,
+      "log": ".cache/full-audit-20261204/code-mode-image-final.log"
+    },
+    {
+      "name": "published-npx-final",
+      "exit": 0,
+      "ms": 46031,
+      "log": ".cache/full-audit-20261204/published-npx-final.log"
+    },
+    {
+      "name": "os-scan-final",
+      "exit": 0,
+      "ms": 10555,
+      "log": ".cache/full-audit-20261204/os-scan-final.log"
+    }
+  ],
+  "imageIdentities": {
+    "scanner": "aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb",
+    "dbMetadata": {
+      "Version": 2,
+      "NextUpdate": "2026-12-05T13:10:37.24787724Z",
+      "UpdatedAt": "2026-12-04T13:10:37.247877461Z",
+      "DownloadedAt": "2026-12-04T17:35:18.128Z"
+    },
+    "results": [
+      {
+        "name": "application",
+        "image": "feronavi-full-audit-app:0.4.1",
+        "id": "sha256:e7ed5c0516b300875cca171891e6495ee0ff30961fa66306c5255ab9de3d8030",
+        "repoDigests": [],
+        "exit": 0,
+        "status": "scanned"
+      },
+      {
+        "name": "database",
+        "image": "ghcr.io/feronavi/feronavi-db:16-0.2.1",
+        "id": "sha256:2c76913106fe10d166694b77fc1f52ce03f233c9a42db738fb82d863e3b20676",
+        "repoDigests": [
+          "ghcr.io/feronavi/feronavi-db@sha256:692395f69c5fd7c40e87e3d80ec81e08eb4d96767c77cb04a609b98f1066f4f3"
+        ],
+        "exit": 0,
+        "status": "scanned"
+      },
+      {
+        "name": "cache",
+        "image": "ghcr.io/feronavi/feronavi-cache:8-0.1.0",
+        "id": "sha256:1d379bbaf458818c1646161a914e3dc991bb8e5654b30302a5bc9766b8c2a717",
+        "repoDigests": [
+          "ghcr.io/feronavi/feronavi-cache@sha256:40f3fffe8545f67ae5552a9af317e576123e95146e173b5066f36cd1982e16eb"
+        ],
+        "exit": 0,
+        "status": "scanned"
+      }
+    ]
+  }
+}

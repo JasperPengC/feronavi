@@ -25,27 +25,34 @@ try {
   const section = page.locator(".settings-section", { hasText: "SSO / 身份源" });
   await section.scrollIntoViewIfNeeded();
   check("设置页出现「SSO / 身份源」区块", (await section.count()) === 1);
-  await section.getByLabel("Issuer（https）").fill(ISSUER);
-  await section.getByLabel("Client ID").fill(`client-${stamp}`);
-  await section.getByLabel("Client Secret").fill("secret-ui-accept");
-  await section.getByRole("button", { name: "新建身份源" }).click();
-  await page.waitForTimeout(1300);
+  await section.getByRole("button", { name: "新建身份源", exact: true }).click();
+  const create = page.getByRole("dialog", { name: "新建身份源", exact: true });
+  await create.getByLabel("Issuer（https）", { exact: true }).fill(ISSUER);
+  await create.getByLabel("Client ID", { exact: true }).fill(`client-${stamp}`);
+  await create.getByLabel("Client Secret", { exact: true }).fill("secret-ui-accept");
+  await create.getByRole("button", { name: "新建身份源", exact: true }).click();
+  await create.waitFor({ state: "hidden" });
+  await section.locator(".settings-record-list li", { hasText: `client-${stamp}` }).waitFor({ state: "visible" });
   check("新建后提示并出现在列表", (await page.getByText("身份源已保存").count()) > 0
     && (await section.locator(".settings-record-list li", { hasText: `client-${stamp}` }).count()) === 1);
   check("密钥只显示「已配置」不回显明文", (await section.locator(".settings-record-list li", { hasText: `client-${stamp}` }).innerText()).includes("已配置密钥")
     && !(await page.locator("body").innerText()).includes("secret-ui-accept"));
 
   // 通过真实接口启用（界面表单的“启用”也是同一接口；此处省一次下拉操作）
-  await page.evaluate(async (clientId) => {
+  const enabled = await page.evaluate(async (clientId) => {
     const csrf = decodeURIComponent(document.cookie.match(/(?:^|;\s*)csrf_token=([^;]*)/)?.[1] || "");
     const idps = await fetch("/api/v1/settings/idp", { credentials: "same-origin" }).then((r) => r.json());
     const row = (idps.idps ?? []).find((x) => x.clientId === clientId);
-    await fetch("/api/v1/settings/idp", {
+    if (!row) throw new Error("新建身份源未出现在真实接口列表");
+    const response = await fetch("/api/v1/settings/idp", {
       method: "POST", credentials: "same-origin",
       headers: { "content-type": "application/json", "x-csrf-token": csrf },
       body: JSON.stringify({ id: row.id, kind: "OIDC", issuer: "https://example.com", clientId, enabled: true }),
     });
+    const updated = await fetch("/api/v1/settings/idp", { credentials: "same-origin" }).then((r) => r.json());
+    return { status: response.status, enabled: (updated.idps ?? []).find((x) => x.id === row.id)?.enabled === true };
   }, `client-${stamp}`);
+  check("真实接口启用身份源并回读启用状态", enabled.status === 200 && enabled.enabled, JSON.stringify(enabled));
 
   const anon = await browser.newContext({ viewport: { width: 1440, height: 950 } });
   const loginPage = await anon.newPage();

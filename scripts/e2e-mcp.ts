@@ -69,6 +69,27 @@ const call = (token: string, name: string, args: Record<string, unknown> = {}) =
   rpc(token, { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: confirmedTestArgs(name, args) } });
 
 try {
+  {
+  // 独立 Code 反代入口必须走真实路由和设置白名单，前端 mock 无法发现保存拒绝。
+  const login = await app.inject({ method: "POST", url: "/api/v1/auth/login", payload: { username: U, password: "mcp-password-1234" } });
+  const configHeaders = { cookie: login.headers["set-cookie"] instanceof Array ? login.headers["set-cookie"].map(value => value.split(";")[0]).join("; ") : String(login.headers["set-cookie"]).split(";")[0], "x-csrf-token": decodeURIComponent(login.json().csrfToken) };
+  const addresses = { url: "https://proxy.example/tools", codeUrl: "https://proxy.example/code" };
+  const savedConfig = await app.inject({ method: "PUT", url: "/api/v1/mcp/config", headers: configHeaders, payload: addresses });
+  ok("MCP Tools 与 Code 独立反代地址保存成功", savedConfig.statusCode === 200 && savedConfig.json().codeUrl === addresses.codeUrl);
+  const readConfig = (await app.inject({ method: "GET", url: "/api/v1/mcp/config" })).json();
+  ok("MCP 配置回读两个已保存地址", readConfig.url === addresses.url && readConfig.codeUrl === addresses.codeUrl);
+  const discovery = (await app.inject({ method: "GET", url: "/.well-known/mcp.json" })).json();
+  ok("公开发现使用独立 Code 与 Tools 地址", discovery.url === addresses.codeUrl && discovery.toolsUrl === addresses.url);
+  for (const invalid of ["javascript:alert(1)", "https://user:password@proxy.example/code", "https://proxy.example/code?token=fixture", "https://proxy.example/code#token"]) {
+    const rejected = await app.inject({ method: "PUT", url: "/api/v1/mcp/config", headers: configHeaders, payload: { ...addresses, codeUrl: invalid } });
+    ok("MCP Code 地址拒绝不安全 URL", rejected.statusCode === 400 && rejected.json().code === "VALIDATION");
+  }
+  const toolsOnly = await app.inject({ method: "PUT", url: "/api/v1/mcp/config", headers: configHeaders, payload: { url: addresses.url } });
+  ok("仅修改 Tools 地址时保留 Code 配置", toolsOnly.statusCode === 200 && toolsOnly.json().codeUrl === addresses.codeUrl);
+  const cleared = await app.inject({ method: "PUT", url: "/api/v1/mcp/config", headers: configHeaders, payload: { url: "", codeUrl: "" } });
+  ok("显式清空两个 MCP 地址后回读为空", cleared.statusCode === 200 && JSON.stringify((await app.inject({ method: "GET", url: "/api/v1/mcp/config" })).json()) === JSON.stringify({ url: "", codeUrl: "", codeVersion: 1 }));
+  }
+
   // ── M9：令牌明文只在创建时返回一次，库里只有 hash ──
   const created = await tokenService.createToken(admin, { name: "只读令牌", tier: "READ_ONLY" });
   const TOKEN = created.token;

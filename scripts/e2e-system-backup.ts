@@ -1241,7 +1241,10 @@ async function restoreTarget(
         jsonrpc: "2.0",
         id: 2,
         method: "tools/call",
-        params: { name: "workitem.create", arguments: {} },
+        params: { name: "workitem.create", arguments: {
+          projectId: (await db.select({ id: t.project.id }).from(t.project).limit(1))[0]!.id,
+          type: "TASK", title: "DENY策略禁止创建", userConfirmed: true,
+        } },
       });
       assert.equal(denied.result.isError, true);
       assert.match(JSON.stringify(denied.result), /FORBIDDEN/);

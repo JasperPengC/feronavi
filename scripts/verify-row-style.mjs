@@ -81,7 +81,10 @@ try {
     for (let i = 0; i < 30; i++) {
       r = await evalx([
         "(() => {",
-        "  const main = document.querySelector('.page-grid .main-col') || document.querySelector('.page-full') || document.querySelector('.page') || document.querySelector('.shell-content');",
+        // 导入页默认是向导；真实列表位于记录 tab，不能把向导当列表未就绪。
+        "  const importHistoryTab = document.querySelector('.import-page #import-tab-history');",
+        "  if (importHistoryTab && importHistoryTab.getAttribute('aria-selected') !== 'true') { importHistoryTab.click(); return { ready: false }; }",
+        "  const main = document.querySelector('.import-page #import-panel-history:not([hidden]) .import-history') || document.querySelector('.page-grid .main-col') || document.querySelector('.page-full') || document.querySelector('.page') || document.querySelector('.shell-content');",
         "  if (!main) return { ready: false, title: document.querySelector('.page-title')?.innerText || '', diagnostic: document.body.innerText.slice(0, 120) };",
         // Empty-state placeholder rows are not data rows; only check records using the shared entity-row contract.
         "  const rows = [...main.querySelectorAll('tbody tr')].filter((row) => row.querySelector('.row-avatar, .row-name'));",

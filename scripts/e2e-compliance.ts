@@ -43,7 +43,7 @@ try {
   await db.delete(setting).where(inArray(setting.key, ["ai.baseUrl", "ai.model", "ai.enabled"]));
 
   // ── RAG 同意：记录位，不是门禁 ──
-  const prov = await ai.createProvider(admin, { provider: "OPENAI_COMPAT", baseUrl: "https://example.com/v1", model: "gpt", embeddingModel: "bge-m3-1024", apiKey: "sk-x" });
+  const prov = await ai.createProvider(admin, { provider: "OPENAI_COMPAT", baseUrl: "https://example.com/v1", model: "gpt", embeddingModel: "bge-m3-1024", apiKey: "sk-x", purpose: "LLM" });
   const c1 = await compliance.recordConsent(memberActor, {
     providerConfigId: prov!.id, purposeTextSnapshot: "用于知识检索，文本将发送至第三方模型服务",
     crossBorder: true, crossBorderPath: "标准合同条款", piaRecord: { purpose: "知识检索", retention: "30 天" },

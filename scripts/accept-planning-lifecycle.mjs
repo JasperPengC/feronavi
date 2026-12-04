@@ -4,12 +4,14 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { chromium, expect } from "@playwright/test";
-import postgres from "postgres";
+import { assertIsolatedTestEnvironment } from "./test-environment.mjs";
+import { sql as fixtureSql } from "../src/db/index.ts";
+import { loadActor } from "../src/server/auth/actor-loader.ts";
+import { prepareReadyRelease } from "../tests/support/release-ready-fixture.ts";
 
 const BASE = process.env.BASE;
 const marker = randomUUID().replaceAll("-", "").slice(0, 6).toUpperCase();
-const sql = postgres(process.env.DATABASE_URL, { max: 1 });
-const projectIds = [], fixtureIds = [];
+assertIsolatedTestEnvironment();
 const screenshots = ".cache/planning-lifecycle";
 let browser, ctx, page, csrfToken = "", checks = 0;
 const check = async (name, assertion) => { await assertion(); checks++; console.log(`  ✓ ${name}`); };
@@ -21,7 +23,6 @@ async function api(path, method = "GET", body) {
   const result = await response.json();
   assert.notEqual(response.status(), 429, `接口限流，停止本轮：${path}`);
   assert.ok(response.ok(), `${method} ${path}: ${response.status()} ${JSON.stringify(result)}`);
-  if (method === "POST" && result.id) fixtureIds.push(result.id);
   return result;
 }
 
@@ -66,10 +67,10 @@ try {
   const login = await ctx.request.post(`${BASE}/api/v1/auth/login`, { data: { username: "demo", password: "demo-password-12345" } });
   assert.ok(login.ok(), `登录失败：${login.status()}`);
   csrfToken = decodeURIComponent((await login.json()).csrfToken);
+  const actor = await loadActor((await api("/auth/me")).memberId);
+  assert.ok(actor, "生命周期夹具必须使用当前已登录管理员");
   const project = await api("/projects", "POST", { key: `LC${marker}`, name: `生命周期界面验收 ${marker}` });
-  projectIds.push(project.id);
   const other = await api("/projects", "POST", { key: `LF${marker}`, name: `结转隔离项目 ${marker}` });
-  projectIds.push(other.id);
   const createIteration = (name, projectId = project.id) => api(`/projects/${projectId}/iterations`, "POST", { name, startDate: "2026-11-19", endDate: "2026-11-30", carryOver: true });
   const source = await createIteration("本轮迭代");
   const target = await createIteration("下轮迭代");
@@ -121,16 +122,26 @@ try {
   const releases = page.locator("#planning-panel-release");
   await row(releases, release.name).getByRole("button", { name: "完成版本", exact: true }).click();
   const releaseDialog = page.getByRole("dialog", { name: `完成版本 · ${release.name}` });
-  await releaseDialog.getByRole("button", { name: "完成版本", exact: true }).click();
-  await check("版本被未完成工作项阻止时保留抽屉并显示真实原因", async () => {
-    await expect(releaseDialog.getByRole("alert")).toHaveText("版本仍有未完成工作项");
+  await check("版本门禁未满足时保留抽屉、禁用完成并显示真实原因", async () => {
+    await expect(releaseDialog.getByRole("button", { name: "完成版本", exact: true })).toBeDisabled();
+    await expect(releaseDialog.getByText("尚未建立发布候选", { exact: true })).toBeVisible();
+    await expect(releaseDialog.getByText("未完成工作项：1", { exact: true })).toBeVisible();
+    const blocked = await ctx.request.post(`${BASE}/api/v1/releases/${release.id}/complete`, { headers: { "x-csrf-token": csrfToken }, data: {} });
+    assert.equal(blocked.status(), 422);
+    const reason = await blocked.json();
+    assert.equal(reason.code, "BLOCKED_BY_PREREQUISITE");
+    assert.equal(reason.message, "版本仍有未完成工作项");
     assert.equal((await api(`/releases/${release.id}`)).completedAt, null);
   });
   await page.screenshot({ path: `${screenshots}/release-blocked.png`, fullPage: true });
   await finishTask(releaseTask.id);
+  // 复用隔离夹具：候选、已核验合并/流水线/部署、同构建测试计划均符合真实门禁。
+  await prepareReadyRelease(actor, project.id, release.id);
+  await releaseDialog.getByRole("button", { name: "重新核验", exact: true }).click();
+  await expect(releaseDialog.getByRole("button", { name: "完成版本", exact: true })).toBeEnabled();
   await releaseDialog.getByRole("button", { name: "完成版本", exact: true }).click();
   await expect(releaseDialog).toHaveCount(0);
-  await check("处理工作项后可在原抽屉重试完成版本", async () => {
+  await check("处理工作项并满足完整发布门禁后可在原抽屉完成版本", async () => {
     const after = await api(`/releases/${release.id}`);
     assert.ok(after.completedAt);
     assert.equal(after.pendingWorkItemCount, 0);
@@ -146,9 +157,7 @@ try {
   if (page) await page.screenshot({ path: `${screenshots}/failure.png`, fullPage: true }).catch(() => {});
 } finally {
   if (browser) await browser.close();
-  try {
-    if (fixtureIds.length) await sql`delete from audit_entry where target_id in ${sql([...new Set(fixtureIds)])}`;
-    for (const projectId of projectIds) await sql`delete from project where id = ${projectId}`;
-  } catch (error) { process.exitCode = 1; console.error("验收数据清理失败", error.message); }
-  await sql.end();
+  // 发布候选、核验与交付证明是不可变历史；保持触发器，由外层隔离 runner 删除整库。
+  assertIsolatedTestEnvironment();
+  await fixtureSql.end({ timeout: 5 });
 }

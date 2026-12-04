@@ -1,0 +1,520 @@
+{
+  "schemaVersion": 2,
+  "kind": "sse-sustained",
+  "startedAt": "2026-12-04T15:52:47.207Z",
+  "requestedDurationMs": 600000,
+  "actualDurationMs": 600006,
+  "connections": {
+    "requested": 250,
+    "opened": 250,
+    "openFailed": 0,
+    "dropped": 0,
+    "openMs": 6098
+  },
+  "notifications": {
+    "sends": 29,
+    "deliveredToAll": 29,
+    "eventsSeen": 7250,
+    "p50": 221.8,
+    "p95": 323.4,
+    "p99": 334.4,
+    "deliveries": [
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 99.12327799999912,
+        "allMs": 112.27659800000038
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 209.83837500000664,
+        "allMs": 224.91778400000476
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 154.98387699999148,
+        "allMs": 169.5924559999985
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 153.839810999998,
+        "allMs": 163.93926799998735
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 219.8204199999891,
+        "allMs": 234.85010799999873
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 140.84876999999688,
+        "allMs": 156.15326399999321
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 103.5899100000097,
+        "allMs": 112.37940500001423
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 119.71657400002005,
+        "allMs": 129.8600790000055
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 103.63644699999713,
+        "allMs": 113.42383700000937
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 263.3985620000167,
+        "allMs": 310.9749370000209
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 216.59834100000444,
+        "allMs": 235.24658900001668
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 316.49780999997165,
+        "allMs": 334.44447099999525
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 231.78827900002943,
+        "allMs": 240.23772199999075
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 96.17239900003187,
+        "allMs": 104.56469000002835
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 102.98923900001682,
+        "allMs": 110.19018900004448
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 158.01598299999023,
+        "allMs": 171.35681599995587
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 204.5248459999566,
+        "allMs": 221.7565159999649
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 218.74826200003736,
+        "allMs": 228.03493200003868
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 311.5881679999875,
+        "allMs": 323.4467719999957
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 281.5111790000228,
+        "allMs": 290.59024900000077
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 270.03180300001986,
+        "allMs": 276.86864300002344
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 121.39753799996106,
+        "allMs": 129.46932199998992
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 259.0413100000005,
+        "allMs": 266.18053000001237
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 120.9499669999932,
+        "allMs": 132.38003000000026
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 273.7534630000009,
+        "allMs": 283.6909020000021
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 92.6915840000147,
+        "allMs": 101.68836300005205
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 235.16806699999142,
+        "allMs": 245.09719899995252
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 237.12518899992574,
+        "allMs": 244.8681889999425
+      },
+      {
+        "status": 201,
+        "deliveredConnections": 250,
+        "firstMs": 92.23837899998762,
+        "allMs": 100.09550599998329
+      }
+    ]
+  },
+  "resources": {
+    "rssBeforeMB": 395,
+    "rssAfterOpenMB": 397,
+    "rssEndMB": 319,
+    "rssMaxMB": 404,
+    "pgConnMax": 10,
+    "samples": [
+      {
+        "elapsedMs": 0,
+        "rssMB": 397,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 10025,
+        "rssMB": 397,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 20025,
+        "rssMB": 397,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 30025,
+        "rssMB": 398,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 40026,
+        "rssMB": 398,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 50027,
+        "rssMB": 401,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 60028,
+        "rssMB": 401,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 70029,
+        "rssMB": 401,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 80030,
+        "rssMB": 402,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 90031,
+        "rssMB": 403,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 100032,
+        "rssMB": 404,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 110033,
+        "rssMB": 404,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 120034,
+        "rssMB": 404,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 130034,
+        "rssMB": 338,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 140034,
+        "rssMB": 338,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 150035,
+        "rssMB": 339,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 160036,
+        "rssMB": 339,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 170037,
+        "rssMB": 340,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 180038,
+        "rssMB": 342,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 190039,
+        "rssMB": 341,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 200040,
+        "rssMB": 343,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 210040,
+        "rssMB": 343,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 220040,
+        "rssMB": 343,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 230040,
+        "rssMB": 344,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 240041,
+        "rssMB": 306,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 250042,
+        "rssMB": 308,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 260043,
+        "rssMB": 308,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 270044,
+        "rssMB": 308,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 280044,
+        "rssMB": 310,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 290044,
+        "rssMB": 310,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 300045,
+        "rssMB": 310,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 310046,
+        "rssMB": 310,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 320047,
+        "rssMB": 311,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 330047,
+        "rssMB": 311,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 340048,
+        "rssMB": 311,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 350047,
+        "rssMB": 312,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 360049,
+        "rssMB": 312,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 370049,
+        "rssMB": 312,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 380050,
+        "rssMB": 312,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 390049,
+        "rssMB": 309,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 400051,
+        "rssMB": 309,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 410051,
+        "rssMB": 309,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 420052,
+        "rssMB": 309,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 430053,
+        "rssMB": 309,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 440053,
+        "rssMB": 309,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 450054,
+        "rssMB": 310,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 460054,
+        "rssMB": 310,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 470056,
+        "rssMB": 311,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 480058,
+        "rssMB": 315,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 490059,
+        "rssMB": 315,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 500059,
+        "rssMB": 316,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 510059,
+        "rssMB": 316,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 520059,
+        "rssMB": 315,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 530060,
+        "rssMB": 316,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 540061,
+        "rssMB": 316,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 550061,
+        "rssMB": 316,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 560062,
+        "rssMB": 316,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 570062,
+        "rssMB": 317,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 580063,
+        "rssMB": 317,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 590063,
+        "rssMB": 317,
+        "pgConnections": 10
+      },
+      {
+        "elapsedMs": 600001,
+        "rssMB": 319,
+        "pgConnections": 10
+      }
+    ]
+  },
+  "checks": {
+    "durationCompleted": true,
+    "connectionsAllOpened": true,
+    "noUnexpectedDisconnect": true,
+    "everyNotificationDeliveredToAll": true,
+    "notificationP95Under1s": true
+  },
+  "note": "单机隔离环境；250 条 SSE 持续读取 600s；时延为请求发起到最慢连接收到对应通知，不含反向代理。"
+}

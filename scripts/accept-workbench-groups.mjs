@@ -20,10 +20,18 @@ async function capture(target, name) {
 async function assertFooterAligned() {
   const offsets = await page.evaluate(() => {
     const brand = document.querySelector(".footer-brand").getBoundingClientRect();
+    const frame = document.querySelector(".shell-workbench").getBoundingClientRect();
     const panel = document.querySelector(".workbench-group-list").getBoundingClientRect();
-    return { brand: brand.left, panel: panel.left };
+    const content = document.querySelector(".shell-content");
+    const contentBounds = content.getBoundingClientRect();
+    const contentStyle = getComputedStyle(content);
+    return { brand: brand.left, frame: frame.left, panel: panel.left, panelRight: panel.right,
+      availableLeft: contentBounds.left + content.clientLeft + parseFloat(contentStyle.paddingLeft),
+      availableRight: contentBounds.left + content.clientLeft + content.clientWidth - parseFloat(contentStyle.paddingRight) };
   });
-  assert.ok(Math.abs(offsets.brand - offsets.panel) <= 1, JSON.stringify(offsets));
+  // 底栏对齐主体外框；列表对齐带 page-inset 的正文边界（shell.css）。
+  assert.ok(Math.abs(offsets.brand - offsets.frame) <= 1, `底栏外框对齐 ${JSON.stringify(offsets)}`);
+  assert.ok(Math.abs(offsets.panel - offsets.availableLeft) <= 1 && Math.abs(offsets.panelRight - offsets.availableRight) <= 1, `列表正文对齐 ${JSON.stringify(offsets)}`);
 }
 async function login() {
   await page.getByLabel(/用户名/).fill("demo");

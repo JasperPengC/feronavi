@@ -223,6 +223,8 @@ docker compose ps
 
 启动后打开 [http://127.0.0.1:3000/setup](http://127.0.0.1:3000/setup)，按向导创建组织和管理员。
 
+0.4.1 候选版的邮件密码找回同时要求邮件配置和管理员保存的公开 MCP 地址（`mcp.publicUrl`）。请在 MCP 接入设置中保存反向代理后的完整地址；找回邮件使用该地址的 origin，不采用请求的 Host 或转发头。缺少有效公开地址时，登录页不提供邮件找回入口。更换 AI 模型服务地址时，也需要重新提供对应服务的 API Key。
+
 上述命令拉取应用 `ghcr.io/feronavi/feronavi-app:0.4.0` 与数据库 `ghcr.io/feronavi/feronavi-db:16-0.2.1`，缓存镜像为 `ghcr.io/feronavi/feronavi-cache:8-0.1.0`，在官方 Valkey 8 上安装系统安全更新；配套 MCP 桥接包为 `feronavi-mcp@0.2.0`。预构建镜像已验证 **Linux x86-64（amd64）**；其他架构尚未完成验收。0.4.0 升级、备份及回退见[升级说明](UPGRADING.md)，执行前请先确认目标产物已经正式发布。
 
 给团队开放访问前，请按[生产部署指南](https://feronavi.com/zh/docs/deployment/)配置 HTTPS 反向代理；升级已有实例前，请按[备份与升级指南](https://feronavi.com/zh/docs/operations/)备份数据库和数据卷，并核对数据库镜像的迁移要求。远程服务器的首次访问和启动排查见[快速开始](https://feronavi.com/zh/docs/quick-start/)。

@@ -7,17 +7,18 @@
  *   3 键名白名单：不允许任意键写入（防把设置表当 KV 垃圾桶用）
  */
 import { asc, eq, inArray } from "drizzle-orm";
-import { db, inTransaction } from "../../db/index.ts";
+import { db, inTransaction, sql } from "../../db/index.ts";
 import { setting } from "../../db/schema.ts";
 import { DomainError } from "../../shared/errors.ts";
 import { decryptSecret, encryptSecret, isEncrypted, maskSecret } from "./crypto.service.ts";
+import { assertAiCredentialDestination } from "./ai-credential-destination.ts";
 
 /** 允许通过端点读写的键（其余键属安装向导/内部，不对外开放） */
 export const WRITABLE_KEYS = new Set([
   "org.defaultLocale", "org.defaultTimezone",
   "smtp.host", "smtp.port", "smtp.user", "smtp.from", "smtp.password", "mail.transport", "mail.httpProvider", "mail.httpEndpoint", "mail.httpDomain",
   "storage.kind",
-  "mcp.publicUrl",
+  "mcp.publicUrl", "mcp.codePublicUrl",
   "storage.s3.endpoint", "storage.s3.region", "storage.s3.bucket", "storage.s3.accessKey",
   "storage.s3.secretKey", "storage.s3.forcePathStyle", "storage.s3.prefix",
   // BYOK：AI 供应商配置（第十三期）。ai.apiKey 属敏感键，写入即加密、读取不回显。
@@ -83,6 +84,28 @@ export async function putSettings(patch: Record<string, unknown>): Promise<Setti
     }
   }
   return inTransaction(async () => {
+    const changesModel = Object.keys(patch).some(key => key.startsWith("ai."));
+    if (changesModel) {
+      // 配置地址与密钥必须在同一次串行化写入中检查，不能基于过期快照组合。
+      await sql`select pg_advisory_xact_lock(hashtextextended('feronavi.ai-effective-config',0))`;
+      const pairs = [["ai.baseUrl", "ai.apiKey"], ["ai.chatBaseUrl", "ai.chatApiKey"]] as const;
+      const keys = pairs.flatMap(([base, secret]) => [base, secret]);
+      const rows = await db.select().from(setting).where(inArray(setting.key, keys));
+      const saved = new Map(rows.map(row => [row.key, row.value]));
+      for (const [base, secret] of pairs) {
+        if (!(base in patch) || patch[base] === null) continue;
+        const next = patch[base];
+        if (typeof next !== "string") throw new DomainError("VALIDATION", "模型服务地址必须为字符串", null);
+        const supplied = patch[secret];
+        const replacesKey = typeof supplied === "string" && supplied !== "" && supplied !== maskSecret();
+        const previousKey = saved.get(secret);
+        const previousBase = saved.get(base);
+        if (previousKey && !replacesKey && typeof previousBase !== "string") {
+          throw new DomainError("VALIDATION", "设置模型服务地址时请重新提供对应的 API Key", null);
+        }
+        assertAiCredentialDestination({ baseUrl: String(previousBase ?? ""), apiKeyEncrypted: previousKey ? String(previousKey) : null }, next, replacesKey ? String(supplied) : undefined);
+      }
+    }
     if(Object.keys(patch).some(key=>['ai.chatBaseUrl','ai.chatModel','ai.chatApiKey'].includes(key))) await db.delete(setting).where(eq(setting.key,'ai.chatIdentity'));
     for (const [k, v] of Object.entries(patch)) {
       const secret = SECRET_KEYS.has(k);
@@ -107,9 +130,12 @@ export async function putSettings(patch: Record<string, unknown>): Promise<Setti
 
 /** 删除指定设置（用于清除供应商切换后的旧配置；null 不能写入 setting.value） */
 export async function deleteSettings(keys: string[]): Promise<void> {
-  const bad = keys.filter((key) => !WRITABLE_KEYS.has(key));
+  const bad = keys.filter((key) => !WRITABLE_KEYS.has(key) && !["ai.chatIdentity", "ai.embeddingIdentity"].includes(key));
   if (bad.length) throw new DomainError("VALIDATION", `不允许删除这些设置键：${bad.join(", ")}`, { keys: bad });
-  if (keys.length) await db.delete(setting).where(inArray(setting.key, keys));
+  if (keys.length) await inTransaction(async () => {
+    if (keys.some(key => key.startsWith("ai."))) await sql`select pg_advisory_xact_lock(hashtextextended('feronavi.ai-effective-config',0))`;
+    await db.delete(setting).where(inArray(setting.key, keys));
+  });
 }
 
 /** 自检用：报告敏感键是否**真的**是密文（供 e2e/运维核查） */

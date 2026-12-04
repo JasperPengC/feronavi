@@ -73,10 +73,17 @@ try {
   const rowHeights = await page.evaluate(() => {
     const els = [...document.querySelectorAll(".issues-filterbar .ui-segmented-item, .issues-filterbar .select-trigger, .issues-filterbar .input")]
       .filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
-    return { heights: [...new Set(els.map((el) => Math.round(el.getBoundingClientRect().height)))].sort((a, b) => a - b),
-      expected: parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--control-height")), count: els.length };
+    const controls = els.map((el) => {
+      const style = getComputedStyle(el);
+      // 分段选项扣除容器内侧留白；输入和下拉采用所在场景的 control-height。
+      const expected = el.matches(".ui-segmented-item")
+        ? parseFloat(style.getPropertyValue("--segmented-height")) - 2 * parseFloat(style.getPropertyValue("--segmented-padding"))
+        : parseFloat(style.getPropertyValue(el.matches(".btn-sm") ? "--control-height-sm" : "--control-height"));
+      return { height: Math.round(el.getBoundingClientRect().height), expected, className: el.className };
+    });
+    return { heights: [...new Set(controls.map((el) => el.height))].sort((a, b) => a - b), controls, count: controls.length };
   });
-  check("问题筛选控件高度遵循当前 control-height", rowHeights.count > 4 && rowHeights.heights.length === 1 && rowHeights.heights[0] === rowHeights.expected, JSON.stringify(rowHeights));
+  check("问题筛选控件高度遵循控件令牌及分段内侧留白", rowHeights.count > 4 && rowHeights.controls.every((el) => el.height === el.expected), JSON.stringify(rowHeights));
 
   // 成员：默认显示目录，负荷直接在成员行展示，邀请与团队各有独立标签页。
   await page.goto(`${BASE}/members`, { waitUntil: "domcontentloaded" }); await page.waitForTimeout(1200);

@@ -19,6 +19,7 @@ import {
   type EffectiveEmbeddingConfig,
 } from "./ai-effective-config.service.ts";
 import { assertSafeOutboundUrl } from "../lib/url-safety.ts";
+import { assertAiCredentialDestination } from "./ai-credential-destination.ts";
 import { enqueue } from "./job.service.ts";
 import type { Actor } from "../permission/actor.ts";
 const hash = (value: string) =>
@@ -101,6 +102,7 @@ async function candidateFor(
     } else {
       if (mutation.action !== "default" && !cur.isDefault)
         throw new DomainError("VALIDATION", "请先设为默认，再重建索引", null);
+      if (mutation.action === "update") assertAiCredentialDestination(cur, mutation.patch.baseUrl, mutation.patch.apiKey);
       row = {
         ...cur,
         apiKey: cur.apiKeyEncrypted ? decryptSecret(cur.apiKeyEncrypted) : "",

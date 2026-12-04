@@ -1,0 +1,9 @@
+使用一次性测试库 feronavi_test_382357e853db41739d72ead61316bb37
+file:///Users/cuiyupeng/Documents/WorkSpaces/feronavi/scripts/accept-visual-wide.mjs:18
+  if (missing.length) throw new Error(`缺少 ${missing.length} 份已审阅视觉基线，不能判为通过：${missing.join(", ")}`);
+                            ^
+
+Error: 缺少 4 份已审阅视觉基线，不能判为通过：docs/visual-baseline/wide/workbench.png, docs/visual-baseline/wide/settings.png, docs/visual-baseline/wide/issues.png, docs/visual-baseline/wide/system.png
+    at file:///Users/cuiyupeng/Documents/WorkSpaces/feronavi/scripts/accept-visual-wide.mjs:18:29
+
+Node.js v24.18.0

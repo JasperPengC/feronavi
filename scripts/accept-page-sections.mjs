@@ -105,13 +105,22 @@ try {
   checks.push("自动化规则切换后保留草稿");
 
   await visit(`/projects/${pid}/fields`);
-  assert.equal(await page.locator("#custom-field-create").isVisible(), false);
+  const fieldDialog = page.getByRole("dialog", { name: "创建", exact: true });
+  const discardDialog = page.getByRole("dialog", { name: "有未保存的修改。确认放弃修改并关闭？", exact: true });
+  assert.equal(await fieldDialog.isVisible(), false);
   await page.getByRole("button", { name: "新建字段", exact: true }).click();
-  await page.locator("#custom-field-create input").first().fill("draft_key");
-  await page.getByRole("button", { name: "收起", exact: true }).click();
+  await fieldDialog.getByLabel("字段 key", { exact: true }).fill("draft_key");
+  await fieldDialog.getByRole("button", { name: "取消", exact: true }).click();
+  await discardDialog.getByRole("button", { name: "取消", exact: true }).click();
+  assert.equal(await fieldDialog.getByLabel("字段 key", { exact: true }).inputValue(), "draft_key");
+  await fieldDialog.getByRole("button", { name: "取消", exact: true }).click();
+  await discardDialog.getByRole("button", { name: "确认", exact: true }).click();
+  await fieldDialog.waitFor({ state: "hidden" });
   await page.getByRole("button", { name: "新建字段", exact: true }).click();
-  assert.equal(await page.locator("#custom-field-create input").first().inputValue(), "draft_key");
-  checks.push("自定义字段按需展开与草稿保留");
+  assert.equal(await fieldDialog.getByLabel("字段 key", { exact: true }).inputValue(), "");
+  await fieldDialog.getByRole("button", { name: "取消", exact: true }).click();
+  await fieldDialog.waitFor({ state: "hidden" });
+  checks.push("自定义字段弹窗按需打开；取消关闭保留草稿，确认放弃后清空");
 
   await visit(`/projects/${pid}/import`);
   const picker = page.getByLabel("选择 CSV 或 Excel 文件");

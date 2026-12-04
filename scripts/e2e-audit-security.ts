@@ -20,7 +20,7 @@ const TARGET_USER = "sec-target";
 const ADMIN_PW = "sec-auditor-pass-1234";
 const TARGET_PW = "sec-target-pass-1234";
 const TOKEN_NAME = "audit-security-test-token";
-const SETTING_KEY = "ai.enabled";   // 白名单内的键（设置端点拒绝任意键，这是设计）
+const SETTING_KEY = "ai.limitTokensPerMonth"; // 配额属于普通设置；生效向量配置必须经专用确认流程。
 
 let pass = 0, fail = 0;
 const ok = (n: string, c: boolean, e = "") => { if (c) { pass++; console.log(`  OK   ${n}`); } else { fail++; console.log(`  FAIL ${n} ${e}`); } };
@@ -40,7 +40,7 @@ const [target] = await db.insert(member).values({
   timezone: "Asia/Shanghai", passwordHash: await hashPassword(TARGET_PW),
 }).returning({ id: member.id });
 
-// 设置键是白名单制：用 ai.enabled 做写入验证，并记录原值以便还原
+// 设置键是白名单制：用配额做写入验证，并记录原值以便还原
 const [prevSetting] = await db.select().from(setting).where(eq(setting.key, SETTING_KEY));
 
 const app = await buildApp();
@@ -87,7 +87,7 @@ try {
 
   // ⑤ 修改设置
   const st = await fetch(`${BASE}/api/v1/settings`, {
-    method: "PUT", headers: H, body: JSON.stringify({ [SETTING_KEY]: false }),
+    method: "PUT", headers: H, body: JSON.stringify({ [SETTING_KEY]: 10000 }),
   });
   ok("修改设置（200）", st.status === 200, `实际 ${st.status} ${(await st.text()).slice(0, 160)}`);
 

@@ -63,7 +63,7 @@ try {
     const projectId=/"id":"([^"]+)"/u.exec(body.messages[0]!.content)?.[1];
     const question=body.messages.filter(m=>m.role==='user').at(-1)?.content??'银桥月结';
 if(firstTurn){modelCalls++;modelStarted?.();modelStarted=undefined;const hold=modelHold;modelHold=undefined;await hold;}
-    const delta=firstTurn?{tool_calls:[{index:0,id:'knowledge-read',type:'function',function:{name:'knowledge_search',arguments:JSON.stringify({projectId,q:question,limit:5})}}]}:body.tools?.length?{content:'规划，不输出'}:{content:'银桥月结按照本项目规则完成 [1]。'};
+    const delta=firstTurn?{tool_calls:[{index:0,id:'knowledge-read',type:'function',function:{name:'knowledge_search',arguments:JSON.stringify({projectId,q:question,limit:5})}}]}:body.tools?.length?{content:'完成'}:{content:'银桥月结按照本项目规则完成 [1]。'};
     return new Response(`data: ${JSON.stringify({choices:[{delta}]})}\n\ndata: [DONE]\n\n`,{headers:{'content-type':'text/event-stream'}});
   }) as typeof fetch;
   app = await buildApp({ logger: false }); await app.ready();
@@ -121,12 +121,14 @@ if(firstTurn){modelCalls++;modelStarted?.();modelStarted=undefined;const hold=mo
   const discovered = (await mcp(writeHeaders, "tools/list", {})).result.tools!;
   const names = ["list", "get", "create", "update", "send", "cancel"].map(name => `rag.conversation.${name}`);
   check("真实MCP发现六个会话工具和具体输出契约", names.every(name => discovered.some(t => t.name === name && t.outputSchema)) && discovered.find(t => t.name === "rag.conversation.get")?.annotations?.readOnlyHint === true && discovered.find(t => t.name === "rag.conversation.send")?.annotations?.readOnlyHint === false);
-  const mcpCreated = await tool<RagConversation>(writeHeaders, "rag.conversation.create", { projectId: a.id, title: "MCP持久会话" });
-  const mcpSent = await tool<RagMessageResult>(writeHeaders, "rag.conversation.send", { conversationId: mcpCreated.id, ...request() });
+  const unconfirmedMcp = await mcp(writeHeaders, "tools/call", { name: "rag.conversation.create", arguments: { projectId: a.id, title: "未经确认的会话" } });
+  check("MCP会话写入仍要求显式用户确认", unconfirmedMcp.result.isError && JSON.parse(unconfirmedMcp.result.content![0]!.text).code === "VALIDATION");
+  const mcpCreated = await tool<RagConversation>(writeHeaders, "rag.conversation.create", { projectId: a.id, title: "MCP持久会话", userConfirmed: true });
+  const mcpSent = await tool<RagMessageResult>(writeHeaders, "rag.conversation.send", { conversationId: mcpCreated.id, ...request(), userConfirmed: true });
   const mcpRead = await tool<RagConversationDetail>(readHeaders, "rag.conversation.get", { conversationId: mcpCreated.id });
   const mcpListed = await tool<RagConversationList>(readHeaders, "rag.conversation.list", {});
   check("MCP写后REST和只读MCP均能恢复同一记录", mcpSent.message.status === "completed" && mcpRead.messages[0]?.id === mcpSent.message.id && mcpListed.items.some(c => c.id === mcpCreated.id) && (await app.inject({ url: details(mcpCreated.id), headers: refreshed })).json<RagConversationDetail>().messages[0]?.id === mcpSent.message.id);
-  const deniedMcp = await mcp(readHeaders, "tools/call", { name: "rag.conversation.create", arguments: { projectId: a.id } });
+  const deniedMcp = await mcp(readHeaders, "tools/call", { name: "rag.conversation.create", arguments: { projectId: a.id, userConfirmed: true } });
   check("只读MCP写工具由真实档位守卫拒绝", deniedMcp.result.isError && JSON.parse(deniedMcp.result.content![0]!.text).code === "FORBIDDEN");
   const doc = (await app.inject("/api/v1/openapi.json")).json<{ openapi: string; paths: Record<string, unknown>; components: { schemas: Record<string, unknown> } }>();
   const resolveRefs = (node: unknown): void => { if (!node || typeof node !== "object") return; for (const [key, value] of Object.entries(node)) { if (key === "$ref") { assert.equal(typeof value, "string"); assert.ok(String(value).startsWith("#/components/schemas/")); assert.ok(Object.hasOwn(doc.components.schemas, String(value).split("/").at(-1)!)); } else resolveRefs(value); } }; resolveRefs(doc);

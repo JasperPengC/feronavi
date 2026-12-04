@@ -61,7 +61,7 @@ async function fixture(adminUrl) {
 
 try {
   const target = await startContainer(imageTag);
-  const testEnv = { ...process.env, TEST_DATABASE_ADMIN_URL: target.adminUrl, PG_CONTAINER: target.name };
+  const testEnv = { ...process.env, TEST_DATABASE_ADMIN_URL: target.adminUrl, PG_CONTAINER: target.name, RESTORE_PG_CONTAINER: target.name };
   for (const script of ["e2e-db-image.ts", "e2e-upgrade-restore-rehearsal.ts", "e2e-migration-lock.ts"]) {
     const started = Date.now();
     const run = spawnSync(process.execPath, ["scripts/run-isolated-test.ts", `scripts/${script}`],

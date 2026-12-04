@@ -34,10 +34,11 @@ try {
   await page.evaluate(async () => { await fetch("/api/v1/auth/login", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ username: "demo", password: "demo-password-12345" }) }); });
   await page.goto(`${BASE}/settings/integrations`, { waitUntil: "domcontentloaded" }); await page.waitForTimeout(2200);
   await page.getByRole("tab", { name: "消息与 Webhook", exact: true }).click();
-  await page.getByText("IM 集成（钉钉 / 企微 / 飞书）", { exact: true }).waitFor({ timeout: 15_000 });
+  const imHeading = page.getByRole("heading", { name: /^即时消息(?:\s*未配置)?$/ });
+  await imHeading.waitFor({ timeout: 15_000 });
   check("设置页显示 IM 集成区块", true);
 
-  const section = page.locator(".settings-section", { hasText: "IM 集成（钉钉 / 企微 / 飞书）" }).first();
+  const section = page.locator(".settings-section", { has: imHeading });
   await section.getByRole("button", { name: "添加 IM 渠道", exact: true }).click();
   let dialog = page.getByRole("dialog", { name: "添加 IM 渠道", exact: true });
   await dialog.getByRole("button", { name: "提供方", exact: true }).click();

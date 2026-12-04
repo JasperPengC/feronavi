@@ -25,11 +25,18 @@ try {
   await p.goto(`${HOST}/projects/${pid}/table`, { waitUntil: "domcontentloaded" }); await p.waitForTimeout(700);
   await p.getByRole("button", { name: "新建工作项" }).click();
   await p.getByLabel("标题").fill(title);
-  await p.getByRole("button", { name: "创建", exact: true }).click(); await p.waitForTimeout(900);
-  check("工作项从表格新建并打开详情", await p.locator(".ui-drawer").count() === 1);
+  await p.getByRole("button", { name: "创建", exact: true }).click();
+  const detail = p.locator(".work-item-detail");
+  const editButton = detail.getByRole("button", { name: "编辑工作项", exact: true });
+  const openedAfterCreate = await editButton.waitFor({ state: "visible", timeout: 10_000 }).then(() => true, () => false);
+  check("工作项从表格新建并打开详情", openedAfterCreate, p.url());
   const found = await p.evaluate(async (t) => (await (await fetch(`/api/v1/search?q=${encodeURIComponent(t)}`)).json()).items.find((x) => x.type === "work-item" && x.title === t), title);
   check("新建工作项可由全局搜索命中", !!found, found?.key ?? "");
-  await p.getByRole("button", { name: "编辑工作项" }).click(); await p.waitForTimeout(250);
+  // 保留创建后自动打开详情的断言；该流程失败时，仍通过真实列表入口验收后续功能。
+  if (!openedAfterCreate) await p.locator("tbody").getByRole("button", { name: title, exact: true }).click();
+  await editButton.waitFor();
+  check("工作项详情展示刚创建的标题", await detail.getByRole("heading", { name: title, exact: true }).count() === 1);
+  await editButton.click(); await p.waitForTimeout(250);
   await p.getByLabel("标题").fill(`${title}-已改`);
   await p.getByRole("button", { name: "保存", exact: true }).click(); await p.waitForTimeout(700);
   const edited = await p.evaluate(async (t) => (await (await fetch(`/api/v1/search?q=${encodeURIComponent(t)}`)).json()).items.some((x) => x.type === "work-item" && x.title === t), `${title}-已改`);

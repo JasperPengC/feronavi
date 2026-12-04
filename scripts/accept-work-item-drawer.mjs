@@ -35,23 +35,25 @@ try {
   await card.locator(".board-card-title").click();
   await page.waitForTimeout(1200);
   const drawer = page.locator(".wi-drawer");
-  await drawer.locator("summary", { hasText: "关联与子项" }).click();
+  await drawer.locator("summary", { hasText: "关联与依赖" }).click();
+  const related = drawer.locator("section").filter({ has: page.getByRole("heading", { name: "关联", exact: true }) });
   check("详情抽屉打开（基本信息/关联/评论）", (await drawer.count()) === 1
     && (await drawer.locator(".wi-detail-properties").count()) === 1 && (await drawer.innerText()).includes("关联") && (await drawer.innerText()).includes("评论"));
 
-  await page.getByLabel("关联类型").click(); await page.waitForTimeout(300);
+  await related.getByLabel("关联类型", { exact: true }).click(); await page.waitForTimeout(300);
   await page.getByRole("option", { name: "想法" }).click(); await page.waitForTimeout(800);
-  await page.getByLabel("关联目标").click(); await page.waitForTimeout(700);
+  await related.getByLabel("关联目标", { exact: true }).click(); await page.waitForTimeout(700);
   await page.getByRole("option", { name: new RegExp(stamp) }).click();
-  await page.getByRole("button", { name: "添加关联" }).click();
+  await related.getByRole("button", { name: "添加关联", exact: true }).click();
   await page.waitForTimeout(1200);
-  check("添加关联后列表出现目标", (await page.locator(".wi-drawer__links").innerText()).includes(stamp), await page.locator(".wi-drawer__links").innerText().catch(() => ""));
-  await page.locator(".wi-drawer__links li").first().getByRole("button", { name: "移除" }).click();
+  const links = related.locator(".wi-drawer__links");
+  check("添加关联后列表出现目标", (await links.innerText()).includes(stamp), await links.innerText().catch(() => ""));
+  await links.locator("li", { hasText: IDEA_TITLE }).getByRole("button", { name: "移除", exact: true }).click();
   await page.waitForTimeout(1000);
-  check("移除关联后列表为空", (await page.locator(".wi-drawer__links").count()) === 0);
+  check("移除关联后列表为空", (await links.count()) === 0);
 
-  await page.getByLabel(/写评论/).fill(COMMENT);
-  await page.getByRole("button", { name: "发送" }).click();
+  await drawer.getByLabel(/写评论/).fill(COMMENT);
+  await drawer.getByRole("button", { name: "发送", exact: true }).click();
   await page.waitForTimeout(1200);
   check("评论发布后可见", (await drawer.innerText()).includes(COMMENT));
   await page.screenshot({ path: "/tmp/work-item-drawer.png" });

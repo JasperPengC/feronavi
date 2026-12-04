@@ -78,6 +78,13 @@ try {
 
   await page.goto(HOST + "/setup", { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(2600);
+  const precheck = await page.evaluate(async () => {
+    const response = await fetch("/api/v1/setup/precheck");
+    return { status: response.status, body: await response.json() };
+  });
+  const precheckOk = precheck.status === 200 && precheck.body.ok === true && precheck.body.items?.length > 0 && precheck.body.items.every(item => item.ok === true);
+  check("环境预检全部通过", precheckOk, JSON.stringify(precheck));
+  if (!precheckOk) throw new Error("环境自检未通过，详情见上一条断言");
 
   // ① 环境自检
   let a = await audit(page);
@@ -86,8 +93,8 @@ try {
   await capture("1");
 
   const next = () => page.getByRole("button", { name: "下一步", exact: true }).first();
-  await next().click();
-  await page.waitForTimeout(700);
+  await page.getByRole("radio", { name: /^创建新系统/ }).click();
+  await page.getByRole("heading", { level: 1, name: /数据库/ }).waitFor();
 
   // ② 数据库（信息页）
   a = await audit(page);

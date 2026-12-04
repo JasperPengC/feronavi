@@ -15,6 +15,7 @@ import { base32Decode, totp } from "../src/server/lib/totp.ts";
 
 const evidence = resolve("docs/evidence/system-backup-restore");
 const shared = process.env.FERONAVI_TEST_DIRECTORY;
+const sourceVersion = process.env.FERONAVI_VERSION ?? JSON.parse(await fs.readFile(new URL("../package.json", import.meta.url), "utf8")).version;
 const migrationPassword = "cross-db-migration-password-123";
 const loginPassword = "synthetic-admin-password-123";
 const controller = new AbortController();
@@ -449,7 +450,7 @@ try {
       mode === "safe" ? "安全模式" : "完整模式",
     );
     await expect(targetPage.locator(".setup-restore-summary")).toContainText(
-      "0.1.0",
+      sourceVersion,
     );
     await expect(
       targetPage.getByRole("button", { name: "开始恢复", exact: true }),

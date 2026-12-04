@@ -55,7 +55,7 @@ try {
       });
       // 0 为贴边表格，16 为内嵌内容，22 为系统/设置卡片；默认与紧凑面板读取设计 token。
       audit("pads", elements(".card, .panel, .ui-panel"), "padding", (el) => {
-        if (el.matches(".board-card, .board-column-body .card")) return ["10px"];
+        if (el.matches(".board-card, .board-column-body .card")) return [token("--card-padding-compact", el)];
         if (el.matches(".milestones-page aside.card")) return ["15px"];
         return ["0px", token("--space-4", el), token("--card-padding", el), token("--card-padding-compact", el), "22px"];
       });

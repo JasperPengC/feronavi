@@ -163,10 +163,15 @@ try {
   // ⑧ HTTP 回调：成功重定向到 / 并种会话；失败重定向到登录页且**不泄露原因**
   {
     await sso.upsertIdp(admin, { id: idp!.id, kind: "OIDC", issuer: ISSUER, clientId: CLIENT, enabled: true, autoProvision: true, allowedEmailDomains: "corp.test" });
-    const started = await sso.startLogin(null, idp!.id, `${BASE}/api/v1/auth/sso/callback`);
+    const startResponse = await fetch(`${BASE}/api/v1/auth/sso/${idp!.id}/start`, {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ redirectUri: `${BASE}/api/v1/auth/sso/callback` }),
+    });
+    const started = await startResponse.json() as { authorizationUrl: string; state: string };
+    const browserCookie = startResponse.headers.getSetCookie().map(c => c.split(";")[0]).join("; ");
     const nonce = new URL(started.authorizationUrl).searchParams.get("nonce")!;
     tokenResponse = { id_token: signIdToken({ iss: ISSUER, sub: "sub-1", aud: CLIENT, exp: Math.floor(Date.now() / 1000) + 300, nonce, email: "sso-user@corp.test", email_verified: true }) };
-    const res = await fetch(`${BASE}/api/v1/auth/sso/callback?code=abc&state=${started.state}`, { redirect: "manual" });
+    const res = await fetch(`${BASE}/api/v1/auth/sso/callback?code=abc&state=${started.state}`, { redirect: "manual", headers: { cookie: browserCookie } });
     const setCookies = res.headers.getSetCookie();
     const cookies = setCookies.join(";");
     ok("回调成功 → 302 到首页", res.status === 302 && (res.headers.get("location") ?? "") === "/", `${res.status} ${res.headers.get("location")}`);

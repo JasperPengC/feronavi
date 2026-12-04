@@ -50,9 +50,10 @@ try {
   try { await ai.createProvider(admin, { provider: "OPENAI_COMPAT", baseUrl: "https://1.1.1.1/v1", model: "m", embeddingModel: "bge-m3-1024" }); }
   catch (e) { noKey = (e as { code?: string }).code === "VALIDATION"; }
   ok("OPENAI_COMPAT 缺 Key → VALIDATION", noKey);
-  const ollama = await ai.createProvider(admin, { provider: "OLLAMA", baseUrl: "https://1.1.1.1", model: "llama3", embeddingModel: "bge-m3-1024" });
+  // 向量配置的预览/二次确认由 e2e-ai-embedding-change 覆盖；本套件直接创建对话供应商。
+  const ollama = await ai.createProvider(admin, { provider: "OLLAMA", baseUrl: "https://1.1.1.1", model: "llama3", embeddingModel: "bge-m3-1024", purpose: "LLM" });
   ok("OLLAMA 允许无 Key（本地部署）", !!ollama!.id);
-  const prov = await ai.createProvider(admin, { provider: "OPENAI_COMPAT", baseUrl: "https://1.1.1.1/v1", model: "gpt", embeddingModel: "bge-m3-1024", apiKey: "sk-secret-123" });
+  const prov = await ai.createProvider(admin, { provider: "OPENAI_COMPAT", baseUrl: "https://1.1.1.1/v1", model: "gpt", embeddingModel: "bge-m3-1024", apiKey: "sk-secret-123", purpose: "LLM" });
   const row = (await db.select().from(aiProviderConfig).where(eq(aiProviderConfig.id, prov!.id)).limit(1))[0]!;
   ok("密钥信封加密入库（enc:v1:）且查不到明文", row.apiKeyEncrypted!.startsWith("enc:v1:") && !row.apiKeyEncrypted!.includes("sk-secret-123"));
   ok("列表不回显密钥、只报 hasApiKey", (await ai.listProviders(admin)).find((x) => x.id === prov!.id)!.hasApiKey === true);

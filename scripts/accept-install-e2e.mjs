@@ -6,13 +6,16 @@ import "./_env.ts";
  * 这个**真的点「完成安装」**，验证装完之后实例确实能用：
  *   ① 全新空库（**只建库，不手工迁移、不手工种子**）→ 起服务 → 启动日志里自动迁移成功；
  *   ② 六步向导真实走完 → 点「完成安装」→ 跳登录页；
- *   ③ 新管理员能登录；内置 4 个角色存在（说明向导自动补齐种子）；账号有 47 项权限、ORG 数据范围。
+ *   ③ 新管理员能登录；内置角色与 ADMIN 权限精确匹配种子定义，数据范围为 ORG。
  *
  * 运行：node scripts/run-isolated-test.ts --empty scripts/accept-install-e2e.mjs
  */
 import { chromium } from "playwright";
+import { readFileSync } from "node:fs";
 
 const HOST = process.env.BASE;
+const seedData = JSON.parse(readFileSync(new URL("../src/db/seed-data.json", import.meta.url), "utf8"));
+const expectedPermissions = seedData.roles.find(role => role.key === "ADMIN").perms.slice().sort();
 const results = [];
 const check = (name, pass, detail = "") => {
   results.push({ name, pass });
@@ -30,8 +33,15 @@ try {
   const state = await page.evaluate(async () => (await (await fetch("/api/v1/setup/state")).json())).catch(() => null);
   check("目标实例存在且未初始化", !!state && state.initialized === false, JSON.stringify(state));
   const next = () => page.getByRole("button", { name: "下一步", exact: true }).first();
-  check("第 1 步自检通过（下一步可点）", !(await next().isDisabled()));
-  await next().click(); await page.waitForTimeout(600);   // 环境自检 → 数据库
+  const precheck = await page.evaluate(async () => {
+    const response = await fetch("/api/v1/setup/precheck");
+    return { status: response.status, body: await response.json() };
+  });
+  const precheckOk = precheck.status === 200 && precheck.body.ok === true && precheck.body.items?.length > 0 && precheck.body.items.every(item => item.ok === true);
+  check("第 1 步环境自检通过", precheckOk, JSON.stringify(precheck));
+  if (!precheckOk) throw new Error("环境自检未通过，详情见上一条断言");
+  await page.getByRole("radio", { name: /^创建新系统/ }).click();
+  await page.getByRole("heading", { level: 1, name: /数据库/ }).waitFor();   // 选择创建新系统 → 数据库
   await next().click(); await page.waitForTimeout(600);   // 数据库 → 管理员
   await page.getByLabel("用户名").fill("accept_admin");
   await page.getByLabel("姓名").fill("验收管理员");
@@ -77,12 +87,12 @@ try {
     if (!response.ok || !Array.isArray(body.roles)) throw new Error(`角色目录读取失败：${response.status} ${JSON.stringify(body)}`);
     return body.roles;
   });
-  check("内置 4 个角色已自动补齐", roles.length === 4, JSON.stringify(roles.map((r) => r.key)));
+  check("内置角色已自动补齐且与种子精确一致", JSON.stringify(roles.map(role => role.key).sort()) === JSON.stringify(seedData.roles.map(role => role.key).sort()), JSON.stringify(roles.map((r) => r.key)));
 
   const me = await page.evaluate(async () => (await (await fetch("/api/v1/auth/me")).json()));
-  check("账号拥有 ADMIN 权限（47 项，含 role:manage）",
-    Array.isArray(me.permissions) && me.permissions.length === 47 && me.permissions.includes("role:manage"),
-    `perms=${(me.permissions || []).length}`);
+  check("账号拥有与种子 ADMIN 精确一致的权限（含 role:manage）",
+    Array.isArray(me.permissions) && JSON.stringify(me.permissions.slice().sort()) === JSON.stringify(expectedPermissions) && me.permissions.includes("role:manage"),
+    JSON.stringify({ actual: me.permissions, expected: expectedPermissions }));
   check("数据范围是 ORG", (me.dataScopes || []).some((s) => s.scopeType === "ORG"), JSON.stringify(me.dataScopes));
 } catch (e) {
   check("脚本完整执行", false, String(e).slice(0, 300));

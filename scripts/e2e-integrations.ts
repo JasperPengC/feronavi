@@ -65,7 +65,7 @@ try {
   };
 
   // ① 建全局集成
-  const created = await post({ kind: "GITHUB", name: "GitHub 主集成", baseUrl: "https://api.github.com", token: TOKEN });
+  const created = await post({ kind: "GITHUB", name: "GitHub 主集成", baseUrl: "https://1.1.1.1", token: TOKEN });
   const createdBody = await created.json() as { id: string; token?: string; tokenEncrypted?: string; hasToken?: boolean };
   globalId = createdBody.id;
   ok("创建集成 201 且不回显令牌", created.status === 201 && !createdBody.token && !createdBody.tokenEncrypted && createdBody.hasToken === true, `${created.status} ${JSON.stringify(createdBody)}`);
@@ -84,11 +84,11 @@ try {
   }
 
   // ③ 重复 / 非法 kind
-  ok("同范围同地址重复被拒", (await post({ kind: "GITHUB", name: "dup", baseUrl: "https://api.github.com", token: "t" })).status === 400);
+  ok("同范围同地址重复被拒", (await post({ kind: "GITHUB", name: "dup", baseUrl: "https://1.1.1.1", token: "t" })).status === 400);
   ok("非法 kind 被拒", (await post({ kind: "BITBUCKET", name: "bad", baseUrl: "https://bitbucket.org", token: "t" })).status === 400);
 
   // ④ 项目范围：列表过滤 / 项目内集成
-  const scoped = await post({ kind: "GITEE", name: "Gitee 项目集成", baseUrl: "https://gitee.com", token: "gitee-token", projectId: proj.id });
+  const scoped = await post({ kind: "GITEE", name: "Gitee 项目集成", baseUrl: "https://9.9.9.9", token: "gitee-token", projectId: proj.id });
   const scopedBody = await scoped.json() as { id: string };
   ok("创建项目范围集成 201", scoped.status === 201, String(scoped.status));
   const scopedList = await list(`?projectId=${proj.id}`);
@@ -98,7 +98,7 @@ try {
   // ⑤ 权限：普通成员不可读/写
   const guestH = { ...(await login(MEMBER)), "content-type": "application/json" };
   ok("无 integration:manage 读 → 403", (await fetch(`${BASE}/api/v1/integrations`, { headers: { cookie: guestH.cookie } })).status === 403);
-  ok("无 integration:manage 写 → 403", (await fetch(`${BASE}/api/v1/integrations`, { method: "POST", headers: guestH, body: JSON.stringify({ kind: "GITHUB", name: "x", baseUrl: "https://api.github.com", token: "t" }) })).status === 403);
+  ok("无 integration:manage 写 → 403", (await fetch(`${BASE}/api/v1/integrations`, { method: "POST", headers: guestH, body: JSON.stringify({ kind: "GITHUB", name: "x", baseUrl: "https://1.1.1.1", token: "t" }) })).status === 403);
 
   // ⑥ 更新：改名/停用/换令牌；不安全 URL 被拒且不落库
   const updated = await patch(globalId, { name: "GitHub 主集成（改）", isActive: false, token: "ghp_rotated_token_456" });
@@ -107,7 +107,7 @@ try {
   ok("更新生效且令牌已轮换加密", updatedRow.name === "GitHub 主集成（改）" && updatedRow.isActive === false && decryptSecret(updatedRow.tokenEncrypted) === "ghp_rotated_token_456");
   const unsafe = await patch(globalId, { baseUrl: "https://192.168.1.10/" });
   const afterUnsafe = (await db.select().from(integration).where(eq(integration.id, globalId)))[0]!;
-  ok("更新为不安全地址被拒且库内不变", unsafe.status === 400 && afterUnsafe.baseUrl === "https://api.github.com",
+  ok("更新为不安全地址被拒且库内不变", unsafe.status === 400 && afterUnsafe.baseUrl === "https://1.1.1.1",
     `${unsafe.status} ${afterUnsafe.baseUrl}`);
 
   // ⑧ sync_cursor 随集成删除级联

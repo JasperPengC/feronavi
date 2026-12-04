@@ -1,5 +1,6 @@
 /** RAG 合规留痕 · Skill · 研发活跃度端点（第十三期收口） */
 import type { FastifyInstance } from "fastify";
+import { createHash } from "node:crypto";
 import "../plugins-types.ts";
 import { z } from "zod";
 import { DomainError } from "../../shared/errors.ts";
@@ -16,6 +17,11 @@ export async function registerComplianceRoutes(app: FastifyInstance): Promise<vo
     return req.actor;
   };
   const idP = z.object({ id: z.string().uuid() });
+  const ssoCookieName = (state: string) => `feronavi_sso_${createHash("sha256").update(state).digest("hex")}`;
+  const ssoCookieOptions = {
+    httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax" as const,
+    path: "/api/v1/auth/sso/callback",
+  };
 
   // ── RAG 同意记录（记录位，不是门禁）──
   app.post("/api/v1/ai/rag/consent", { onRequest: app.csrfProtection }, async (req, reply) => {
@@ -166,12 +172,15 @@ export async function registerComplianceRoutes(app: FastifyInstance): Promise<vo
    *
    * ⚠️ **不能挂 csrfProtection**：这是登录前端点，匿名访客没有会话也没有 csrf cookie ——
    * 挂了 CSRF 会让"登录页点企业登录"永远 403（本会话真实踩到并用浏览器验收发现）。
-   * 该端点的安全边界由 OAuth 的 `state`（一次性、落库、绑定 redirectUri）承担，不是 CSRF token。
+   * 随机 state 同时落库并写入 HttpOnly Cookie；回调必须匹配发起浏览器的 Cookie。
+   * 每次握手使用独立 Cookie，多个标签页不会覆盖彼此；有效期与服务端 state 相同。
    */
-  app.post("/api/v1/auth/sso/:id/start", async (req) => {
+  app.post("/api/v1/auth/sso/:id/start", async (req, reply) => {
     const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
     const { redirectUri } = z.object({ redirectUri: z.string().url().max(2000) }).parse(req.body ?? {});
-    return (await import("../services/sso.service.ts")).startLogin(req.actor ?? null, id, redirectUri);
+    const started = await (await import("../services/sso.service.ts")).startLogin(req.actor ?? null, id, redirectUri);
+    reply.setCookie(ssoCookieName(started.state), started.state, { ...ssoCookieOptions, maxAge: started.expiresInSec });
+    return started;
   });
 
   /**
@@ -179,9 +188,14 @@ export async function registerComplianceRoutes(app: FastifyInstance): Promise<vo
    * 失败一律重定向到登录页并带 `sso_error`，**不在 URL 里泄露具体原因**（原因只进服务端日志）。
    */
   app.get("/api/v1/auth/sso/callback", async (req, reply) => {
+    const query = req.query as { state?: unknown };
+    const cookieName = typeof query.state === "string" && query.state ? ssoCookieName(query.state) : null;
+    // 成功、失败及缺少 code 的回调都消费当前浏览器的握手 Cookie。
+    if (cookieName) reply.clearCookie(cookieName, ssoCookieOptions);
     const q = z.object({ code: z.string().min(1), state: z.string().min(1) }).safeParse(req.query);
     if (!q.success) return reply.status(400).send({ code: "VALIDATION", message: "缺少 code 或 state", details: null });
     try {
+      if (!cookieName || req.cookies?.[cookieName] !== q.data.state) throw new DomainError("FORBIDDEN", "登录状态与发起浏览器不匹配", null);
       const { completeLogin } = await import("../services/sso.service.ts");
       const { memberId } = await completeLogin({ state: q.data.state, code: q.data.code });
       const { createSession, SESSION_COOKIE } = await import("../auth/session.ts");

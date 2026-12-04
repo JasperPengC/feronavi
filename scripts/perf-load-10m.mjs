@@ -190,6 +190,7 @@ try {
   console.log(`  资源：RSS ${report.resources.rssStartMB}→${report.resources.rssEndMB}MB（max ${report.resources.rssMaxMB}）PG连接 max ${report.resources.pgConnMax}`);
   console.log(`  预算违规：${violations.length ? violations.join("; ") : "无"}`);
   console.log(`  报告：${OUT}`);
+  if (errors > 0 || violations.length > 0) process.exitCode = 1;
 } finally {
   if (sampleTimer) clearInterval(sampleTimer);
   if (projectId) {

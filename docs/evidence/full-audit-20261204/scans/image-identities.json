@@ -1,0 +1,39 @@
+{
+  "scanner": "aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb",
+  "dbMetadata": {
+    "Version": 2,
+    "NextUpdate": "2026-12-05T13:10:37.24787724Z",
+    "UpdatedAt": "2026-12-04T13:10:37.247877461Z",
+    "DownloadedAt": "2026-12-04T17:35:18.128Z"
+  },
+  "results": [
+    {
+      "name": "application",
+      "image": "feronavi-full-audit-app:0.4.1",
+      "id": "sha256:e7ed5c0516b300875cca171891e6495ee0ff30961fa66306c5255ab9de3d8030",
+      "repoDigests": [],
+      "exit": 0,
+      "status": "scanned"
+    },
+    {
+      "name": "database",
+      "image": "ghcr.io/feronavi/feronavi-db:16-0.2.1",
+      "id": "sha256:2c76913106fe10d166694b77fc1f52ce03f233c9a42db738fb82d863e3b20676",
+      "repoDigests": [
+        "ghcr.io/feronavi/feronavi-db@sha256:692395f69c5fd7c40e87e3d80ec81e08eb4d96767c77cb04a609b98f1066f4f3"
+      ],
+      "exit": 0,
+      "status": "scanned"
+    },
+    {
+      "name": "cache",
+      "image": "ghcr.io/feronavi/feronavi-cache:8-0.1.0",
+      "id": "sha256:1d379bbaf458818c1646161a914e3dc991bb8e5654b30302a5bc9766b8c2a717",
+      "repoDigests": [
+        "ghcr.io/feronavi/feronavi-cache@sha256:40f3fffe8545f67ae5552a9af317e576123e95146e173b5066f36cd1982e16eb"
+      ],
+      "exit": 0,
+      "status": "scanned"
+    }
+  ]
+}

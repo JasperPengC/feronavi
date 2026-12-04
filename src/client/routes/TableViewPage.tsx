@@ -347,8 +347,9 @@ export function TableViewPage() {
 
       {/* Drawer已完成草稿/保存保护，此处只移除详情参数，避免对同一次关闭再次确认。 */}
       <WorkItemDrawer workItemId={openItemId} onClose={() => updateSearch({ item: undefined }, true, true)} />
+      {/* 成功回调发生时编辑器仍在保存中，打开已保存详情无需再经过草稿拦截。 */}
       <WorkItemEditor open={createOpen} projectId={projectId!} initialPlanning={initialPlanning} onClose={() => setCreateOpen(false)}
-        onSaved={(item) => { setCreateOpen(false); updateSearch({ sortBy: "number", sortDir: "desc", page: undefined, item: item.id }, true); }} />
+        onSaved={(item) => { setCreateOpen(false); updateSearch({ sortBy: "number", sortDir: "desc", page: undefined, item: item.id }, true, true); }} />
     </div>
   );
 }

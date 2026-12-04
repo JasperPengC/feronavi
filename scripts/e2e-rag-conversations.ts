@@ -15,6 +15,7 @@ import { putSettings } from "../src/server/services/setting.service.ts";
 import * as service from "../src/server/services/rag-conversation.service.ts";
 import { closeCache } from "../src/server/auth/cache.ts";
 import { ensureInitialized } from "./_test-helpers.ts";
+import type { RagMessageResult } from "../src/shared/rag-conversations.ts";
 
 assert.match(new URL(process.env.DATABASE_URL!).pathname, /^\/feronavi_test_[a-f0-9]{32}$/u);
 const independent = postgres(process.env.DATABASE_URL!, { max: 1, onnotice: () => {} });
@@ -29,6 +30,19 @@ let modelHold: Promise<void> | undefined;
 function holdModel() {
   modelHold = new Promise<void>(resolve => { releaseModel = resolve; });
   return new Promise<void>(resolve => { modelStarted = resolve; });
+}
+async function waitForModel(started: Promise<void>, sending: Promise<RagMessageResult>) {
+  await Promise.race([started, sending.then(result => {
+    throw new Error(`模型传输开始前请求已结束：${result.message.status}；${result.message.reply?.note ?? "未返回回答"}`);
+  })]);
+}
+function assertFailedUsageReply(reply: RagMessageResult["message"]["reply"] | undefined) {
+  assert.ok(reply?.usage?.attempts.length, "失败后仍保留供应商调用计量");
+  const { usage: _usage, ...failure } = reply!;
+  assert.deepEqual(failure, {
+    ok: false, answer: null, citations: [], mode: "none",
+    scope: { projectIds: [], projectCount: 0 }, note: "本轮回答未完成",
+  });
 }
 try {
   await ensureInitialized();
@@ -62,14 +76,14 @@ try {
     if(firstTurn&&transientFailures>0){transientFailures--;throw new DOMException('合成供应商超时','TimeoutError');}
     const projectId=/"id":"([^"]+)"/u.exec(body.messages[0]!.content)?.[1];
     const question=body.messages.filter(m=>m.role==='user').at(-1)?.content??'星桥迁移';
-    const delta=firstTurn?{tool_calls:[{index:0,id:'knowledge-read',type:'function',function:{name:'knowledge_search',arguments:JSON.stringify({projectId,q:question,limit:5})}}]}:body.tools?.length?{content:'规划，不输出'}:{content:'校验失败时回滚至双轨检查点 [1]。'};
+    const delta=firstTurn?{tool_calls:[{index:0,id:'knowledge-read',type:'function',function:{name:'knowledge_search',arguments:JSON.stringify({projectId,q:question,limit:5})}}]}:body.tools?.length?{content:'完成'}:{content:'校验失败时回滚至双轨检查点 [1]。'};
     return new Response(`data: ${JSON.stringify({choices:[{delta}]})}\n\ndata: [DONE]\n\n`,{headers:{'content-type':'text/event-stream'}});
   }) as typeof fetch;
   const ca = await service.createConversation(actor, { projectId: a.id }), cb = await service.createConversation(actor, { projectId: b.id });
   for (const id of [ca.id, randomUUID()]) await assert.rejects(() => service.getConversation(other, id), { code: "NOT_FOUND" });
   check("未知与他人会话所有权同形拒绝", true);
   const started = holdModel(), firstRequest = request("星桥迁移甲专属问题"), sending = service.sendMessage(actor, ca.id, firstRequest);
-  await started;
+  await waitForModel(started, sending);
   const duplicate = await service.sendMessage(actor, ca.id, firstRequest);
   check("并发相同requestId返回同pending且只认领一次", duplicate.message.status === "pending" && calls === 1);
   await assert.rejects(() => service.sendMessage(actor, ca.id, request()), { code: "CONFLICT" });
@@ -86,16 +100,16 @@ try {
   const racingConversation = await service.createConversation(actor, { projectId: a.id });
   const raceRequest = request(), raceStarted = holdModel(), beforeRaceCalls = calls;
   const racers = [service.sendMessage(actor, racingConversation.id, raceRequest), service.sendMessage(actor, racingConversation.id, raceRequest)];
-  await raceStarted;
+  await waitForModel(raceStarted, Promise.all(racers).then(results => results[0]!));
   const claimedRows = await independent`select id from rag_message where conversation_id = ${racingConversation.id}`;
   releaseModel!(); const raced = await Promise.all(racers);
   check("同时认领同requestId只落一行且只调用一次模型", claimedRows.length === 1 && raced[0]!.message.id === raced[1]!.message.id && calls === beforeRaceCalls + 1);
-  const cancelStarted = holdModel(), cancellingRequest = request(), cancelling = service.sendMessage(actor, ca.id, cancellingRequest); await cancelStarted;
+  const cancelStarted = holdModel(), cancellingRequest = request(), cancelling = service.sendMessage(actor, ca.id, cancellingRequest); await waitForModel(cancelStarted, cancelling);
   const cancelled = await service.cancelMessage(actor, ca.id, cancellingRequest.requestId); releaseModel!();
   check("取消先落库且迟到完成不能覆盖", cancelled.message.status === "cancelled" && (await cancelling).message.status === "cancelled");
   const early = request(); await service.cancelMessage(actor, ca.id, early.requestId); const beforeCalls = calls;
   check("先取消再发送的墓碑阻止模型启动", (await service.sendMessage(actor, ca.id, early)).message.status === "cancelled" && calls === beforeCalls);
-  const deleteStarted = holdModel(), deleting = service.sendMessage(actor, ca.id, request()); await deleteStarted;
+  const deleteStarted = holdModel(), deleting = service.sendMessage(actor, ca.id, request()); await waitForModel(deleteStarted, deleting);
   await service.updateConversation(actor, ca.id, { title: "手工会话名", deleted: true });
   check("软删除可从已删除列表恢复", (await service.listConversations(actor, { deleted: "true", page: 1, pageSize: 50 })).items.some(c => c.id === ca.id));
   await service.updateConversation(actor, ca.id, { deleted: false }); releaseModel!();
@@ -107,14 +121,18 @@ try {
   const retryRows = await independent`select id from rag_message where conversation_id = ${retryConversation.id}`;
   check("供应商首轮超时自动恢复且只保存一条问题", recovered.message.status === "completed" && calls === retryCalls + 2 && retryRows.length === 1);
   transientFailures = 3;
+  const planningRetryCalls = calls;
+  const planningRecovered = await service.sendMessage(actor, retryConversation.id, request());
+  check("供应商三次超时后仅恢复一次规划并完成回答", planningRecovered.message.status === "completed" && calls === planningRetryCalls + 4);
+  transientFailures = 6;
   const exhaustedCalls = calls, exhaustedRequest = request();
   const exhausted = await service.sendMessage(actor, retryConversation.id, exhaustedRequest);
-  check("三次超时后停止并保存明确失败，幂等重放不再调用", exhausted.message.status === "failed" && calls === exhaustedCalls + 3 && (await service.sendMessage(actor, retryConversation.id, exhaustedRequest)).message.id === exhausted.message.id && calls === exhaustedCalls + 3);
+  check("供应商重试和一次规划恢复均超时后停止，幂等重放不再调用", exhausted.message.status === "failed" && calls === exhaustedCalls + 6 && (await service.sendMessage(actor, retryConversation.id, exhaustedRequest)).message.id === exhausted.message.id && calls === exhaustedCalls + 6);
   for (const action of ["cancel", "delete"] as const) {
     const c = await service.createConversation(actor, { projectId: a.id });
     transientFailures = 1;
     const start = holdModel(), input = request(), before = calls;
-    const pending = service.sendMessage(actor, c.id, input); await start;
+    const pending = service.sendMessage(actor, c.id, input); await waitForModel(start, pending);
     if (action === "cancel") await service.cancelMessage(actor, c.id, input.requestId);
     else await service.updateConversation(actor, c.id, { deleted: true });
     releaseModel!();
@@ -131,23 +149,25 @@ try {
   await reindexPage(admin, restrictedPage.id, "FULL", { skipEmbedding: true });
   await setPermissions(admin, restrictedPage.id, [{ principalType: "TEAM", principalId: aclTeam!.id, canRead: true, canWrite: false }]);
   const restrictedConversation = await service.createConversation(teamActor, { projectId: a.id });
-  const roleStarted = holdModel(), roleSending = service.sendMessage(teamActor, restrictedConversation.id, request("松桥机密")); await roleStarted;
+  const roleStarted = holdModel(), roleSending = service.sendMessage(teamActor, restrictedConversation.id, request("松桥机密")); await waitForModel(roleStarted, roleSending);
   await db.delete(roleAssignment).where(and(eq(roleAssignment.memberId, owner.id), eq(roleAssignment.scopeType, "TEAM"), eq(roleAssignment.scopeId, aclTeam!.id)));
   const freshOwner = (await loadActor(owner.id))!;
   await assert.rejects(() => getPage(freshOwner, restrictedPage.id), { code: "FORBIDDEN" }); releaseModel!();
   const roleResult = await roleSending;
-  check("模型等待期间撤销TEAM主体指派，迟到响应整轮隐藏", ["unavailable","failed"].includes(roleResult.message.status) && roleResult.message.reply === null);
+  assertFailedUsageReply(roleResult.message.reply);
+  check("模型等待期间撤销TEAM主体指派，迟到响应仅保留失败计量", roleResult.message.status === "failed");
   const staleRead = await service.getConversation(teamActor, restrictedConversation.id);
-  check("持有旧Actor也不能恢复已撤销主体的历史", ["unavailable","failed"].includes(staleRead.messages[0]?.status??"") && staleRead.messages[0]?.reply === null);
+  assertFailedUsageReply(staleRead.messages[0]?.reply);
+  check("持有旧Actor也不能恢复已撤销主体的答案或来源", staleRead.messages[0]?.status === "failed");
   const orgOnly = await makeMember("org-only");
   await db.insert(roleAssignment).values({ memberId: orgOnly.id, roleId: adminRole!.id, scopeType: "ORG" });
   const orgActor = (await loadActor(orgOnly.id))!, orgConversation = await service.createConversation(orgActor, { projectId: a.id });
-  const orgStarted = holdModel(), orgSending = service.sendMessage(orgActor, orgConversation.id, request()); await orgStarted;
+  const orgStarted = holdModel(), orgSending = service.sendMessage(orgActor, orgConversation.id, request()); await waitForModel(orgStarted, orgSending);
   await db.delete(roleAssignment).where(eq(roleAssignment.memberId, orgOnly.id)); releaseModel!();
   const orgResult = await orgSending;
   check("模型等待期间撤销ORG指派，最终范围失效且不返回答案", !orgResult.conversation.available && orgResult.message.status === "unavailable" && orgResult.message.reply === null);
   await db.insert(roleAssignment).values({ memberId: orgOnly.id, roleId: adminRole!.id, scopeType: "ORG" });
-  const disabledStarted = holdModel(), disabledSending = service.sendMessage(orgActor, orgConversation.id, request()); await disabledStarted;
+  const disabledStarted = holdModel(), disabledSending = service.sendMessage(orgActor, orgConversation.id, request()); await waitForModel(disabledStarted, disabledSending);
   await db.update(member).set({ status: "DISABLED" }).where(eq(member.id, orgOnly.id)); releaseModel!();
   await assert.rejects(() => disabledSending, { code: "FORBIDDEN" });
   check("模型等待期间禁用账号，最终拒绝返回消息", true);

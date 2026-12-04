@@ -39,8 +39,10 @@ try {
   check("全站链接/按钮无下划线", underlines.length === 0, JSON.stringify(underlines.slice(0, 5)));
   const heights = [...new Set(buttonGeom.map((b) => b.h))].sort((a, b) => a - b);
   const badRadius = buttonGeom.filter((b) => b.radius === "0px");
-  check("按钮高度来自统一尺寸集合（28/32/36）", heights.every((h) => [28, 32, 36].includes(h)), JSON.stringify(heights));
-  const odd = buttonGeom.filter((b) => ![26, 30, 40, 44].includes(b.h));
+  // tokens.css 的 button-height-sm / button-height / shell-control-height。
+  const buttonHeights = [24, 28, 32];
+  check("按钮高度来自统一尺寸集合（24/28/32）", heights.length > 0 && heights.every((h) => buttonHeights.includes(h)), JSON.stringify(heights));
+  const odd = buttonGeom.filter((b) => !buttonHeights.includes(b.h));
   check("按钮圆角统一（无直角按钮）", badRadius.length === 0, JSON.stringify(badRadius.slice(0, 3)));
   if (odd.length) console.log("  [debug odd heights]", JSON.stringify(odd.slice(0, 8)));
 

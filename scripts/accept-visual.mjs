@@ -26,7 +26,11 @@ const VARIANTS = [
   ["light", "mobile", "light", { width: 390, height: 844 }],
   ["dark", "mobile", "dark", { width: 390, height: 844 }],
 ];
-if (!existsSync(DIR)) mkdirSync(DIR, { recursive: true });
+if (!UPDATE) {
+  const missing = PAGES.flatMap(([name]) => VARIANTS.map(([theme, device]) => `${DIR}/${name}-${theme}-${device}.png`)).filter(path => !existsSync(path));
+  if (missing.length) throw new Error(`缺少 ${missing.length} 份已审阅视觉基线，不能判为通过：${missing.join(", ")}`);
+}
+if (UPDATE && !existsSync(DIR)) mkdirSync(DIR, { recursive: true });
 if (UPDATE) {
   // 清掉旧版无主题/视口后缀的基线，避免两套文件并存
   for (const f of readdirSync(DIR)) if (/^(settings|system|members|projects|workbench|issues)\.png$/.test(f)) unlinkSync(`${DIR}/${f}`);
@@ -49,7 +53,7 @@ for (const [theme, device, colorScheme, viewport] of VARIANTS) {
     await page.addStyleTag({ content: `${masks.split(",").map((s) => s.trim()).filter(Boolean).join(",")} { visibility: hidden !important; }` });
     const shot = await page.screenshot();
     const baselinePath = `${DIR}/${name}-${theme}-${device}.png`;
-    if (UPDATE || !existsSync(baselinePath)) {
+    if (UPDATE) {
       writeFileSync(baselinePath, shot);
       console.log(`  ✓ ${name} ${theme}/${device} 基线已生成`);
       continue;

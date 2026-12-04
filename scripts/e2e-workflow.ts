@@ -41,7 +41,8 @@ const { id: projectId } = await projectService.createProject(actor, { key: KEY, 
 try {
   // ── ① 看板聚合：列顺序与空列 ──────────────────────────────
   const board0 = await wiService.loadBoard(actor, projectId, 100);
-  ok("看板列覆盖三套工作流的全部状态（22 列）", board0.length === 22, `实际 ${board0.length}`);
+  const expectedStates = await sql<{ key: string }[]>`select distinct s.key from workflow_state s join workflow w on w.id=s.workflow_id where w.project_id=${projectId} and s.archived_at is null`;
+  ok("看板合并三套工作流的同名状态，精确覆盖全部有效状态", JSON.stringify(board0.map(c => c.stateKey).sort()) === JSON.stringify(expectedStates.map(s => s.key).sort()), `实际 ${board0.length} / 期望 ${expectedStates.length}`);
   ok("空列也出现（left join）", board0.every((c) => Array.isArray(c.items)));
   const orders = board0.map((c) => c.sortOrder);
   ok("列按 sort_order 升序", orders.every((v, i) => i === 0 || v >= orders[i - 1]!), JSON.stringify(orders.slice(0, 8)));

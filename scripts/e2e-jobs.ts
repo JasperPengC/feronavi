@@ -102,7 +102,7 @@ try {
     && typeof opsBody.schedulers?.jobWorkerIntervalMs === "number", `${ops.status} ${JSON.stringify(opsBody).slice(0, 300)}`);
 
   // ⑧ 密码找回走队列（配置 SMTP 但 worker 不跑 → 只入队不发信）
-  await putSettings({ "smtp.host": "smtp.invalid", "smtp.port": 2525, "smtp.from": "noreply@example.com" });
+  await putSettings({ "smtp.host": "smtp.invalid", "smtp.port": 2525, "smtp.from": "noreply@example.com", "mcp.publicUrl": `${BASE}/mcp` });
   const forgot = await fetch(`${BASE}/api/v1/auth/password/forgot`, {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ identifier: ADMIN }),
   });
@@ -114,7 +114,7 @@ try {
 } finally {
   await app.close();
   await db.delete(job);
-  await db.delete(setting).where(inArray(setting.key, ["smtp.host", "smtp.port", "smtp.from"]));
+  await db.delete(setting).where(inArray(setting.key, ["smtp.host", "smtp.port", "smtp.from", "mcp.publicUrl"]));
   await db.delete(auditEntry);
   for (const u of [ADMIN]) await deleteTestMember(u);
   await sql.end();

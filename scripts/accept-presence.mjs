@@ -1,9 +1,10 @@
 import "./_env.ts";
 /**
  * 在线状态界面验收（Round 25 长任务第 48 项）——可重复执行、自建自清。
- * 两个真实浏览器上下文（demo + 临时成员）→ 顶栏在线人数实时变化（SSE）→ 关闭一方后回落。
+ * 两个真实浏览器上下文（demo + 临时成员）→ 顶栏在线人数实时变化（SSE）→ 关闭一方后仅自己在线、头像组隐藏。
  */
 import { chromium } from "playwright";
+import { waitSnapshot } from "./presence-snapshot.mjs";
 import { hash } from "@node-rs/argon2";
 import postgres from "postgres";
 const BASE = process.env.BASE;
@@ -13,6 +14,8 @@ const U = `presence-ui-${stamp}`;
 const PW = "presence-ui-pass-123456";
 const results = [];
 const check = (n, p, d = "") => { results.push(p); console.log(`  ${p ? "✓" : "✗"} ${n}${d ? "  " + d : ""}`); };
+const waitGroup = (locator, state, timeout) => locator.waitFor({ state, timeout })
+  .then(() => ({ ok: true, detail: "" }), (error) => ({ ok: false, detail: error.message.slice(0, 160) }));
 const sql = postgres(DB, { max: 1 });
 const browser = await chromium.launch({ channel: "chrome" });
 let ctxA = null, ctxB = null, memberId = null;
@@ -30,9 +33,10 @@ try {
   await pageA.goto(`${BASE}/login`);
   await pageA.evaluate(async () => { await fetch("/api/v1/auth/login", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ username: "demo", password: "demo-password-12345" }) }); });
   await pageA.goto(`${BASE}/projects`, { waitUntil: "domcontentloaded" });
-  await pageA.waitForTimeout(2500);
-  check("A 登录后顶栏显示在线头像组", (await pageA.locator(".presence-avatars").count()) === 1);
-  check("A 初始看到「1 人在线」", /1 人在线/.test(await pageA.locator(".presence-avatars").innerText().catch(() => "")), await pageA.locator(".presence-avatars").innerText().catch(() => ""));
+  const headerA = pageA.locator(".shell-header > .presence-avatars");
+  const initial = await waitSnapshot(pageA, ["demo"], 2500);
+  check("A 初始后端仅自身在线", initial.ok, initial.detail);
+  check("A 独自在线时顶栏隐藏头像组", (await headerA.count()) === 0);
 
   ctxB = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: "light" });
   const pageB = await ctxB.newPage();
@@ -43,27 +47,24 @@ try {
   }, { u: U, pw: PW });
   check("B 用临时成员登录成功", loginB === 200, String(loginB));
   await pageB.goto(`${BASE}/projects`, { waitUntil: "domcontentloaded" });
-  await pageB.waitForTimeout(2200);
-  check("B 看到「2 人在线」", /2 人在线/.test(await pageB.locator(".presence-avatars").innerText().catch(() => "")), await pageB.locator(".presence-avatars").innerText().catch(() => ""));
-
-  // A 通过 SSE 感知 B 上线（不刷新）
-  let aText = "";
-  for (let i = 0; i < 20; i++) {
-    await pageA.waitForTimeout(300);
-    aText = await pageA.locator(".presence-avatars").innerText().catch(() => "");
-    if (/2 人在线/.test(aText)) break;
-  }
-  check("A 无刷新实时看到「2 人在线」", /2 人在线/.test(aText), aText);
+  // 精确等待真实界面和快照，6 秒内必须收到上线变化；不能靠 30 秒查询轮询通过。
+  const [bOnline, aOnline, bothOnline] = await Promise.all([
+    waitGroup(pageB.locator(".shell-header").getByRole("group", { name: "2 人在线", exact: true }), "visible", 2200),
+    waitGroup(pageA.locator(".shell-header").getByRole("group", { name: "2 人在线", exact: true }), "visible", 6000),
+    waitSnapshot(pageA, ["demo", U], 6000),
+  ]);
+  check("B 看到「2 人在线」", bOnline.ok, bOnline.detail);
+  check("A 无刷新实时看到「2 人在线」", aOnline.ok, aOnline.detail);
+  check("后端在线名单精确包含 A 与 B", bothOnline.ok, bothOnline.detail);
   await pageA.screenshot({ path: "/tmp/presence-online.png" });
 
   await ctxB.close(); ctxB = null;
-  let back = "";
-  for (let i = 0; i < 25; i++) {
-    await pageA.waitForTimeout(300);
-    back = await pageA.locator(".presence-avatars").innerText().catch(() => "");
-    if (/1 人在线/.test(back)) break;
-  }
-  check("B 关闭后 A 实时回落「1 人在线」", /1 人在线/.test(back), back);
+  const [hidden, onlyA] = await Promise.all([
+    waitGroup(headerA, "hidden", 7500),
+    waitSnapshot(pageA, ["demo"], 7500),
+  ]);
+  check("B 关闭后 A 无刷新实时隐藏头像组", hidden.ok, hidden.detail);
+  check("B 关闭后后端在线名单精确回落为 A", onlyA.ok, onlyA.detail);
 } finally {
   try {
     if (memberId) {

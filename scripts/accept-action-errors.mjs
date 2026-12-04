@@ -62,7 +62,7 @@ try {
   const row = page.locator("tbody tr").filter({ hasText: "__accept_ms__" }).first();
   await row.getByRole("button", { name: "归档", exact: true }).click();
   await page.waitForTimeout(200);
-  await row.getByRole("button", { name: "确认归档？", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "确认", exact: true }).click();
   await page.waitForTimeout(1300);
   const msToast = await page.evaluate(() => [...document.querySelectorAll(".ui-toast")].map((e) => (e.textContent || "").trim()));
   const [{ archived_at }] = await sql`select archived_at from milestone where id = ${fx.milestoneId}`;

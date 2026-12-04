@@ -211,13 +211,20 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
       return { ok: false, enabled: false, message: "本实例未启用自助找回，请联系管理员重置密码" };
     }
 
+    // 只信任管理员保存的公网地址；请求 Host/代理头不能决定含重置令牌的邮件链接。
+    const { getSettingRaw } = await import("../services/setting.service.ts");
+    const publicUrl = await getSettingRaw("mcp.publicUrl");
+    const { configuredInstanceOrigin } = await import("../lib/public-origin.ts");
+    const instanceOrigin = configuredInstanceOrigin(publicUrl);
+    if (!instanceOrigin) {
+      return { ok: false, enabled: false, message: "未配置实例访问地址，请联系管理员" };
+    }
+
     const { findMemberByUserOrEmail, issueResetToken } = await import("../services/password-reset.service.ts");
     const m = await findMemberByUserOrEmail(parsed.data.identifier);
     // 只对 ACTIVE 账号发信（禁用/匿名化不发），但响应形状不变 —— 否则可枚举账号状态
     if (m && m.status === "ACTIVE" && m.email) {
       const { token } = await issueResetToken({ memberId: m.id, issuedByMemberId: null });
-      const proto = (req.headers["x-forwarded-proto"] as string) ?? "http";
-      const host = (req.headers.host as string) ?? "localhost:3000";
       // 发信走通用任务队列（可重试；PG 为真相源），HTTP 响应不等 SMTP
       const { enqueue } = await import("../services/job.service.ts");
       await enqueue({
@@ -225,7 +232,7 @@ export async function registerAuthRoutes(app: FastifyInstance): Promise<void> {
         payload: {
           to: m.email,
           subject: "Feronavi 密码重置",
-          text: templates.passwordReset(`${proto}://${host}/reset?token=${token}`),
+          text: templates.passwordReset(`${instanceOrigin}/reset?token=${encodeURIComponent(token)}`),
         },
         dedupeKey: `password-reset:${m.id}:${token}`,
         maxAttempts: 5,

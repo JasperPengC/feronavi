@@ -19,6 +19,19 @@ export interface PlatformChangelogEntry {
 
 export const PLATFORM_CHANGELOG: PlatformChangelogEntry[] = [
   {
+    version: "v0.4.1",
+    date: "2026-12-04",
+    title: "CLI 支持与安全修复",
+    kind: "feature",
+    summary: "新增独立 CLI，复用平台的 Tools、Code Mode 和权限校验；补齐完整功能验收和安全边界回归。",
+    highlights: [
+      "CLI 支持连接配置、能力发现、业务调用、Code 计划确认和 JSON 输出",
+      "CLI 使用已有访问令牌和权限范围，可用于终端及自动化脚本",
+      "修复模型服务密钥目的地绑定，限制 XLSX 解压和表格资源消耗",
+      "加强密码重置链接与 SSO 浏览器会话绑定，更新安全依赖",
+    ],
+  },
+  {
     version: "v0.4.0",
     date: "2026-12-03",
     title: "Code Mode 与独立 AI 调用统计",

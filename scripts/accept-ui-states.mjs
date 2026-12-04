@@ -1,5 +1,5 @@
 import "./_env.ts";
-/** 交互状态验收（Round 118）：hover / focus-visible / disabled / 下拉 / 抽屉 / 模态。 */
+/** 交互状态验收（Round 118）：hover / focus-visible / disabled / 下拉 / 模态。 */
 import { chromium } from "playwright";
 const BASE = process.env.BASE;
 const results = [];
@@ -20,32 +20,46 @@ try {
   check("主按钮 hover 有可见背景变化", before !== after, `${before} → ${after}`);
 
   // ② 键盘 focus-visible 有可见指示
-  const focused = await page.evaluate(() => {
-    const el = document.querySelector(".btn.btn-primary");
-    if (!el) return null;
-    el.focus();
+  await btn.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  const focused = await btn.evaluate((el) => {
     const s = getComputedStyle(el);
-    return { outline: s.outlineStyle, width: s.outlineWidth, shadow: s.boxShadow };
+    return { active: document.activeElement === el, visible: el.matches(":focus-visible"), outline: s.outlineStyle, width: s.outlineWidth, shadow: s.boxShadow };
   });
-  check("按钮键盘聚焦有可见轮廓/阴影", !!focused && (focused.width !== "0px" || focused.shadow !== "none"), JSON.stringify(focused));
+  check("按钮键盘聚焦有可见轮廓/阴影", focused.active && focused.visible && (focused.width !== "0px" || focused.shadow !== "none"), JSON.stringify(focused));
 
-  // ③ 抽屉：圆角、遮罩、焦点、Escape
-  await page.getByRole("button", { name: /新建项目/ }).first().click();
-  await page.waitForTimeout(350);
-  const drawer = await page.evaluate(() => {
-    const el = document.querySelector(".ui-drawer");
-    if (!el) return null;
+  // ③ 项目 Modal：当前桌面圆角 14px、水平内边距 18px、遮罩、焦点和 Escape。
+  const projectNew = page.getByRole("button", { name: "新建项目", exact: true });
+  await projectNew.click();
+  const projectModal = page.getByRole("dialog", { name: "新建项目", exact: true });
+  await projectModal.waitFor({ state: "visible", timeout: 350 });
+  const modal = await projectModal.evaluate((el) => {
     const s = getComputedStyle(el);
     const active = document.activeElement;
-    const body = getComputedStyle(el.querySelector(".ui-drawer-body"));
-    return { radius: s.borderTopLeftRadius, expectedRadius: s.getPropertyValue("--radius").trim(), bodyPad: body.padding,
-      inlinePadding: [body.paddingLeft, body.paddingRight], expectedPadding: s.getPropertyValue("--card-padding").trim(),
-      focusedInside: !!el.contains(active), role: el.getAttribute("role") };
+    const body = getComputedStyle(el.querySelector(".ui-modal-body"));
+    const scrim = el.closest(".ui-modal-scrim");
+    const scrimStyle = scrim ? getComputedStyle(scrim) : null;
+    const scrimRect = scrim?.getBoundingClientRect();
+    const colorProbe = document.createElement("span");
+    colorProbe.style.position = "absolute";
+    colorProbe.style.visibility = "hidden";
+    colorProbe.style.backgroundColor = scrimStyle?.getPropertyValue("--overlay").trim() ?? "";
+    scrim?.append(colorProbe);
+    const expectedBackground = getComputedStyle(colorProbe).backgroundColor;
+    colorProbe.remove();
+    return { radii: [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomLeftRadius, s.borderBottomRightRadius],
+      inlinePadding: [body.paddingLeft, body.paddingRight], focusedInside: !!el.contains(active), role: el.getAttribute("role"), ariaModal: el.getAttribute("aria-modal"),
+      scrim: scrimStyle && scrimRect ? { position: scrimStyle.position, background: scrimStyle.backgroundColor,
+        expectedBackground, left: scrimRect.left, top: scrimRect.top,
+        width: scrimRect.width, height: scrimRect.height, viewportWidth: innerWidth, viewportHeight: innerHeight } : null };
   });
-  check("项目抽屉使用当前圆角与水平内边距 token", !!drawer && drawer.role === "dialog" && drawer.radius === drawer.expectedRadius && drawer.inlinePadding.every((value) => value === drawer.expectedPadding), JSON.stringify(drawer));
-  check("抽屉打开后焦点在面板内", !!drawer && drawer.focusedInside);
-  await page.keyboard.press("Escape"); await page.locator(".ui-drawer").waitFor({ state: "hidden" });
-  check("Escape 关闭抽屉", await page.locator(".ui-drawer").count() === 0);
+  check("项目弹窗使用当前桌面圆角与水平内边距", modal.role === "dialog" && modal.ariaModal === "true" && modal.radii.every((value) => value === "14px") && modal.inlinePadding.every((value) => value === "18px"), JSON.stringify(modal));
+  check("项目弹窗遮罩覆盖视口并使用当前 overlay token", !!modal.scrim && modal.scrim.position === "fixed" && modal.scrim.background === modal.scrim.expectedBackground && modal.scrim.left === 0 && modal.scrim.top === 0 && modal.scrim.width === modal.scrim.viewportWidth && modal.scrim.height === modal.scrim.viewportHeight, JSON.stringify(modal.scrim));
+  check("弹窗打开后焦点在面板内", modal.focusedInside);
+  await page.keyboard.press("Escape"); await projectModal.waitFor({ state: "hidden" });
+  check("Escape 关闭弹窗和遮罩", await projectModal.count() === 0 && await page.locator(".ui-modal-scrim").count() === 0);
+  check("弹窗关闭后焦点归还新建入口", await projectNew.evaluate((el) => document.activeElement === el));
 
   // ④ 下拉：面板打开、圆角、选项 hover
   await page.goto(`${BASE}/settings/personal`, { waitUntil: "domcontentloaded" }); await page.waitForTimeout(900);
