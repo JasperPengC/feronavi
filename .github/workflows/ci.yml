@@ -43,9 +43,21 @@ jobs:
           "
       - run: pnpm install --frozen-lockfile
 
+  cli:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        node: ["20", "24"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node --test packages/feronavi-cli/test/*.test.mjs
+
   # ── ② 静态检查 + 单测 + 依赖许可证 ──────────────────────────
   quality:
-    needs: toolchain
+    needs: [toolchain, cli]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -62,6 +74,7 @@ jobs:
       - run: pnpm check:assistant-coverage
       - run: pnpm typecheck
       - run: pnpm lint
+      - run: node --test packages/feronavi-mcp/test/*.test.mjs
       - run: pnpm test:coverage
       - uses: actions/upload-artifact@v4
         if: always()
@@ -86,6 +99,23 @@ jobs:
           assert.equal(JSON.parse(readFileSync('package.json', 'utf8')).license, 'AGPL-3.0-only');
           assert.equal(readFileSync('LICENSE', 'utf8'), readFileSync('../../LICENSE', 'utf8'));
           console.log('MCP package license and entrypoint verified');
+          NODE
+      - name: 验证 CLI 发布包入口、运行模块和许可证
+        working-directory: packages/feronavi-cli
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { execFileSync } from 'node:child_process';
+          import { readFileSync } from 'node:fs';
+          const [archive] = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { encoding: 'utf8' }));
+          const paths = archive.files.map(file => file.path);
+          for (const required of ['LICENSE', 'README.md', 'package.json', 'bin/feronavi.mjs', 'lib/cli.mjs']) assert(paths.includes(required), `Missing ${required}`);
+          assert(paths.every(path => ['LICENSE', 'README.md', 'package.json'].includes(path) || /^(bin|lib)\//.test(path)), 'CLI package contains private files');
+          const metadata = JSON.parse(readFileSync('package.json', 'utf8'));
+          assert.equal(metadata.license, 'AGPL-3.0-only');
+          assert.equal(metadata.bin.feronavi, 'bin/feronavi.mjs');
+          assert.equal(readFileSync('LICENSE', 'utf8'), readFileSync('../../LICENSE', 'utf8'));
+          console.log('CLI package license, runtime and entrypoint verified');
           NODE
 
   # ── ③ 集成：真数据库（含分词与向量）+ 迁移 + 种子计数门禁 ────

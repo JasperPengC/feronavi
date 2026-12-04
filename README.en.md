@@ -94,6 +94,14 @@ Agents can create work items, change assignments and states, maintain documents,
 
 [**MCP setup guide →**](https://feronavi.com/en/docs/mcp/) · [**Client configuration examples →**](packages/feronavi-mcp/README.md)
 
+## CLI: use project capabilities from your terminal and scripts
+
+**The 0.4.1 candidate adds the independent `feronavi-cli@0.1.0` package.** Use `feronavi` to query projects and tasks, search documents, export iteration summaries, and inspect release checks. Its protocol is compatible with platform 0.4.0 Code Mode v1; project-scoped tokens require the identity revalidation fix in 0.4.1. See the [compatibility notes](CLI.en.md). Task creation and updates prepare a plan; a terminal user reviews the complete plan before committing it.
+
+`--json` provides structured output, while exit codes distinguish input, authentication, network, and incomplete results. The CLI is currently a local candidate; public npm installation requires its official release.
+
+[**Installation, commands, and three workflows →**](CLI.en.md) · [**Package guide →**](packages/feronavi-cli/README.md)
+
 <a id="rag"></a>
 
 ## Built-in RAG. Put your project knowledge to work.
@@ -197,7 +205,7 @@ Chinese and English interfaces, light and dark themes, and email, IM, webhooks a
 
 ## Get started
 
-This guide covers **0.4.0**. The Docker commands pin that version. Obtain the official images, source archive, and companion MCP bridge package from the [release page](https://github.com/JasperPengC/feronavi/releases/tag/v0.4.0).
+The Docker installation below covers the officially released **0.4.0** and pins that version. See the [CLI guide](CLI.en.md) for the 0.4.1 CLI candidate. Obtain the official images, source archive, and companion MCP bridge package from the [release page](https://github.com/JasperPengC/feronavi/releases/tag/v0.4.0).
 
 With Docker Compose installed, download the Compose file and start a new instance. No Node.js installation or source compilation is required:
 

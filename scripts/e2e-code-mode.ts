@@ -76,6 +76,13 @@ try {
     await client.connect(new StreamableHTTPClientTransport(new URL(`${base}/api/v1/mcp/code`), { requestInit: { headers: { Authorization: `Bearer ${token.token}` } } }));
     assert.equal((client.getServerCapabilities()!.experimental!.feronaviCodeMode as { version: number }).version, 1);
     assert.deepEqual((await client.listTools()).tools.map(tool => tool.name), ["code.search", "code.execute", "code.commit"]);
+    const scopedIdentityContracts = await client.callTool({ name: "code.search", arguments: { names: ["whoami", "project.list"] } });
+    assert.equal(scopedIdentityContracts.isError, undefined, "项目白名单令牌可发现身份及已过滤的项目能力");
+    const scopedIdentity = await client.callTool({ name: "code.execute", arguments: { requestId: randomUUID(), code: 'const identity=await api.call("whoami",{});const projects=await api.call("project.list",{});return {memberId:identity.member.id,visibleProjectIds:identity.visibleProjects.map(p=>p.id),projectIds:projects.items.map(p=>p.id)};' } });
+    assert.equal(scopedIdentity.isError, undefined, "身份能力读取与结果复核须使用相同白名单规则");
+    assert.deepEqual((scopedIdentity.structuredContent as { result: unknown }).result, { memberId: actor.memberId, visibleProjectIds: [project.id], projectIds: [project.id] }, "身份及项目列表均不能泄露白名单外项目");
+    const scopedAccount = await client.callTool({ name: "code.execute", arguments: { requestId: randomUUID(), code: 'return await api.call("notification.list",{});' } });
+    assert.equal(scopedAccount.isError, true, "身份复核修复不得开放账号级资料");
     assert.ok(client.getInstructions()?.includes("脚本结果不等于已经向用户答复"), "外部HTTP握手应明确最终正文义务");
     const guide = await client.readResource({ uri: "feronavi://code/guide" });
     assert.equal((guide.contents[0] as { text: string }).text, client.getInstructions(), "资源与握手使用同一指引");

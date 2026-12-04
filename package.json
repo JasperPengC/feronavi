@@ -1,6 +1,6 @@
 {
   "name": "feronavi",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "type": "module",
   "description": "自托管、中文优先、AI 原生的开源项目管理平台",
@@ -23,6 +23,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
+    "test:cli": "node --test packages/feronavi-cli/test/*.test.mjs",
+    "test:cli:integration": "node scripts/run-isolated-test.ts scripts/e2e-cli.ts",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "test:integration": "vitest run --config vitest.integration.config.ts",

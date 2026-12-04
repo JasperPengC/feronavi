@@ -97,7 +97,7 @@ export async function tokenCodeAccess(initial: ToolCtx, tools: readonly ToolDef[
       for (const name of new Set(names)) {
         const tool = tools.find(tool => tool.name === name);
         if (!tool || currentDenied.has(name) || !tierAllows(live.token, tool.kind)
-          || ["account", "personal", "identity"].includes(tool.scope ?? "") && live.token.projectWhitelist.length) throw new DomainError("FORBIDDEN", "执行资料权限已变化", null);
+          || ["account", "personal"].includes(tool.scope ?? "") && live.token.projectWhitelist.length) throw new DomainError("FORBIDDEN", "执行资料权限已变化", null);
       }
       return revalidateCodeRecordContent(access, live.actor, content);
     },

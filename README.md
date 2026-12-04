@@ -94,6 +94,14 @@ Agent 可以创建工作项、调整指派与状态、维护文档、管理迭�
 
 [**MCP 接入指南 →**](https://feronavi.com/zh/docs/mcp/) · [**客户端配置示例 →**](packages/feronavi-mcp/README.md)
 
+## CLI：在终端和脚本中使用项目能力
+
+**0.4.1 候选版新增独立 `feronavi-cli@0.1.0`。** 用 `feronavi` 查询项目和任务、检索文档、导出迭代汇总及读取发布核验结果。CLI 通过现有 Code Mode v1 接入，协议兼容平台 0.4.0；项目白名单令牌需要 0.4.1 的身份复核修复，见 [兼容性说明](CLI.md)。创建和更新任务先生成计划，展示完整内容并由终端用户确认后提交。
+
+`--json` 提供结构化结果，退出码区分参数、认证、网络和未完成状态，便于接入脚本。CLI 当前为本地候选产物，公开 npm 安装须等待正式发布。
+
+[**CLI 安装、命令与三条工作流程 →**](CLI.md) · [**独立包说明 →**](packages/feronavi-cli/README.md)
+
 <a id="rag"></a>
 
 ## 内置 RAG，让项目知识随问随用
@@ -197,7 +205,7 @@ OpenAPI 描述覆盖 RAG 公共 API。检索与引用遵循当前身份、令牌
 
 ## 开始使用
 
-本文对应 **0.4.0**，Docker 命令固定安装该版本。正式镜像、源码包及配套 MCP 桥接包以[版本发布页](https://github.com/JasperPengC/feronavi/releases/tag/v0.4.0)提供的产物为准。
+以下 Docker 安装说明对应已正式发布的 **0.4.0**，命令固定安装该版本。0.4.1 CLI 候选版见 [CLI 指南](CLI.md)。正式镜像、源码包及配套 MCP 桥接包以[版本发布页](https://github.com/JasperPengC/feronavi/releases/tag/v0.4.0)提供的产物为准。
 
 准备好 Docker Compose，下载编排文件即可启动一个新实例，无需安装 Node.js 或编译源码：
 
