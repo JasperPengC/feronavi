@@ -1,0 +1,11 @@
+{
+  "name": "mcp-agent-retry",
+  "args": [
+    "scripts/run-isolated-test.ts",
+    "scripts/e2e-mcp-agent.ts"
+  ],
+  "exit": 0,
+  "ms": 502541,
+  "log": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/codex-mcp-diagnosis-20261205/mcp-agent-retry.log",
+  "finishedAt": "2026-12-05T07:27:46.506Z"
+}

@@ -1,0 +1,25 @@
+
+ RUN  v5.0.4 /Users/cuiyupeng/Documents/WorkSpaces/feronavi
+
+ ❯ tests/mcp-agent-launcher.test.ts (1 test | 1 failed) 228ms
+   × Tools 验收启动器覆盖继承的 Code 模式，让业务工具可发现、可调用且被记录 227ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/mcp-agent-launcher.test.ts > Tools 验收启动器覆盖继承的 Code 模式，让业务工具可发现、可调用且被记录
+AssertionError: expected [ 'code.execute' ] to include 'whoami'
+ ❯ tests/mcp-agent-launcher.test.ts:49:69
+     47|       env: { FERONAVI_MODE: "code" },
+     48|     }));
+     49|     expect((await client.listTools()).tools.map(tool => tool.name)).to…
+       |                                                                     ^
+     50|     expect(await client.callTool({ name: "whoami", arguments: {} })).t…
+     51|     expect(paths.length).toBeGreaterThanOrEqual(3);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  14:30:58
+   Duration  1.03s (setup 32%, import 31%, tests 29%, transform 8%, worker 1%)

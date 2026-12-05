@@ -1,0 +1,185 @@
+{
+  "baseCommit": "abbf8bf02ec9ccc8af34ad4beba8d34629b02621",
+  "verifiedAt": "2026-12-05T07:35:16.927Z",
+  "latest": {
+    "name": "mcp-agent-retry",
+    "args": [
+      "scripts/run-isolated-test.ts",
+      "scripts/e2e-mcp-agent.ts"
+    ],
+    "exit": 0,
+    "ms": 502541,
+    "log": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/codex-mcp-diagnosis-20261205/mcp-agent-retry.log",
+    "finishedAt": "2026-12-05T07:27:46.506Z",
+    "checksPassed": 18,
+    "checksTotal": 18,
+    "mcpCalls": 99,
+    "codexExitCode": 0,
+    "codexDiagnostic": "provider_rate_limit",
+    "diagnosticFlags": [
+      "provider_rate_limit",
+      "provider_stream_interrupted"
+    ],
+    "passed": true
+  },
+  "regressions": {
+    "launcher": 4,
+    "bridge": 14,
+    "releaseGate": 7,
+    "lint": true,
+    "typecheck": true,
+    "fixtureTypecheck": true
+  },
+  "cleanup": {
+    "container": "feronavi-followup-7a5d86a8",
+    "database": "feronavi_test_b1110471af784dfc85353f284e3b910b",
+    "completedAt": "2026-12-05T07:32:23.923Z",
+    "removed": true
+  },
+  "archived": [
+    {
+      "path": "docs/evidence/full-audit-20261204/mcp-diagnosis-20261205/probe.json",
+      "sha256": "94d42fc3309106e95c08f0d22191a016a07fe8b4b4b6200c3416409c184f8316"
+    },
+    {
+      "path": "docs/evidence/full-audit-20261204/mcp-diagnosis-20261205/probe-current.json",
+      "sha256": "bb2c3eca22fb5cbb2d34cd0e9df5de64e02d8c5b099ea6c65d55d77ecd1d2a83"
+    },
+    {
+      "path": "docs/evidence/full-audit-20261204/mcp-diagnosis-20261205/launcher-red.log",
+      "sha256": "c8aab79ebf4e52a3476b1b5546378332de68c959aa660cb42e5d3ea97406ff48",
+      "sourceSha256": "20062d16878f3e8809532499fcff5f963b5f88ca7639e2687af5d4ce33573f61",
+      "normalization": "remove-final-empty-lines"
+    },
+    {
+      "path": "docs/evidence/full-audit-20261204/mcp-diagnosis-20261205/launcher-green.log",
+      "sha256": "408d9007b477e1812ebbb605600b5127c829fc0d6a97ac941d35067ea33efeba",
+      "sourceSha256": "8c88401071e9493c9b9623f0216366823cf0f88488f63186e86f8587fe777a1e",
+      "normalization": "remove-final-empty-lines"
+    },
+    {
+      "path": "docs/evidence/full-audit-20261204/mcp-diagnosis-20261205/bridge-unit.log",
+      "sha256": "3048bca649a5ffc850c8dcc25458f6b3a2660df6b807508474a08f9b5a58e4c3"
+    },
+    {
+      "path": "docs/evidence/full-audit-20261204/mcp-diagnosis-20261205/launcher-lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/evidence/full-audit-20261204/mcp-diagnosis-20261205/typecheck.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/evidence/full-audit-20261204/mcp-diagnosis-20261205/release-fixture-typecheck.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/evidence/full-audit-20261204/mcp-diagnosis-20261205/release-fixture-final.log",
+      "sha256": "c703d1d084d1ad7c682ab2c42dc539e9e184af15d9a80ed2bdcf18e6e24184e5"
+    },
+    {
+      "path": "docs/evidence/full-audit-20261204/mcp-diagnosis-20261205/release-fixture-final-result.json",
+      "sha256": "c83a8f4e52cf9dff70fd5c60100e03ea8e0e7b8501bc27ffdcf4557866e6ba0e"
+    },
+    {
+      "path": "docs/evidence/full-audit-20261204/mcp-diagnosis-20261205/cleanup.json",
+      "sha256": "15cf24fa0decb7071da12e8a80aad31cbab53e3660e6822c373e050bed9d8e92"
+    },
+    {
+      "path": "docs/evidence/full-audit-20261204/mcp-diagnosis-20261205/cleanup-verification.json",
+      "sha256": "6ffd885257a2f0daf7c48e7fdcb28a7ba89bcd908042cd3fe07f8dcd1bee0587"
+    },
+    {
+      "path": "docs/evidence/full-audit-20261204/mcp-diagnosis-20261205/mcp-agent.log",
+      "sha256": "626cd9159533584ca097f02a3463c5019d5e560ff68ccec2ac666a8e5b016da1"
+    },
+    {
+      "path": "docs/evidence/full-audit-20261204/mcp-diagnosis-20261205/mcp-agent-result.json",
+      "sha256": "b1887c876cbd5f8a98df7c4d8805a95460c611cf268a73683875130a804afdcb"
+    },
+    {
+      "path": "docs/evidence/full-audit-20261204/mcp-diagnosis-20261205/mcp-agent/report.json",
+      "sha256": "f65877d7fc98d93d3de1a843d0507a3732ea5f5f8d566e73cca40c4caca0e4b0"
+    },
+    {
+      "path": "docs/evidence/full-audit-20261204/mcp-diagnosis-20261205/mcp-agent-fixed.log",
+      "sha256": "f7ff9ae66e21f7b9912447c118f1515f3e57fea1ce1c638bdbf86ad70aa9bada"
+    },
+    {
+      "path": "docs/evidence/full-audit-20261204/mcp-diagnosis-20261205/mcp-agent-fixed-result.json",
+      "sha256": "dfaa5a2cb6f823c82fbfc06471ce447da528bf63887ccd836cf925960bb61b0a"
+    },
+    {
+      "path": "docs/evidence/full-audit-20261204/mcp-diagnosis-20261205/mcp-agent-fixed/report.json",
+      "sha256": "f63818c1e1043d92441d0f1aa526e866449e659a949bdda2a5acaad5ae933824"
+    },
+    {
+      "path": "docs/evidence/full-audit-20261204/mcp-diagnosis-20261205/mcp-agent-fixed/cli-errors.json",
+      "sha256": "6b2810290decddde8f25f2923152163185ffacf461606b1b892d8bddd3a503d7"
+    },
+    {
+      "path": "docs/evidence/full-audit-20261204/mcp-diagnosis-20261205/mcp-agent-complete.log",
+      "sha256": "c26dcd462033e9719783cfe10f14daca6d6b96efeab8a2440189ac8559fdcbfd"
+    },
+    {
+      "path": "docs/evidence/full-audit-20261204/mcp-diagnosis-20261205/mcp-agent-complete-result.json",
+      "sha256": "fd08bc329dfe75c18a00a2d122741c2d61182ccf73c91f6a0a3972ef96bca1dd"
+    },
+    {
+      "path": "docs/evidence/full-audit-20261204/mcp-diagnosis-20261205/mcp-agent-complete/report.json",
+      "sha256": "ff226f6779e618984b9b0a18f194d005d3a2a7262f62bfd5f524e54b6419e1a3"
+    },
+    {
+      "path": "docs/evidence/full-audit-20261204/mcp-diagnosis-20261205/mcp-agent-complete/cli-errors.json",
+      "sha256": "add6153a194cab228d6cc8c5d7907681944984c765c827113c6debec67767394"
+    },
+    {
+      "path": "docs/evidence/full-audit-20261204/mcp-diagnosis-20261205/mcp-agent-retry.log",
+      "sha256": "9614f6680764fdc3cb8e6a90ba8658db127394a84622045e22bafb9458aeec1c"
+    },
+    {
+      "path": "docs/evidence/full-audit-20261204/mcp-diagnosis-20261205/mcp-agent-retry-result.json",
+      "sha256": "19a2566989f2838ce99eb629d30c012491f0c797ed79365956400dcac4d137d4"
+    },
+    {
+      "path": "docs/evidence/full-audit-20261204/mcp-diagnosis-20261205/mcp-agent-retry/report.json",
+      "sha256": "617c9ee18a777f939043e24fac3007ea1bead43ed557f2d7f353128e5ccdd82d"
+    },
+    {
+      "path": "docs/evidence/full-audit-20261204/mcp-diagnosis-20261205/mcp-agent-retry/cli-errors.json",
+      "sha256": "02164b2eaed12eb8247bffc5d8cdbbadaea73a49ef7b6ea84f6a6c01dc24d95f"
+    }
+  ],
+  "runtime": {
+    "codexVersion": "codex-cli 0.174.0",
+    "nodeVersion": "v24.18.0",
+    "model": "gpt-6.1-sol",
+    "modelProvider": "custom"
+  },
+  "sourceFiles": [
+    {
+      "path": "package.json",
+      "sha256": "ec1fdce2b06eda29e192eb08e5ff980effd3c8dd6fe17aa686118dfab00ad317"
+    },
+    {
+      "path": "scripts/e2e-mcp-agent.ts",
+      "sha256": "9d52cbde68c17dc9758cf66303d5584475d088fd15c18933c38b503f0df50352"
+    },
+    {
+      "path": "scripts/e2e-mcp-agent-release.ts",
+      "sha256": "658e7a5a6132b4af0e0709e6018dcebe0451323aa3e9cf6eb557574fefcbff3b"
+    },
+    {
+      "path": "scripts/lib/mcp-agent-launcher.mjs",
+      "sha256": "79cbf054bd1cd4bff8ee3927f325250fb9250111327e59e47936ae2321378994"
+    },
+    {
+      "path": "tests/mcp-agent-launcher.test.ts",
+      "sha256": "f179a33fa2572c5c3242b33a572d6ad7e8d449b8b70e38761f8f84540845d28a"
+    },
+    {
+      "path": "tests/support/mcp-agent-release.ts",
+      "sha256": "5be436f7742deac040b9bb4bcb077bfc7bccd9b3826682889e013e44081db493"
+    }
+  ]
+}

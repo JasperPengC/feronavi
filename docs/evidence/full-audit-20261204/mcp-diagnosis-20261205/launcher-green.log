@@ -1,0 +1,8 @@
+
+ RUN  v5.0.4 /Users/cuiyupeng/Documents/WorkSpaces/feronavi
+
+
+ Test Files  2 passed (2)
+      Tests  4 passed (4)
+   Start at  15:15:25
+   Duration  1.04s (environment 53%, setup 16%, tests 13%, import 13%, transform 4%, worker 1%)

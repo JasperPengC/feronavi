@@ -1,0 +1,484 @@
+{
+  "checks": [
+    {
+      "name": "真实 Codex CLI 成功退出并返回最终答复",
+      "passed": true
+    },
+    {
+      "name": "服务端登记真实 Codex MCP 客户端",
+      "passed": true
+    },
+    {
+      "name": "Codex 完成至少 10 次 MCP 工具调用",
+      "passed": true
+    },
+    {
+      "name": "MCP 调用覆盖项目/成员/工作流读取和所需写工具",
+      "passed": true
+    },
+    {
+      "name": "服务端确实返回 VERSION_CONFLICT",
+      "passed": true
+    },
+    {
+      "name": "工作项最终标题与冲突恢复结果持久化",
+      "passed": true
+    },
+    {
+      "name": "工作项已指派给联调成员",
+      "passed": true
+    },
+    {
+      "name": "工作项已成功迁移并离开起始状态",
+      "passed": true
+    },
+    {
+      "name": "评论已写入数据库",
+      "passed": true
+    },
+    {
+      "name": "文档最终正文与当前版本已持久化",
+      "passed": true
+    },
+    {
+      "name": "文档至少生成两个不可变版本且当前版本为最终正文",
+      "passed": true
+    },
+    {
+      "name": "迭代创建与更新持久化",
+      "passed": true
+    },
+    {
+      "name": "任务结转后排期与点数小时估算持久化",
+      "passed": true
+    },
+    {
+      "name": "结束迭代持久化且归档后已恢复",
+      "passed": true
+    },
+    {
+      "name": "版本完成持久化且归档后已恢复",
+      "passed": true
+    },
+    {
+      "name": "需求拆解子任务层级持久化",
+      "passed": true
+    },
+    {
+      "name": "想法评审投票转化闭环持久化",
+      "passed": true
+    },
+    {
+      "name": "任务、想法及文档写入均只落在当前随机验收项目",
+      "passed": true
+    }
+  ],
+  "mcpMetrics": [
+    {
+      "toolName": "meta.capabilities",
+      "success": true
+    },
+    {
+      "toolName": "whoami",
+      "success": true
+    },
+    {
+      "toolName": "meta.fields",
+      "success": true
+    },
+    {
+      "toolName": "project.context",
+      "success": true
+    },
+    {
+      "toolName": "project.get",
+      "success": true
+    },
+    {
+      "toolName": "meta.workflow",
+      "success": true
+    },
+    {
+      "toolName": "project.members",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "workitem.create",
+      "success": true
+    },
+    {
+      "toolName": "workitem.assign",
+      "success": true
+    },
+    {
+      "toolName": "workitem.get",
+      "success": true
+    },
+    {
+      "toolName": "workitem.update",
+      "success": true
+    },
+    {
+      "toolName": "workitem.update",
+      "success": false,
+      "errorCode": "VERSION_CONFLICT"
+    },
+    {
+      "toolName": "workitem.get",
+      "success": true
+    },
+    {
+      "toolName": "workitem.update",
+      "success": true
+    },
+    {
+      "toolName": "workitem.get",
+      "success": true
+    },
+    {
+      "toolName": "workitem.transition",
+      "success": true
+    },
+    {
+      "toolName": "workitem.comment",
+      "success": true
+    },
+    {
+      "toolName": "workitem.comments",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "page.create",
+      "success": true
+    },
+    {
+      "toolName": "page.get",
+      "success": true
+    },
+    {
+      "toolName": "page.update",
+      "success": true
+    },
+    {
+      "toolName": "page.get",
+      "success": true
+    },
+    {
+      "toolName": "plan.createIteration",
+      "success": true
+    },
+    {
+      "toolName": "plan.updateIteration",
+      "success": true
+    },
+    {
+      "toolName": "plan.getIteration",
+      "success": true
+    },
+    {
+      "toolName": "workitem.get",
+      "success": true
+    },
+    {
+      "toolName": "workitem.update",
+      "success": true
+    },
+    {
+      "toolName": "workitem.get",
+      "success": true
+    },
+    {
+      "toolName": "workitem.create",
+      "success": true
+    },
+    {
+      "toolName": "workitem.create",
+      "success": true
+    },
+    {
+      "toolName": "workitem.list",
+      "success": true
+    },
+    {
+      "toolName": "workitem.children",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "idea.submit",
+      "success": true
+    },
+    {
+      "toolName": "idea.list",
+      "success": true
+    },
+    {
+      "toolName": "idea.get",
+      "success": true
+    },
+    {
+      "toolName": "idea.update",
+      "success": true
+    },
+    {
+      "toolName": "idea.vote",
+      "success": true
+    },
+    {
+      "toolName": "idea.promote",
+      "success": true
+    },
+    {
+      "toolName": "idea.get",
+      "success": true
+    },
+    {
+      "toolName": "workitem.get",
+      "success": true
+    },
+    {
+      "toolName": "plan.createIteration",
+      "success": true
+    },
+    {
+      "toolName": "plan.completeIteration",
+      "success": true
+    },
+    {
+      "toolName": "plan.completeIteration",
+      "success": true
+    },
+    {
+      "toolName": "workitem.get",
+      "success": true
+    },
+    {
+      "toolName": "plan.getIteration",
+      "success": true
+    },
+    {
+      "toolName": "plan.archiveIteration",
+      "success": true
+    },
+    {
+      "toolName": "plan.unarchiveIteration",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "meta.tool",
+      "success": true
+    },
+    {
+      "toolName": "plan.createRelease",
+      "success": true
+    },
+    {
+      "toolName": "delivery.releaseGate",
+      "success": true
+    },
+    {
+      "toolName": "delivery.createCandidate",
+      "success": true
+    },
+    {
+      "toolName": "delivery.releaseGate",
+      "success": true
+    },
+    {
+      "toolName": "plan.completeRelease",
+      "success": true
+    },
+    {
+      "toolName": "delivery.releaseGate",
+      "success": true
+    },
+    {
+      "toolName": "plan.getRelease",
+      "success": true
+    },
+    {
+      "toolName": "plan.archiveRelease",
+      "success": true
+    },
+    {
+      "toolName": "plan.unarchiveRelease",
+      "success": true
+    },
+    {
+      "toolName": "workitem.get",
+      "success": true
+    },
+    {
+      "toolName": "workitem.get",
+      "success": true
+    },
+    {
+      "toolName": "workitem.get",
+      "success": true
+    },
+    {
+      "toolName": "page.get",
+      "success": true
+    },
+    {
+      "toolName": "workitem.get",
+      "success": true
+    },
+    {
+      "toolName": "plan.getIteration",
+      "success": true
+    },
+    {
+      "toolName": "plan.getIteration",
+      "success": true
+    },
+    {
+      "toolName": "idea.get",
+      "success": true
+    },
+    {
+      "toolName": "plan.getRelease",
+      "success": true
+    },
+    {
+      "toolName": "delivery.releaseGate",
+      "success": true
+    },
+    {
+      "toolName": "workitem.comments",
+      "success": true
+    },
+    {
+      "toolName": "workitem.list",
+      "success": true
+    }
+  ],
+  "codexFinalText": "所有步骤均已完成，最终复读验证通过。观察到冲突码：`VERSION_CONFLICT`。\n\n| 验收项 | 结果及最终状态 |\n|---|---|\n| 项目、成员、能力与契约 | 已完成确认 |\n| 原 TASK | 精确标题「AGENT5313594889 已完成联调任务」；指派「联调成员」；`IN_PROGRESS`，版本 7 |\n| 版本冲突测试 | 旧版本更新被拒绝，最新版本更新成功 |\n| 状态流转、评论 | 实际流转一次；评论复读一致 |\n| 项目文档 | 第 2 版；正文完全一致 |\n| 迭代关联、估算、筛选 | 已验证；5 点、8 小时 |\n| 父需求与子任务 | 层级正确；均为 `DRAFT` |\n| 想法转化 | `PLANNED`，1 票；关联 TASK 为 `TODO` |\n| 迭代生命周期 | 原迭代已完成并归档/恢复；TASK 已结转到下一迭代；重复结束请求幂等 |\n| 模拟证据版本闭环 | 候选 1；门禁及核验快照 `passed=true`；已完成并归档/恢复 |\n\n原迭代及版本的 `completedAt` 均已确认，最终 `archivedAt=null`。",
+  "codexExitCode": 0,
+  "codexTimedOut": false,
+  "agentTimeoutMs": 1200000,
+  "codexDiagnostic": "provider_rate_limit",
+  "codexDiagnosticFlags": [
+    "provider_rate_limit",
+    "provider_stream_interrupted"
+  ]
+}

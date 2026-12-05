@@ -338,5 +338,14 @@
       "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/evidence/full-audit-20261204/followup-20261205/cleanup.json",
       "sha256": "d5d04796490bf1a37e6f49a2c84aa4569641956545d863dcd48c00d7759129d7"
     }
-  ]
+  ],
+  "mcpFollowup": {
+    "evidence": "mcp-followup-evidence-20261205.json",
+    "report": "MCP-FOLLOWUP-20261205.md",
+    "verifiedAt": "2026-12-05T07:35:16.927Z",
+    "passed": true,
+    "checksPassed": 18,
+    "checksTotal": 18,
+    "mcpCalls": 99
+  }
 }

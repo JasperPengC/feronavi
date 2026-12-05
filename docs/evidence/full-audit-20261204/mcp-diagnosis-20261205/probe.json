@@ -1,0 +1,18 @@
+{
+  "startedAt": "2026-12-05T04:36:31.278Z",
+  "finishedAt": "2026-12-05T04:36:39.363Z",
+  "model": "gpt-6.1-sol",
+  "provider": "custom",
+  "exit": 0,
+  "timedOut": false,
+  "ms": 8085,
+  "events": [
+    "thread.started",
+    "turn.started",
+    "item.completed",
+    "turn.completed"
+  ],
+  "errors": [],
+  "answer": "OK",
+  "stderrSummary": "Reading additional input from stdin...\n2026-12-05T04:36:31.874428Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back\n2026-12-05T04:36:31.879546Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back\n2026-12-05T04:36:31.883787Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back\n2026-12-05T04:36:31.888201Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back\n2026-12-05T04:36:31.892964Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back\n2026-12-05T04:36:31.896920Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back\n2026-12-05T04:36:31.901277Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back\n2026-12-05T04:36:31.905569Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back\n2026-12-05T04:36:31.910255Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back\n2026-12-05T04:36:31.914523Z  WARN codex_rollout::list: state db discrepancy during find_thread_path_by_id_str_in_subdir: falling_back\n2026-12-05T04:36:31.957813Z  WARN codex_models_manager::model_info: Unknown model gpt-5.6-luna is used. This will use fal"
+}

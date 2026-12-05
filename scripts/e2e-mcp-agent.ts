@@ -8,7 +8,7 @@ import { and, eq } from "drizzle-orm";
 import { db, sql } from "../src/db/index.ts";
 import {
   comment, idea, iteration, mcpClient, member, mcpToolPolicy, page, pageRevision,
-  projectMembership, release, role, roleAssignment, workItem, workflowState,
+  projectMembership, release, releaseVerification, role, roleAssignment, workItem, workflowState,
 } from "../src/db/schema.ts";
 import { hashPassword } from "../src/server/auth/password.ts";
 import { loadActor } from "../src/server/auth/actor-loader.ts";
@@ -17,6 +17,8 @@ import * as tokenService from "../src/server/services/token.service.ts";
 import { buildApp } from "../src/server/app.ts";
 import { ensureInitialized } from "./_test-helpers.ts";
 import { TOOL_NAMES } from "../src/server/mcp/tools.ts";
+import { mcpAgentLauncher } from "./lib/mcp-agent-launcher.mjs";
+import { prepareAgentRelease } from "../tests/support/mcp-agent-release.ts";
 
 const checks: { name: string; passed: boolean }[] = [];
 const verify = (name: string, passed: boolean, detail?: string) => {
@@ -79,6 +81,7 @@ try {
   const admin = (await loadActor(adminRow!.id))!;
   const createdProject = await projectService.createProject(admin, { key: `A${nonce}`, name: `${marker} 真实智能体验收` });
   projectId = createdProject.id;
+  const candidateInput = await prepareAgentRelease(admin, projectId, marker);
   await db.insert(roleAssignment).values({ memberId: teammateRow!.id, roleId: memberRole.id, scopeType: "PROJECT", scopeId: projectId });
   const [projectMemberRole] = await db.select({ id: role.id }).from(role).where(eq(role.key, "MEMBER")).limit(1);
   await db.insert(projectMembership).values({ projectId, memberId: teammateRow!.id, roleId: projectMemberRole!.id });
@@ -94,6 +97,7 @@ try {
     "plan.createIteration", "plan.getIteration", "plan.updateIteration", "plan.listIterations", "plan.listReleases", "plan.listMilestones", "plan.listModules", "customField.definitions",
     "plan.completeIteration", "plan.archiveIteration", "plan.unarchiveIteration",
     "plan.createRelease", "plan.getRelease", "plan.completeRelease", "plan.archiveRelease", "plan.unarchiveRelease",
+    "delivery.createCandidate", "delivery.releaseGate",
     "idea.submit", "idea.list", "idea.get", "idea.update", "idea.vote", "idea.promote",
   ]);
   await db.insert(mcpToolPolicy).values(TOOL_NAMES.filter((name) => !allowedTools.has(name)).map((toolName) => ({
@@ -108,23 +112,10 @@ try {
   const traceModule = pathToFileURL(resolve("scripts/lib/mcp-agent-trace.mjs")).href;
   await writeFile(bridgeSecretPath, JSON.stringify({ url: process.env.BASE, token: createdToken.token }), { mode: 0o600 });
   await chmod(bridgeSecretPath, 0o600);
-  await writeFile(bridgeLauncherPath, [
-    'import { readFileSync } from "node:fs";',
-    `const secret = JSON.parse(readFileSync(${JSON.stringify(bridgeSecretPath)}, "utf8"));`,
-    "process.env.FERONAVI_URL = secret.url;",
-    "process.env.FERONAVI_TOKEN = secret.token;",
-    `process.env.FERONAVI_TEST_MCP_TRACE = ${JSON.stringify(tracePath)};`,
-    'process.env.FERONAVI_TEST_MCP_ENDPOINT = `${secret.url.replace(/\\/+$/, "")}/api/v1/mcp`;',
-    ...(process.env.MCP_BRIDGE_PACKAGE ? [
-      'const { spawn } = await import("node:child_process");',
-      `process.env.NODE_OPTIONS = [process.env.NODE_OPTIONS, ${JSON.stringify('--import=' + traceModule)}].filter(Boolean).join(" ");`,
-      `const child = spawn("npx", ${JSON.stringify(["--yes", "--cache", join(tempDir, "npm-cache"), "--package", process.env.MCP_BRIDGE_PACKAGE, "--", "feronavi-mcp"])}, { stdio: "inherit", env: process.env });`,
-      'for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => child.kill(signal));',
-      'child.on("error", () => { process.stderr.write("npx bridge failed to start\\n"); process.exitCode = 1; });',
-      'child.on("exit", code => { process.exitCode = code ?? 1; });',
-    ] : [`await import(${JSON.stringify(traceModule)});`, `await import(${JSON.stringify(bridgePath)});`]),
-    "",
-  ].join("\n"), { mode: 0o600 });
+  await writeFile(bridgeLauncherPath, mcpAgentLauncher({
+    bridgeSecretPath, tracePath, traceModule, bridgePath, tempDir,
+    bridgePackage: process.env.MCP_BRIDGE_PACKAGE,
+  }), { mode: 0o600 });
   await chmod(bridgeLauncherPath, 0o600);
   const prompt = [
     "这是一个真实的 Feronavi MCP 联调任务。仅在给定项目中操作，不得执行公告、自动化、审批、删除或项目外写入。允许按下述要求完成并归档/恢复本次创建的迭代与版本。",
@@ -138,7 +129,7 @@ try {
     `创建一个REQUIREMENT，标题「${marker} 父需求」；再以它为parentId创建SUBTASK，标题「${marker} 子任务」，调用workitem.children确认层级。用workitem.list按迭代ID及q=${marker}筛选，确认原TASK在结果中。`,
     `提交想法，标题「${marker} 想法转化」，description包含${marker}；通过idea.list发现它、idea.get读取、idea.update将description改为「${marker} 已评审」、idea.vote投1票，再用idea.promote转成TASK（本人已授权）。复读转成的工作项和idea，确认转化关联。`,
     `补齐计划生命周期：新建name「${marker} 下一迭代」、startDate=2026-11-30、endDate=2026-12-14的迭代。调用plan.completeIteration结束「${marker} 已确认迭代」，targetIterationId为下一迭代ID，将最初TASK结转过去；重复一次相同结束请求，确认结果幂等。读取原迭代completedAt和TASK的iterationId确认。再归档原迭代并恢复。`,
-    `创建name「${marker} 版本验收」的空版本，通过plan.completeRelease完成版本，复读completedAt，再归档并恢复该版本。这些仅针对本次新建对象的动作已获本人授权。`,
+    `本轮已在随机测试库准备模拟供应商合并/CI/部署证据及已通过的测试计划，仅供业务闭环验收，不代表真实外部发布。创建name「${marker} 版本验收」的空版本；先调用delivery.releaseGate读取门禁，再调用delivery.createCandidate建立候选，使用projectId和新建releaseId，参数为${JSON.stringify(candidateInput)}，userConfirmed=true。候选建立后再次读取门禁，确认passed=true，再通过plan.completeRelease完成版本，复读completedAt及发布核验快照，再归档并恢复该版本。上述仅针对本次新建对象的动作已获本人授权。`,
     "所有写入完成后复读工作项、文档、迭代和想法。最终只需报告每项是否完成、观察到的冲突码及最终状态，不要复述任何令牌或凭据。",
   ].join("\n");
   // 保留当前第三方provider，仅在本次子进程停用无关全局MCP；不改全局配置。
@@ -263,6 +254,7 @@ try {
     "plan.createIteration", "plan.getIteration", "plan.updateIteration",
     "plan.completeIteration", "plan.archiveIteration", "plan.unarchiveIteration",
     "plan.createRelease", "plan.getRelease", "plan.completeRelease", "plan.archiveRelease", "plan.unarchiveRelease",
+    "delivery.createCandidate", "delivery.releaseGate",
     "idea.submit", "idea.list", "idea.get", "idea.update", "idea.vote", "idea.promote",
   ];
   const missingToolCalls = requiredToolNames.filter((name) => !mcpMetrics.some((metric) => metric.toolName === name && metric.success === true));
@@ -296,7 +288,11 @@ try {
   verify("任务结转后排期与点数小时估算持久化", !!nextIteration && savedTask?.iterationId === nextIteration.id && Number(savedTask.estimatePoints) === 5 && Number(savedTask.estimateHours) === 8);
   verify("结束迭代持久化且归档后已恢复", !!savedIteration?.completedAt && !!savedIteration.completionResult && !savedIteration.archivedAt);
   const [savedRelease] = await db.select().from(release).where(and(eq(release.projectId, projectId), eq(release.name, `${marker} 版本验收`))).limit(1);
-  verify("版本完成持久化且归档后已恢复", !!savedRelease?.completedAt && !!savedRelease.completionResult && !savedRelease.archivedAt);
+  const [savedVerification] = savedRelease
+    ? await db.select().from(releaseVerification).where(eq(releaseVerification.releaseId, savedRelease.id)).limit(1)
+    : [];
+  verify("版本完成持久化且归档后已恢复", !!savedRelease?.completedAt && !!savedRelease.completionResult && !savedRelease.archivedAt
+    && savedVerification?.snapshot.passed === true && savedVerification.snapshot.commitSha === candidateInput.commitSha);
   const hierarchy = await db.select().from(workItem).where(eq(workItem.projectId, projectId));
   const parent = hierarchy.find((row) => row.title === `${marker} 父需求` && row.type === "REQUIREMENT");
   verify("需求拆解子任务层级持久化", !!parent && hierarchy.some((row) => row.title === `${marker} 子任务` && row.type === "SUBTASK" && row.parentId === parent.id));

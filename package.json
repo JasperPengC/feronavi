@@ -247,6 +247,7 @@
     "test:system-backup-full": "node scripts/run-isolated-test.ts scripts/e2e-system-backup-full.ts",
     "test:system-restore-preflight": "node scripts/run-isolated-test.ts scripts/e2e-system-restore-preflight.ts",
     "test:mcp-codex": "node scripts/run-isolated-test.ts scripts/e2e-mcp-agent.ts",
+    "test:mcp-agent-release": "node scripts/run-isolated-test.ts scripts/e2e-mcp-agent-release.ts",
     "diagnose:mcp": "node scripts/diagnose-mcp.mjs",
     "test:system-backup": "node scripts/run-isolated-test.ts scripts/e2e-system-backup.ts",
     "test:system-backup-registry": "node scripts/run-isolated-test.ts scripts/e2e-system-backup-registry.ts",

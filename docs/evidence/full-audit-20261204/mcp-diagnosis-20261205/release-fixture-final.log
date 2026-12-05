@@ -1,0 +1,2 @@
+使用一次性测试库 feronavi_test_490de176ee0443ebb8d29f506b9169ac
+{"candidateMissingBlocked":true,"preparedChecks":[{"key":"scope","passed":true},{"key":"workItems","passed":true},{"key":"source","passed":true},{"key":"merge","passed":true},{"key":"workflow:7","passed":true},{"key":"deployment","passed":true},{"key":"test:9dcf2830-94da-46a0-9f3f-6edeb3da1155","passed":true}],"verificationPersisted":true}
