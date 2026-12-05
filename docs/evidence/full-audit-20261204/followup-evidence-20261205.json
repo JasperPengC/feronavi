@@ -1,0 +1,342 @@
+{
+  "commit": "6aefcb550634dc7f1a69802d6fb8e88bb33bcbbe",
+  "verifiedAt": "2026-12-05T03:36:21.543Z",
+  "visual": {
+    "reviewed": 109,
+    "comparisonPassed": true,
+    "counts": {
+      "normal": 24,
+      "wide": 4,
+      "routes": 81
+    }
+  },
+  "results": [
+    {
+      "name": "ldap",
+      "args": [
+        "scripts/accept-ldap-scim.mjs"
+      ],
+      "exit": 0,
+      "ms": 8313,
+      "log": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/ldap.log",
+      "finishedAt": "2026-12-05T02:56:31.191Z"
+    },
+    {
+      "name": "linux-final",
+      "args": [
+        "scripts/accept-linux-browsers.mjs"
+      ],
+      "exit": 0,
+      "ms": 256911,
+      "log": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/linux-final.log",
+      "finishedAt": "2026-12-05T03:25:54.446Z"
+    },
+    {
+      "name": "llm-smoke",
+      "args": [
+        "scripts/run-isolated-test.ts",
+        "scripts/e2e-code-mode-llm.ts",
+        ".cache/code-mode-demo-20261127/runtime-env.json"
+      ],
+      "exit": 0,
+      "ms": 18056,
+      "log": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/llm-smoke.log",
+      "finishedAt": "2026-12-05T02:32:36.381Z"
+    },
+    {
+      "name": "mcp-agent",
+      "args": [
+        "scripts/run-isolated-test.ts",
+        "scripts/e2e-mcp-agent.ts"
+      ],
+      "exit": 1,
+      "ms": 16649,
+      "log": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/mcp-agent.log",
+      "finishedAt": "2026-12-05T02:32:34.972Z"
+    },
+    {
+      "name": "visual-normal-compare",
+      "args": [
+        "scripts/accept-visual.mjs"
+      ],
+      "exit": 0,
+      "ms": 54841,
+      "log": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual-normal-compare.log",
+      "finishedAt": "2026-12-05T02:43:04.954Z"
+    },
+    {
+      "name": "visual-normal",
+      "args": [
+        ".cache/audit-followup-20261205/visual-normal.mjs"
+      ],
+      "exit": 0,
+      "ms": 56033,
+      "log": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual-normal.log",
+      "finishedAt": "2026-12-05T02:33:14.353Z"
+    },
+    {
+      "name": "visual-routes-compare",
+      "args": [
+        "scripts/accept-visual-routes.mjs"
+      ],
+      "exit": 0,
+      "ms": 133410,
+      "log": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual-routes-compare.log",
+      "finishedAt": "2026-12-05T02:44:23.524Z"
+    },
+    {
+      "name": "visual-routes",
+      "args": [
+        ".cache/audit-followup-20261205/visual-routes.mjs"
+      ],
+      "exit": 0,
+      "ms": 129588,
+      "log": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual-routes.log",
+      "finishedAt": "2026-12-05T02:34:27.913Z"
+    },
+    {
+      "name": "visual-wide-compare",
+      "args": [
+        "scripts/accept-visual-wide.mjs"
+      ],
+      "exit": 0,
+      "ms": 15941,
+      "log": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual-wide-compare.log",
+      "finishedAt": "2026-12-05T02:42:26.056Z"
+    },
+    {
+      "name": "visual-wide",
+      "args": [
+        ".cache/audit-followup-20261205/visual-wide.mjs"
+      ],
+      "exit": 0,
+      "ms": 15040,
+      "log": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual-wide.log",
+      "finishedAt": "2026-12-05T02:32:33.360Z"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/ldap-result.json",
+      "sha256": "6279ea1d2ad98cd5000b95149a4f71e733a05814053e69f3fd3945fd245576e8"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/ldap.log",
+      "sha256": "065c7d62d215b521422e2dd30006574e51d758f8603ccda89d88614a581d3c0b"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/linux-final-result.json",
+      "sha256": "ec5fed9a99db9dc0d207ea4383594cdf262cf5318c2cf87b0ce81cfde1b9654f"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/linux-final.log",
+      "sha256": "a4c25b6053bd08fb37b5218f192e5ccfa05274a8858d4e80de2de91894fb569c"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/linux.log",
+      "sha256": "56fb5f33556d292220132170d4174e6ca190d5d7a65bce9e369a2b7a3a109a0a"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/llm-smoke-result.json",
+      "sha256": "71cb43ca47cab4300357de2e1bd40078950e24b7895943630e0f0bc6e7d1df7d"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/llm-smoke.log",
+      "sha256": "1d14689dcb2614845e57bded30d52d4243c95cfc8d0dc946a4f93a433e48bc4e"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/load-browser-resume-final.log",
+      "sha256": "d298b9e6f732fd7546fa85333160df9bf472b1930fa81f358f38d65d48e26684"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/load-browser-resume.log",
+      "sha256": "0dc519037db228ba233a70da67205da3d3552570c4837a2691ae3482dd00bac1"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/load-browser.log",
+      "sha256": "b0f5f03febf79426897409c251620d0dac2e7243131764e510be59b9b8f3657f"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/load-ldap.log",
+      "sha256": "195fc6f313ed023f235386291b315c4a62774fe6e7925739cd1f70edd5fd547e"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/mcp-agent-result.json",
+      "sha256": "d45255cfcfc97f68456696798eaeb9cda2a24d302ad708bc873eb83b11806b84"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/mcp-agent.log",
+      "sha256": "71dc5b9f5d3e81e7a9c6f087ebca9845dc09756948e8ba28dc873e8e4f0c6572"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/probe-registry.log",
+      "sha256": "273828a04be729e1f7deb0c0a5a348c91bf71b50c5a2033e5a42b678945ca307"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/pull-browser.log",
+      "sha256": "2ee9989b745b2cadff9202660e25ef6324822972c0b6578710fcad3fc3903720"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/pull-ldap-direct.log",
+      "sha256": "07f0de57419ff9f9c1b3a80e7f89660a081f9306af560444310963f6ae600434"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/pull-ldap.log",
+      "sha256": "3d473127571a46d36412f9828152e0ac7671402c409bae73a7ebe53ab3c95702"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/start.log",
+      "sha256": "04dbab762f7d5b29abad2c2bd1144c64e268757cc897253b16bda8fe51464faa"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual-normal-compare-result.json",
+      "sha256": "b5a3136f8de9a7a6355a91e632ee48311f69193efd52d17864d7b0feee088ca2"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual-normal-compare.log",
+      "sha256": "4ed4cfb68581595c4988b6c580c095c15a4fa59f10ff7e034fdc9fd5c3a18aa3"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual-normal-result.json",
+      "sha256": "8d9c708467fee3476549147ce115d8e144172ada4e6b0c94be8f94dc4963fd12"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual-normal.log",
+      "sha256": "9f7c66c1b3a9290bca4e603d50d90372eeea376f2652e616e8669ab9d74fdf50"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual-routes-compare-result.json",
+      "sha256": "b270000eef924ccc12ddae0fd23733c7376734af22d041dfab424ee2bec78ab7"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual-routes-compare.log",
+      "sha256": "aea08cd4cc0e38b7d92498c738bf27cbe06e330c633525035da5e31304879f2c"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual-routes-result.json",
+      "sha256": "141e140c38f73631f640714c7289d6b4f8ac41ca46f7790d44e8bf195515c387"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual-routes.log",
+      "sha256": "b4163820b6cdcf8d565674239f46500bd3fbe67c7403cc62ab42ea80e1b640e2"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual-wide-compare-result.json",
+      "sha256": "73832e33be9143ba651f32e23387a4cf750109e34756560fbcea31dcaa5f6e1b"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual-wide-compare.log",
+      "sha256": "841976defd0753b76ce271c02b1f6e2c74983ad0c797fdbfd2e3556cb9a933fc"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual-wide-result.json",
+      "sha256": "11ab4bdecc560b5af96f27fd3206e24fa445174ca4d9858034708fc805840db3"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual-wide.log",
+      "sha256": "79a113975f0f9dac0bd7572e96dde23a0f66d38e7e893f6e1123dc4c3e5f8867"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual-review.json",
+      "sha256": "dfc5dd1065fec4747ec8ccf6757e15a5eb5b8c8bf87752ed52ed55d9db647650"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/llm-smoke/report.json",
+      "sha256": "63313462df04422bfcf597770a971f6bf78f5457d573103d0b107112473c0c27"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/mcp-agent/report.json",
+      "sha256": "fb28be1dc215939c56b38ed97ef2d2ef2a4674f08ceb58778ed7c11b7bc4cd04"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/design-detector.json",
+      "sha256": "3284edfc70a55361ec2a4f13c667bec797d5556edae55d517f5ed3f4019a42c7"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/registry-ldap/verified.json",
+      "sha256": "d26fb03cc70ae2b5360524e0389d91c675e9ecff19aa04d60e12f11853ab6534"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/registry-browser/verified.json",
+      "sha256": "b2ca84e39efeaf7c38302946945d10bfd8e55bf766598a32379d76165fc272e1"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/linux-final/results.json",
+      "sha256": "942fe32761c1e2f460a5e82e77e44be85df97cc85f8257bd373e4c32192038aa"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/linux-final/container.json",
+      "sha256": "90aa8e747679044a5e57942c9cd7b5d2cdbb7f2e01f32a15ce1800cf7bc10ac6"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/cleanup.json",
+      "sha256": "d5d04796490bf1a37e6f49a2c84aa4569641956545d863dcd48c00d7759129d7"
+    }
+  ],
+  "archived": [
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/evidence/full-audit-20261204/followup-20261205/visual-normal-compare.log",
+      "sha256": "4ed4cfb68581595c4988b6c580c095c15a4fa59f10ff7e034fdc9fd5c3a18aa3"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/evidence/full-audit-20261204/followup-20261205/visual-wide-compare.log",
+      "sha256": "841976defd0753b76ce271c02b1f6e2c74983ad0c797fdbfd2e3556cb9a933fc"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/evidence/full-audit-20261204/followup-20261205/visual-routes-compare.log",
+      "sha256": "aea08cd4cc0e38b7d92498c738bf27cbe06e330c633525035da5e31304879f2c"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/evidence/full-audit-20261204/followup-20261205/ldap.log",
+      "sha256": "065c7d62d215b521422e2dd30006574e51d758f8603ccda89d88614a581d3c0b"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/evidence/full-audit-20261204/followup-20261205/linux-final.log",
+      "sha256": "a4c25b6053bd08fb37b5218f192e5ccfa05274a8858d4e80de2de91894fb569c"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/evidence/full-audit-20261204/followup-20261205/llm-smoke.log",
+      "sha256": "1d14689dcb2614845e57bded30d52d4243c95cfc8d0dc946a4f93a433e48bc4e"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/evidence/full-audit-20261204/followup-20261205/mcp-agent.log",
+      "sha256": "71dc5b9f5d3e81e7a9c6f087ebca9845dc09756948e8ba28dc873e8e4f0c6572"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/evidence/full-audit-20261204/followup-20261205/visual-review.json",
+      "sha256": "dfc5dd1065fec4747ec8ccf6757e15a5eb5b8c8bf87752ed52ed55d9db647650"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/evidence/full-audit-20261204/followup-20261205/llm-smoke/report.json",
+      "sha256": "63313462df04422bfcf597770a971f6bf78f5457d573103d0b107112473c0c27"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/evidence/full-audit-20261204/followup-20261205/mcp-agent/report.json",
+      "sha256": "fb28be1dc215939c56b38ed97ef2d2ef2a4674f08ceb58778ed7c11b7bc4cd04"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/evidence/full-audit-20261204/followup-20261205/design-detector.json",
+      "sha256": "3284edfc70a55361ec2a4f13c667bec797d5556edae55d517f5ed3f4019a42c7"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/evidence/full-audit-20261204/followup-20261205/registry-ldap/verified.json",
+      "sha256": "d26fb03cc70ae2b5360524e0389d91c675e9ecff19aa04d60e12f11853ab6534"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/evidence/full-audit-20261204/followup-20261205/registry-browser/verified.json",
+      "sha256": "b2ca84e39efeaf7c38302946945d10bfd8e55bf766598a32379d76165fc272e1"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/evidence/full-audit-20261204/followup-20261205/linux-final/results.json",
+      "sha256": "942fe32761c1e2f460a5e82e77e44be85df97cc85f8257bd373e4c32192038aa"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/evidence/full-audit-20261204/followup-20261205/linux-final/container.json",
+      "sha256": "90aa8e747679044a5e57942c9cd7b5d2cdbb7f2e01f32a15ce1800cf7bc10ac6"
+    },
+    {
+      "path": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/evidence/full-audit-20261204/followup-20261205/cleanup.json",
+      "sha256": "d5d04796490bf1a37e6f49a2c84aa4569641956545d863dcd48c00d7759129d7"
+    }
+  ]
+}

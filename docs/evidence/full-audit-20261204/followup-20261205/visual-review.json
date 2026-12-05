@@ -1,0 +1,784 @@
+{
+  "reviewedAt": "2026-12-05T02:42:09.962Z",
+  "sourceCommit": "6aefcb5",
+  "reviewMethod": "全部109张未遮罩截图通过21张联系表逐组视觉审阅；检查布局、遮挡、主题、响应式与空状态。",
+  "counts": {
+    "normal": 24,
+    "wide": 4,
+    "routes": 81
+  },
+  "approved": true,
+  "comparison": "原始脚本独立复跑：24/24、4/4、81/81通过；全部批准文件SHA256保持一致。",
+  "scope": "当前隔离演示数据与指定视口；路由比较只覆盖原脚本的外壳/页头。",
+  "detector": {
+    "primary": 1,
+    "verifiedFalsePositive": 1,
+    "reason": "components.css:1823是Markdown blockquote的标准边线。"
+  },
+  "files": [
+    {
+      "group": "normal",
+      "name": "issues-dark-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/issues-dark-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/normal/raw/issues-dark-desktop.png",
+      "sha256": "99b9a9d1653c276a5e0d08f8d081b519d8e6a8016fce86fab0fdc1641fa4fe3b"
+    },
+    {
+      "group": "normal",
+      "name": "issues-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/issues-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/normal/raw/issues-dark-mobile.png",
+      "sha256": "178ca53af614a9166ed7b00e06924e22d30508635cd02a4225207d3f67fd7d62"
+    },
+    {
+      "group": "normal",
+      "name": "issues-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/issues-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/normal/raw/issues-light-desktop.png",
+      "sha256": "51b9040c71ebe8425609cb6bbf25467f272e12c5276dd4f75e5afb745239a138"
+    },
+    {
+      "group": "normal",
+      "name": "issues-light-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/issues-light-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/normal/raw/issues-light-mobile.png",
+      "sha256": "a79040afb3c3baf866fc5dff9d89f95ef1a082c991a5a43087625f1d69e3136a"
+    },
+    {
+      "group": "normal",
+      "name": "members-dark-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/members-dark-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/normal/raw/members-dark-desktop.png",
+      "sha256": "4f47ea535eb0de2446958a87c2a2fbdbc86d94417a7dcb9272ca4b85f1bec33c"
+    },
+    {
+      "group": "normal",
+      "name": "members-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/members-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/normal/raw/members-dark-mobile.png",
+      "sha256": "cad4430f9e5c565de1bebbca0e997b8c687c41c3452b1cd3d715daeedbd72aa4"
+    },
+    {
+      "group": "normal",
+      "name": "members-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/members-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/normal/raw/members-light-desktop.png",
+      "sha256": "839bb119507b0af44167765d34f333069c0b301bf078565b8b11dd3465014650"
+    },
+    {
+      "group": "normal",
+      "name": "members-light-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/members-light-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/normal/raw/members-light-mobile.png",
+      "sha256": "d10f24734bd7df1bfdb8b8ac4ac3577c4d3f092034e05b87d879808dbf7cb3d1"
+    },
+    {
+      "group": "normal",
+      "name": "projects-dark-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/projects-dark-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/normal/raw/projects-dark-desktop.png",
+      "sha256": "3a417c231669b4c60dea25e29870dc097c282afb851a2127a6ab30dcd30a8cc6"
+    },
+    {
+      "group": "normal",
+      "name": "projects-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/projects-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/normal/raw/projects-dark-mobile.png",
+      "sha256": "2580a18b2ffacfb5d3f8fae36ca82b117496ae6b940efabd1beeabb9e9aa4d76"
+    },
+    {
+      "group": "normal",
+      "name": "projects-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/projects-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/normal/raw/projects-light-desktop.png",
+      "sha256": "805d286693af3eb62ec8d8fa8c52167f96d4e3e9c978dce57e7cf6d3066da3bd"
+    },
+    {
+      "group": "normal",
+      "name": "projects-light-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/projects-light-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/normal/raw/projects-light-mobile.png",
+      "sha256": "3c4f34dd0c834ba2205bf55dbdd8fdf15bea8b0a0b06e88fe3c5d08d0fc4d9f4"
+    },
+    {
+      "group": "normal",
+      "name": "settings-dark-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/settings-dark-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/normal/raw/settings-dark-desktop.png",
+      "sha256": "a09514f938c9aec82a56c600b79cf8f8b94c88a85d416dd152551c1510c1c4f5"
+    },
+    {
+      "group": "normal",
+      "name": "settings-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/settings-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/normal/raw/settings-dark-mobile.png",
+      "sha256": "5775e38942bf8c025a9371b0447146e611c5cb5414ce9c1e7b2fc385961f7fad"
+    },
+    {
+      "group": "normal",
+      "name": "settings-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/settings-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/normal/raw/settings-light-desktop.png",
+      "sha256": "fe5431a3f5c28ba4b3c508c35e52f847f7b259e519ee698bf0b9a3f1981a3b46"
+    },
+    {
+      "group": "normal",
+      "name": "settings-light-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/settings-light-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/normal/raw/settings-light-mobile.png",
+      "sha256": "477fbe4b21f2f40361be77b9b72a2ba86e6f8d234a7922a8c788809637d10d92"
+    },
+    {
+      "group": "normal",
+      "name": "system-dark-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/system-dark-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/normal/raw/system-dark-desktop.png",
+      "sha256": "4d020b1419aebfdb1ffe952a73891bb0f252282f20d38ca986e93adad3e8c607"
+    },
+    {
+      "group": "normal",
+      "name": "system-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/system-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/normal/raw/system-dark-mobile.png",
+      "sha256": "3a8041b8f73f1077603549f36b3f5ca3a4c4b5b54f6a712446b01ce27132951a"
+    },
+    {
+      "group": "normal",
+      "name": "system-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/system-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/normal/raw/system-light-desktop.png",
+      "sha256": "c4a05763152b2e03f86566d2f9d250e3207862b899f5bfe650d390ff1c24b428"
+    },
+    {
+      "group": "normal",
+      "name": "system-light-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/system-light-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/normal/raw/system-light-mobile.png",
+      "sha256": "47888a8c2c85d254f2aac4eefd7587cd39bdbbed2114cc7e427992296b462669"
+    },
+    {
+      "group": "normal",
+      "name": "workbench-dark-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/workbench-dark-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/normal/raw/workbench-dark-desktop.png",
+      "sha256": "4172ca7f5a3343f1244bf65ce7d4c549d2df809dd67f410a11ca77c17afb9cab"
+    },
+    {
+      "group": "normal",
+      "name": "workbench-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/workbench-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/normal/raw/workbench-dark-mobile.png",
+      "sha256": "4e101d4475e3c78ea63245c281bfebcdc128dc608e7eab5f916fa6c6c358c1ed"
+    },
+    {
+      "group": "normal",
+      "name": "workbench-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/workbench-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/normal/raw/workbench-light-desktop.png",
+      "sha256": "2648354f1133bf261f01d5797791b91a4c6c6315f7be14005ef864d0cd0fadd4"
+    },
+    {
+      "group": "normal",
+      "name": "workbench-light-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/workbench-light-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/normal/raw/workbench-light-mobile.png",
+      "sha256": "ff873bee692380acffa788ed07d86b1756d1b2ea68e1f9f6e1284d6decc6dba3"
+    },
+    {
+      "group": "wide",
+      "name": "issues.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/wide/issues.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/wide/raw/issues.png",
+      "sha256": "97fc25b87aa72c678770d3f018a5c2749bf6ff0f6d6ba8efdfff5893a3ac88db"
+    },
+    {
+      "group": "wide",
+      "name": "settings.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/wide/settings.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/wide/raw/settings.png",
+      "sha256": "05dce547060a26c46cefae0072d82aabc53621f1b8e003c618607fd596d773a4"
+    },
+    {
+      "group": "wide",
+      "name": "system.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/wide/system.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/wide/raw/system.png",
+      "sha256": "b6993182ea47d244511ec8a0bb452998f39caac3187df278cd865ae103f35fab"
+    },
+    {
+      "group": "wide",
+      "name": "workbench.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/docs/visual-baseline/wide/workbench.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/wide/raw/workbench.png",
+      "sha256": "9fc8cb074a13d07586c281431df554908022803a30b01e0e12aa543dd0fe8775"
+    },
+    {
+      "group": "routes",
+      "name": "admin-audit-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/admin-audit-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/admin-audit-dark-mobile.png",
+      "sha256": "eb0ccabb35a1a89e8d45167f4460ca73eb4b4a1264799d2f75fdb6b553b04f5f"
+    },
+    {
+      "group": "routes",
+      "name": "admin-audit-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/admin-audit-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/admin-audit-light-desktop.png",
+      "sha256": "dccaa5bd2a154a3a64450e9185092929f7f7d8b9584280eb577d6bc3519390e4"
+    },
+    {
+      "group": "routes",
+      "name": "admin-audit-light-wide.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/admin-audit-light-wide.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/admin-audit-light-wide.png",
+      "sha256": "9d17bc85b46b4af35363075ee4aa172c6c26b30a068db04ef444572f7cff12f9"
+    },
+    {
+      "group": "routes",
+      "name": "admin-organization-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/admin-organization-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/admin-organization-dark-mobile.png",
+      "sha256": "d7522a93e1c2fcc2137edf9f209b99ddd2a2871f01cd5ecec6aed6fbf7da12c8"
+    },
+    {
+      "group": "routes",
+      "name": "admin-organization-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/admin-organization-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/admin-organization-light-desktop.png",
+      "sha256": "fd79338d829a93d3218bf680bb9acdae9a5195b3b97172290f95d39c6e81377b"
+    },
+    {
+      "group": "routes",
+      "name": "admin-organization-light-wide.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/admin-organization-light-wide.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/admin-organization-light-wide.png",
+      "sha256": "0bad731c433b4578de681cf1340093443af91349b67575ec156b083805974924"
+    },
+    {
+      "group": "routes",
+      "name": "admin-roles-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/admin-roles-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/admin-roles-dark-mobile.png",
+      "sha256": "0a530ffa2446c3c3784f67a156f028c6f7f020bfc62630a02febaf0143de8613"
+    },
+    {
+      "group": "routes",
+      "name": "admin-roles-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/admin-roles-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/admin-roles-light-desktop.png",
+      "sha256": "51e5b2fb1db355bd28e25f9659aad5780cfecff3510b3dab446227b60d899d00"
+    },
+    {
+      "group": "routes",
+      "name": "admin-roles-light-wide.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/admin-roles-light-wide.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/admin-roles-light-wide.png",
+      "sha256": "3979e4d19f1dfd999bdaeef5e70e5464b727401be25fb9376bdcf3df36fab57e"
+    },
+    {
+      "group": "routes",
+      "name": "announcements-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/announcements-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/announcements-dark-mobile.png",
+      "sha256": "b770fbe6043f5a8fc5bad5c19a382afaf984c83a095a65b1dd135b91100d1325"
+    },
+    {
+      "group": "routes",
+      "name": "announcements-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/announcements-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/announcements-light-desktop.png",
+      "sha256": "c8c8429bbaea7ce25a5b470620d4a5dbdce6dd77fcde9bf0a5463441974f5e60"
+    },
+    {
+      "group": "routes",
+      "name": "announcements-light-wide.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/announcements-light-wide.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/announcements-light-wide.png",
+      "sha256": "5a60a6cc83d9b1de3cfed2400ae5fd64fa61c088de6c7f554f8e054e0f0430e2"
+    },
+    {
+      "group": "routes",
+      "name": "changelog-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/changelog-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/changelog-dark-mobile.png",
+      "sha256": "8d20e2caf6e8c7077f5f7f77d8a39b1b9e5b939f3cfdb4d36daeb6becd0f5175"
+    },
+    {
+      "group": "routes",
+      "name": "changelog-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/changelog-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/changelog-light-desktop.png",
+      "sha256": "e7b421e8da5f1de60495ad164f78164a53fde8b6944ab626d23697a0233788ba"
+    },
+    {
+      "group": "routes",
+      "name": "changelog-light-wide.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/changelog-light-wide.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/changelog-light-wide.png",
+      "sha256": "d0a66f792f653019fd1682315eae0aa3acf139e12829a4137b55521c625c49f7"
+    },
+    {
+      "group": "routes",
+      "name": "focus-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/focus-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/focus-dark-mobile.png",
+      "sha256": "eca19af3e542b96237856f2052f28cde59d3f917d7d9644edf01f95c64940249"
+    },
+    {
+      "group": "routes",
+      "name": "focus-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/focus-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/focus-light-desktop.png",
+      "sha256": "aaed90a4e3c035ac3d8ff4d49ec1a59608d8f25d1499529028bb4138d719bdc0"
+    },
+    {
+      "group": "routes",
+      "name": "focus-light-wide.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/focus-light-wide.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/focus-light-wide.png",
+      "sha256": "27657fd0bf4079451dbe30c69c5e93d0753a3d50d9239209f96700069e30b26c"
+    },
+    {
+      "group": "routes",
+      "name": "issues-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/issues-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/issues-dark-mobile.png",
+      "sha256": "da96de94b869a0bfc9c73093f995a9dbfeabd86141ef8b08a51abd51f018bcfe"
+    },
+    {
+      "group": "routes",
+      "name": "issues-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/issues-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/issues-light-desktop.png",
+      "sha256": "e1ed912e6dc40acc0b8ae7bc28273c50566fd34311454eb4a2e91ab90577ed74"
+    },
+    {
+      "group": "routes",
+      "name": "issues-light-wide.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/issues-light-wide.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/issues-light-wide.png",
+      "sha256": "a31cb3359f13956f510ab5b3855107068af6910571c1bd060dec888ee6d5ee80"
+    },
+    {
+      "group": "routes",
+      "name": "members-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/members-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/members-dark-mobile.png",
+      "sha256": "27f3f4438235098d09dd7f1c1f92329542968ab99eeaae2f76be3ac67ca35359"
+    },
+    {
+      "group": "routes",
+      "name": "members-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/members-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/members-light-desktop.png",
+      "sha256": "b8c1b4633ccff4bd85a03448d01866deb218c2e981f08ac262a68bdc175c72e7"
+    },
+    {
+      "group": "routes",
+      "name": "members-light-wide.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/members-light-wide.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/members-light-wide.png",
+      "sha256": "bbb9aac702b455c4b25f80a153db4180db442a355ab99c9bca8573349594dd11"
+    },
+    {
+      "group": "routes",
+      "name": "notifications-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/notifications-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/notifications-dark-mobile.png",
+      "sha256": "921dcb294ed398d2f1342d784731bfcd29d2077ebf7ecb994fbbb2d6dc85b44d"
+    },
+    {
+      "group": "routes",
+      "name": "notifications-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/notifications-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/notifications-light-desktop.png",
+      "sha256": "80d380f2309458e1a63722341130747e372a5c3cfad602cb5c3b3761d043f04f"
+    },
+    {
+      "group": "routes",
+      "name": "notifications-light-wide.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/notifications-light-wide.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/notifications-light-wide.png",
+      "sha256": "ca96e98d33c66d7b0ddb70a7a1e85204aee58f2c3934d1d6fc5ad6d1acabbe08"
+    },
+    {
+      "group": "routes",
+      "name": "portfolios-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/portfolios-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/portfolios-dark-mobile.png",
+      "sha256": "23c9db7b30db2c46bf8cd531840fd16d352640554cc9af02b1fd65bfe7fe07aa"
+    },
+    {
+      "group": "routes",
+      "name": "portfolios-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/portfolios-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/portfolios-light-desktop.png",
+      "sha256": "29518d305a1b961e166d70dc5efe7d2e3e41c3f3aae69065a2995f02d9919ed9"
+    },
+    {
+      "group": "routes",
+      "name": "portfolios-light-wide.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/portfolios-light-wide.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/portfolios-light-wide.png",
+      "sha256": "89e0d8b48454e2d3681e6ad5fd26dc473519f4ca9045eb4d91364f9159dc0f22"
+    },
+    {
+      "group": "routes",
+      "name": "project-activity-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-activity-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-activity-dark-mobile.png",
+      "sha256": "60f7ebaeba5a38337007a863f0ca323814f4add35021f06cd3c6e6f68bee2ef1"
+    },
+    {
+      "group": "routes",
+      "name": "project-activity-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-activity-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-activity-light-desktop.png",
+      "sha256": "b1ddf76a1e722abbc16ea6247657466b748dfbcb0a4d710c3ca5c252af5719fb"
+    },
+    {
+      "group": "routes",
+      "name": "project-activity-light-wide.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-activity-light-wide.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-activity-light-wide.png",
+      "sha256": "1f8b6bf6f19b78fec997af18fb93ce2d607cdb638189d94c20e737b419eca0b4"
+    },
+    {
+      "group": "routes",
+      "name": "project-board-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-board-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-board-dark-mobile.png",
+      "sha256": "2bc000c171aead2b0646176d8da30da34fc03756ca95bf0020a2aec77dc39f2d"
+    },
+    {
+      "group": "routes",
+      "name": "project-board-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-board-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-board-light-desktop.png",
+      "sha256": "360d50ddccb62e2f1d9cc7bd042d1d260fb8e11da91f513111c008a0b643c4f6"
+    },
+    {
+      "group": "routes",
+      "name": "project-board-light-wide.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-board-light-wide.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-board-light-wide.png",
+      "sha256": "acf4c777e9ca71d775ccbc0b9d4980c763eb175e962fb19ee9588fa30071fa8a"
+    },
+    {
+      "group": "routes",
+      "name": "project-calendar-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-calendar-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-calendar-dark-mobile.png",
+      "sha256": "1265debce0da7f4dfa42988c8d947846e3ecc30eed495d189abb86f749a78627"
+    },
+    {
+      "group": "routes",
+      "name": "project-calendar-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-calendar-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-calendar-light-desktop.png",
+      "sha256": "4f9cdcc85b4a3836036b084ace331ddf5c5599b7de5001ba5a6de11f260cbf49"
+    },
+    {
+      "group": "routes",
+      "name": "project-calendar-light-wide.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-calendar-light-wide.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-calendar-light-wide.png",
+      "sha256": "7ccbf9eb307b502140cb9a6695415149af8fc8570cc762ca29b8cdf7f471b3d1"
+    },
+    {
+      "group": "routes",
+      "name": "project-fields-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-fields-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-fields-dark-mobile.png",
+      "sha256": "a315c15b67750198bf82899004b6d18e28a8e8aef337f851d680c9a8de5707ff"
+    },
+    {
+      "group": "routes",
+      "name": "project-fields-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-fields-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-fields-light-desktop.png",
+      "sha256": "c59915c46f4bc1ac0fbdd78a7697554b3a72a20b62160baf5a9a6655ddb8acc1"
+    },
+    {
+      "group": "routes",
+      "name": "project-fields-light-wide.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-fields-light-wide.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-fields-light-wide.png",
+      "sha256": "fddca4b78db93af7e5623571b37fc7be6283068e4482f067a5b230ebdfd07343"
+    },
+    {
+      "group": "routes",
+      "name": "project-ideas-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-ideas-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-ideas-dark-mobile.png",
+      "sha256": "b4e8b841223977d2e44b4314d06270b50b1132579e775cf26209421a8aa7b4f0"
+    },
+    {
+      "group": "routes",
+      "name": "project-ideas-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-ideas-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-ideas-light-desktop.png",
+      "sha256": "c4314a90c2f20edbcd2f0245f2c6a566f60ee2ca1beae793984d23e06b5ddee3"
+    },
+    {
+      "group": "routes",
+      "name": "project-ideas-light-wide.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-ideas-light-wide.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-ideas-light-wide.png",
+      "sha256": "91c74c6fac6a1692d70e2cc19f3d9cd9288e627ac11d245562adec42ec9b9bee"
+    },
+    {
+      "group": "routes",
+      "name": "project-import-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-import-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-import-dark-mobile.png",
+      "sha256": "f50d38a4c86f15cba2cc4ea45bef44dc9e50c1e42ab831b056ea47d2d6575760"
+    },
+    {
+      "group": "routes",
+      "name": "project-import-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-import-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-import-light-desktop.png",
+      "sha256": "bd2a5c202a99524ddaf7ccfcce769e433e90310272e15d0932d8497bd350baa8"
+    },
+    {
+      "group": "routes",
+      "name": "project-import-light-wide.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-import-light-wide.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-import-light-wide.png",
+      "sha256": "b1c5955f73c6c0fbcd4256c8f4706eda9a1c658585e2f20ad0fe5703178eb8ef"
+    },
+    {
+      "group": "routes",
+      "name": "project-insights-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-insights-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-insights-dark-mobile.png",
+      "sha256": "2c1b415df6bb2004700c04a0f0477e91e5ff4d0600d445dcdcac9069265a3457"
+    },
+    {
+      "group": "routes",
+      "name": "project-insights-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-insights-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-insights-light-desktop.png",
+      "sha256": "fae61b733a3de39b6383ba3dd2e441758f6709758b29b475a7475be5818f3b93"
+    },
+    {
+      "group": "routes",
+      "name": "project-insights-light-wide.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-insights-light-wide.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-insights-light-wide.png",
+      "sha256": "d12373f84da63fe56009dbafda6184b51a9cdab87de2591845c31e5b12eed876"
+    },
+    {
+      "group": "routes",
+      "name": "project-milestones-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-milestones-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-milestones-dark-mobile.png",
+      "sha256": "60b665f4fbfdf1ce6d97bacf35fabbf2131aa05ca8332c371706880bf5d6fa0a"
+    },
+    {
+      "group": "routes",
+      "name": "project-milestones-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-milestones-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-milestones-light-desktop.png",
+      "sha256": "82303b8bcf70551ceedd0f263add604d95c1cdc1ce99bb600cc5b9538ee0141b"
+    },
+    {
+      "group": "routes",
+      "name": "project-milestones-light-wide.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-milestones-light-wide.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-milestones-light-wide.png",
+      "sha256": "481dcda8258ceeb962112ff2be4b632c6d507dab0907a75e26e461e12919b8ed"
+    },
+    {
+      "group": "routes",
+      "name": "project-overview-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-overview-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-overview-dark-mobile.png",
+      "sha256": "e441824fc18608036a8791d23537671edb5b50c7b6404c6e78b3592a6a79e11a"
+    },
+    {
+      "group": "routes",
+      "name": "project-overview-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-overview-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-overview-light-desktop.png",
+      "sha256": "5d7ee69c9a11ea19bfbc2bbcb5b2cf4f3d3e3b1d5058411ba806b039b4327401"
+    },
+    {
+      "group": "routes",
+      "name": "project-overview-light-wide.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-overview-light-wide.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-overview-light-wide.png",
+      "sha256": "ac18d9f0bba5acd33f42d85363d9b7b43b415de9e43840a7462fa23fcf8092f8"
+    },
+    {
+      "group": "routes",
+      "name": "project-table-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-table-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-table-dark-mobile.png",
+      "sha256": "2bc000c171aead2b0646176d8da30da34fc03756ca95bf0020a2aec77dc39f2d"
+    },
+    {
+      "group": "routes",
+      "name": "project-table-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-table-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-table-light-desktop.png",
+      "sha256": "360d50ddccb62e2f1d9cc7bd042d1d260fb8e11da91f513111c008a0b643c4f6"
+    },
+    {
+      "group": "routes",
+      "name": "project-table-light-wide.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-table-light-wide.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-table-light-wide.png",
+      "sha256": "acf4c777e9ca71d775ccbc0b9d4980c763eb175e962fb19ee9588fa30071fa8a"
+    },
+    {
+      "group": "routes",
+      "name": "project-timeline-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-timeline-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-timeline-dark-mobile.png",
+      "sha256": "1265debce0da7f4dfa42988c8d947846e3ecc30eed495d189abb86f749a78627"
+    },
+    {
+      "group": "routes",
+      "name": "project-timeline-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-timeline-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-timeline-light-desktop.png",
+      "sha256": "4f9cdcc85b4a3836036b084ace331ddf5c5599b7de5001ba5a6de11f260cbf49"
+    },
+    {
+      "group": "routes",
+      "name": "project-timeline-light-wide.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-timeline-light-wide.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-timeline-light-wide.png",
+      "sha256": "7ccbf9eb307b502140cb9a6695415149af8fc8570cc762ca29b8cdf7f471b3d1"
+    },
+    {
+      "group": "routes",
+      "name": "project-wiki-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-wiki-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-wiki-dark-mobile.png",
+      "sha256": "871056000aea306a8eb03be8e805e801d12f3a7c42fb0168859ad08209988453"
+    },
+    {
+      "group": "routes",
+      "name": "project-wiki-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-wiki-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-wiki-light-desktop.png",
+      "sha256": "9e6bb625c780e99f5d89d6d31bd2606cea10e62548299314144429a8833d3b4a"
+    },
+    {
+      "group": "routes",
+      "name": "project-wiki-light-wide.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/project-wiki-light-wide.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/project-wiki-light-wide.png",
+      "sha256": "e59549fe0ee531bfd950e3a7cae90795ee925c09b9adc2615e75d782aeca9573"
+    },
+    {
+      "group": "routes",
+      "name": "projects-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/projects-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/projects-dark-mobile.png",
+      "sha256": "e2c1099693f0f558cf15038293a58806c3785a2a0c8b317690eb0f0259163a26"
+    },
+    {
+      "group": "routes",
+      "name": "projects-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/projects-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/projects-light-desktop.png",
+      "sha256": "edc4446de26713400318ce99f55430f75cd250e5ab2962004a33f5df458e72da"
+    },
+    {
+      "group": "routes",
+      "name": "projects-light-wide.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/projects-light-wide.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/projects-light-wide.png",
+      "sha256": "62a4bdd5e80fa0b018c91322b762cd2a89e8baccedfa79509a418bb6a3d91049"
+    },
+    {
+      "group": "routes",
+      "name": "settings-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/settings-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/settings-dark-mobile.png",
+      "sha256": "58bd42a68afaac5690bafa3a3cb539cd08c878abe61bfc4f3f907bb4e5426252"
+    },
+    {
+      "group": "routes",
+      "name": "settings-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/settings-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/settings-light-desktop.png",
+      "sha256": "5da95c210652f27d72192dad4f5064898b43c7327fe0e78d66d263ba2d6d5a5a"
+    },
+    {
+      "group": "routes",
+      "name": "settings-light-wide.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/settings-light-wide.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/settings-light-wide.png",
+      "sha256": "fe9e39ed5bd2f30fc249ca688bbbcb6e47eb680638e63e27e678e96aca1b4af8"
+    },
+    {
+      "group": "routes",
+      "name": "system-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/system-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/system-dark-mobile.png",
+      "sha256": "30054b3afe83f9f7b71542752a00553346954a28f02cc7dcd8b6aae2d02996bb"
+    },
+    {
+      "group": "routes",
+      "name": "system-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/system-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/system-light-desktop.png",
+      "sha256": "cc03dda20a1bc65cfafd66259d926a4c4a9aa4c0c23db1093c3b5190fa69d754"
+    },
+    {
+      "group": "routes",
+      "name": "system-light-wide.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/system-light-wide.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/system-light-wide.png",
+      "sha256": "5c74ecbd0bf076a762ee27a1bf345e265465fa6f19e8c0c72d08c59a7af85b69"
+    },
+    {
+      "group": "routes",
+      "name": "tokens-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/tokens-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/tokens-dark-mobile.png",
+      "sha256": "3fa1de9908eedca90794561c1ac61bba92ef930fcec4ed86e5597199cbd4ed96"
+    },
+    {
+      "group": "routes",
+      "name": "tokens-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/tokens-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/tokens-light-desktop.png",
+      "sha256": "4fb2c00fe5d004c4b448e025bf731714c7cb10a73c22bcf92658684353b51a63"
+    },
+    {
+      "group": "routes",
+      "name": "tokens-light-wide.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/tokens-light-wide.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/tokens-light-wide.png",
+      "sha256": "57a9f3edce13b95b76b4d6ec7ec3c09d80318334aac35a3fedb18db936eef9aa"
+    },
+    {
+      "group": "routes",
+      "name": "workbench-dark-mobile.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/workbench-dark-mobile.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/workbench-dark-mobile.png",
+      "sha256": "eca19af3e542b96237856f2052f28cde59d3f917d7d9644edf01f95c64940249"
+    },
+    {
+      "group": "routes",
+      "name": "workbench-light-desktop.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/workbench-light-desktop.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/workbench-light-desktop.png",
+      "sha256": "c7007c8c08878850b08c4e89c645a873e0a405008b39137debf6cdcd3f9700a7"
+    },
+    {
+      "group": "routes",
+      "name": "workbench-light-wide.png",
+      "baseline": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/visual-baseline/routes/workbench-light-wide.png",
+      "raw": "/Users/cuiyupeng/Documents/WorkSpaces/feronavi/.cache/audit-followup-20261205/visual/routes/raw/workbench-light-wide.png",
+      "sha256": "27657fd0bf4079451dbe30c69c5e93d0753a3d50d9239209f96700069e30b26c"
+    }
+  ],
+  "comparisonVerifiedAt": "2026-12-05T03:36:21.464Z"
+}

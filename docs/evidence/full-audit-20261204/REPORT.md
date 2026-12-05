@@ -10,7 +10,7 @@
 
 完整负载测试：通过原有延迟预算。候选镜像验收：构建、全新部署、0.4.0 升级与回退、Code Mode 联调、已发布 MCP 包的 npx 联调及 OS 扫描门禁通过。
 
-本轮已完成自动测试矩阵与定向安全审查。缺少已审阅视觉基线、真实外部模型/身份源及 Linux 浏览器环境的检查仍未覆盖，因此不把本报告视为所有发布条件已满足或不存在漏洞的证明。
+本轮已完成自动测试矩阵与定向安全审查。2026-12-05 补审新增：109 张视觉截图已审阅，三组原始视觉脚本独立比较通过；Linux 三引擎 147/147、真实 LDAP/SCIM 11/11、内置助手 Tools/Code 两种真实模型冒烟通过。完整外部 Codex MCP 业务验收仍遭供应商限流、工具调用 0 次，不能计通过。详见 [补充报告](FOLLOWUP-20261205.md)。本报告不证明所有发布条件已满足或不存在漏洞。
 
 ## 最终测试矩阵
 
@@ -106,8 +106,8 @@ OS 扫描使用 Trivy 0.76.2 的固定镜像 digest，官方漏洞库更新于 2
 | accept-db-image.mjs | 去重：指定数据库镜像已独立验收 |
 | accept-deployment.mjs | 候选镜像部署已独立验收 |
 | accept-image-upgrade.mjs | 候选镜像升级与回退已独立验收 |
-| accept-ldap-scim.mjs | 环境阻塞：所需 LDAP/SCIM 镜像下载未完成 |
-| accept-linux-browsers.mjs | 环境阻塞：Linux 浏览器镜像下载未完成 |
+| accept-ldap-scim.mjs | 2026-12-05 补充通过：独立真实 LDAP/SCIM 11/11 |
+| accept-linux-browsers.mjs | 2026-12-05 补充通过：Linux 三引擎 147/147，无跳过 |
 | accept-ops-db-restore.mjs | 跳过：没有显式指定操作系统恢复目标 |
 | accept-published-npx-docker.mjs | 候选镜像与已发布 feronavi-mcp@0.2.0 已独立联调 |
 | accept-rag-codex.mjs | 辅助脚本：没有执行验收断言 |
@@ -116,15 +116,15 @@ OS 扫描使用 Trivy 0.76.2 的固定镜像 digest，官方漏洞库更新于 2
 | accept-visible-codex.mjs | 辅助脚本：没有执行验收断言 |
 | accept-visible-rag.mjs | 不适用：硬编码历史实例，保留隔离护栏 |
 | accept-visible-vector.mjs | 不适用：硬编码历史实例，保留隔离护栏 |
-| accept-visual-routes.mjs | 阻塞：缺少已审阅的路由视觉基线 |
-| accept-visual-wide.mjs | 阻塞：缺少已审阅的宽屏视觉基线，生成参考图不算通过 |
-| accept-visual.mjs | 阻塞：缺少已审阅的视觉基线，生成参考图不算通过 |
+| accept-visual-routes.mjs | 2026-12-05 已审阅并独立比较：81/81 |
+| accept-visual-wide.mjs | 2026-12-05 已审阅并独立比较：4/4，逐张差异 0% |
+| accept-visual.mjs | 2026-12-05 已审阅并独立比较：24/24，逐张差异 0% |
 
-外部 `e2e-mcp-agent.ts` 曾遇到真实供应商限流/stream interrupted、工具调用 0 次，不能计通过。`e2e-code-mode-llm.ts` 需要来源实例 runtime-env 与开发数据库，本轮不访问开发环境；外部模型闭环未覆盖。`e2e-code-mode-image.ts` 已移到上述候选镜像独立矩阵，不在 179 套中重复统计。
+外部 `e2e-mcp-agent.ts` 曾遇到真实供应商限流/stream interrupted；2026-12-05 实际复测仍是供应商限流、工具调用 0 次，不能计通过。`e2e-code-mode-llm.ts` 已在 2026-12-05 通过只读演示实例的模型配置，在两种模式的随机测试库验证真实模型回答及调用用量；未访问开发环境。完整外部智能体业务闭环仍未通过。`e2e-code-mode-image.ts` 已移到上述候选镜像独立矩阵，不在 179 套中重复统计。
 
-缺失的视觉基线是待审阅的回归参照，不是截图差异已修复。初始脚本生成的 28 份图已移为缓存参考，未作为批准基线；未执行 UPDATE_VISUAL 来掩盖差异。
+2026-12-04 缺失的视觉基线当时只是待审阅的回归参照。初始脚本生成的 28 份图已移为缓存参考，未作为批准基线。2026-12-05 重新生成 109 张未遮罩首屏并逐组审阅，批准其本地基线后关闭更新模式，用三套原始脚本独立复跑通过；没有更新基线来掩盖失败差异。
 
-修复后的普通/宽屏视觉门禁已分别真实运行：缺少 24/4 份已审阅基线，均退出 1，并未生成基线。这证明缺基线时会阻止通过，不代表视觉差异验收通过；最终日志与退出码保留在 evidence-index.json。
+2026-12-04 的普通/宽屏视觉门禁曾分别真实运行：缺少 24/4 份已审阅基线，均退出 1，并未生成基线。该失败证据仍保留在 evidence-index.json；2026-12-05 补审与通过证据独立收录于 followup-evidence-20261205.json。
 
 ## 隔离与证据
 

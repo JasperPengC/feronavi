@@ -1,0 +1,9 @@
+{
+  "image": "mcr.microsoft.com/playwright:v1.65.1-noble",
+  "runtimeImage": "feronavi-browser:playwright-1.65.1-node24",
+  "container": "feronavi-browser-168fbfba0b0f4b7a",
+  "playwright": "1.65.1",
+  "probeOnly": false,
+  "hostNode": "v24.18.0",
+  "startedAt": "2026-12-05T03:23:01.061Z"
+}
