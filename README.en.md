@@ -96,9 +96,9 @@ Agents can create work items, change assignments and states, maintain documents,
 
 ## CLI: use project capabilities from your terminal and scripts
 
-**The 0.4.1 candidate adds the independent `feronavi-cli@0.1.0` package.** Use `feronavi` to query projects and tasks, search documents, export iteration summaries, and inspect release checks. Its protocol is compatible with platform 0.4.0 Code Mode v1; project-scoped tokens require the identity revalidation fix in 0.4.1. See the [compatibility notes](CLI.en.md). Task creation and updates prepare a plan; a terminal user reviews the complete plan before committing it.
+**Version 0.4.1 adds the independent `feronavi-cli@0.1.0` package.** Use `feronavi` to query projects and tasks, search documents, export iteration summaries, and inspect release checks. Its protocol is compatible with platform 0.4.0 Code Mode v1; project-scoped tokens require the identity revalidation fix in 0.4.1. See the [compatibility notes](CLI.en.md). Task creation and updates prepare a plan; a terminal user reviews the complete plan before committing it.
 
-`--json` provides structured output, while exit codes distinguish input, authentication, network, and incomplete results. The CLI is currently a local candidate; public npm installation requires its official release.
+`--json` provides structured output, while exit codes distinguish input, authentication, network, and incomplete results. Install it with `npm install -g feronavi-cli@0.1.0` (Node.js 20 or newer).
 
 [**Installation, commands, and three workflows →**](CLI.en.md) · [**Package guide →**](packages/feronavi-cli/README.md)
 
@@ -205,13 +205,13 @@ Chinese and English interfaces, light and dark themes, and email, IM, webhooks a
 
 ## Get started
 
-The Docker installation below covers the officially released **0.4.0** and pins that version. See the [CLI guide](CLI.en.md) for the 0.4.1 CLI candidate. Obtain the official images, source archive, and companion MCP bridge package from the [release page](https://github.com/JasperPengC/feronavi/releases/tag/v0.4.0).
+The Docker installation below pins **0.4.1**. See the [CLI guide](CLI.en.md) for the independent command line client. Obtain the official images, source archive, CLI package, and companion MCP bridge package from the [release page](https://github.com/JasperPengC/feronavi/releases/tag/v0.4.1).
 
 With Docker Compose installed, download the Compose file and start a new instance. No Node.js installation or source compilation is required:
 
 ```bash
 mkdir feronavi && cd feronavi
-curl -fL https://raw.githubusercontent.com/JasperPengC/feronavi/v0.4.0/compose.yaml -o compose.yaml
+curl -fL https://raw.githubusercontent.com/JasperPengC/feronavi/v0.4.1/compose.yaml -o compose.yaml
 
 # First installation: create a local database password
 (umask 077; test -e .env || echo "DB_PASSWORD=$(openssl rand -hex 24)" > .env)
@@ -223,7 +223,9 @@ docker compose ps
 
 Once the services are ready, open [http://127.0.0.1:3000/setup](http://127.0.0.1:3000/setup) to create your organization and administrator.
 
-These commands pull `ghcr.io/feronavi/feronavi-app:0.4.0` and `ghcr.io/feronavi/feronavi-db:16-0.2.1`. The cache image is `ghcr.io/feronavi/feronavi-cache:8-0.1.0`, based on official Valkey 8 with OS security updates. The companion MCP bridge is `feronavi-mcp@0.2.0`. Prebuilt images have been validated on **Linux x86-64 (amd64)**. Other architectures have not completed validation. See the [0.4.0 upgrade and recovery notes](UPGRADING.md), and confirm the target artifacts have been officially released before upgrading.
+In 0.4.1, email password recovery requires mail configuration and an administrator-saved public MCP URL (`mcp.publicUrl`). Save the full reverse-proxy URL in MCP settings. Recovery links use its origin, not request Host or forwarding headers; without a valid public URL, email recovery is unavailable. Changing an AI provider URL also requires supplying the corresponding API key again.
+
+These commands pull `ghcr.io/feronavi/feronavi-app:0.4.1` and `ghcr.io/feronavi/feronavi-db:16-0.2.1`. The cache image is `ghcr.io/feronavi/feronavi-cache:8-0.1.0`, based on official Valkey 8 with OS security updates. The companion MCP bridge is `feronavi-mcp@0.2.0`. Prebuilt images have been validated on **Linux x86-64 (amd64)**. Other architectures have not completed validation. See the [0.4.1 upgrade and recovery notes](UPGRADING.md), and confirm the target artifacts have been officially released before upgrading.
 
 Before opening access to your team, follow the [production deployment guide](https://feronavi.com/en/docs/deployment/) to configure an HTTPS reverse proxy. Before upgrading an existing instance, follow the [backup and upgrade guide](https://feronavi.com/en/docs/operations/) to back up the database and data volume and review the database image's migration requirements. See [quick start](https://feronavi.com/en/docs/quick-start/) for first access to a remote server and startup troubleshooting.
 

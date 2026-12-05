@@ -1,18 +1,25 @@
-# 0.4.0 安装、升级与恢复
+# 0.4.1 安装、升级与恢复
 
-以下步骤适用于 0.4.0。README 与 Compose 的安装入口统一为 0.4.0；执行前请从[正式版本页](https://github.com/JasperPengC/feronavi/releases/tag/v0.4.0)核对目标镜像、源码包、配套包及校验和。
+以下步骤适用于 0.4.1。README 与 Compose 的安装入口统一为 0.4.1；执行前请从[正式版本页](https://github.com/JasperPengC/feronavi/releases/tag/v0.4.1)核对目标镜像、源码包、配套包及校验和。
 
-Feronavi 是自托管软件。0.4.0 面向软件研发团队，包含需求正文版本与变更影响、正式测试与缺陷复测、交付证据和发布门禁、文档目录，以及当前 Codex 的业务读写闭环。
+Feronavi 是自托管软件。0.4.1 面向软件研发团队，包含需求正文版本与变更影响、正式测试与缺陷复测、交付证据和发布门禁、文档目录，以及当前 Codex 的业务读写闭环。
 
-应用镜像版本为 `0.4.0`；数据库镜像为 `16-0.2.1`（PostgreSQL 16）；缓存镜像为 `feronavi-cache:8-0.1.0`，保留官方 Valkey 8 运行入口和 AOF 数据格式并安装系统安全更新；stdio 桥接包为 `feronavi-mcp@0.2.0`。桥接器独立编号，工具定义与权限来自服务端。当前镜像验收平台是 Linux amd64；其他架构请先自行演练。
+应用镜像版本为 `0.4.1`；数据库镜像为 `16-0.2.1`（PostgreSQL 16）；缓存镜像为 `feronavi-cache:8-0.1.0`，保留官方 Valkey 8 运行入口和 AOF 数据格式并安装系统安全更新；stdio 桥接包为 `feronavi-mcp@0.2.0`。独立 CLI 为 `feronavi-cli@0.1.0`，需要 Node.js 20 或更高版本；安装与令牌兼容性见 [CLI 指南](CLI.md)。CLI 和桥接器独立编号，工具定义与权限来自服务端。当前镜像验收平台是 Linux amd64；其他架构请先自行演练。
 
 Code Mode 的新表和历史记录读取策略由迁移自动创建。已有会话保留保存的 `tool_mode`，历史缺省值仍为 `tools`；内置助手新会话默认 Tools，多步任务可手动切换 Code Mode 并新建会话。外部配置生成器、自动发现及 stdio 默认 Code，服务端握手须支持 v1。连接旧平台或继续使用传统工具时，桥接器须显式传 `--mode tools`（或 `FERONAVI_MODE=tools`）；既有 HTTP `/api/v1/mcp` 仍是 Tools 入口。写操作仍需用户核对完整计划后确认，详见 [Code Mode 说明](CODE_MODE.md)。
 
 数据库镜像使用 Alpine 官方签名的安全修复包替代自维护 XML 补丁，PostgreSQL 主版本及持久化卷布局保持兼容。升级前仍须停写、完整备份，并在独立实例完成恢复验证。Token 用量随模型和任务变化，不承诺固定节省比例。
 
+## 0.4.1 配置变化
+
+- 邮件密码找回需要邮件配置和管理员保存的有效 `mcp.publicUrl`。在 MCP 接入设置中保存反向代理后的完整公开地址；恢复邮件使用该地址的 origin。未配置有效地址时登录页不提供邮件找回入口。
+- 更换 AI 模型服务地址时，重新提供对应服务的 API Key；旧密钥不再自动发送到新地址。
+- 项目白名单令牌可在 0.4.1 正常完成 CLI 身份查询和 `--assignee me`。保留原有令牌范围，无需扩大权限。
+- 从 0.4.0 升级继续使用数据库 `16-0.2.1`、缓存 `8-0.1.0` 和 MCP `0.2.0`；仍执行停写、备份和恢复核验。
+
 ## 全新安装
 
-确认 0.4.0 正式发布后，从该版本下载 `compose.yaml`，生成 `.env` 中的 `DB_PASSWORD`，执行 `docker compose up -d --wait`。默认仅绑定本机 `127.0.0.1:3000`；远程服务器可以先使用 SSH 转发：
+确认 0.4.1 正式发布后，从该版本下载 `compose.yaml`，生成 `.env` 中的 `DB_PASSWORD`，执行 `docker compose up -d --wait`。默认仅绑定本机 `127.0.0.1:3000`；远程服务器可以先使用 SSH 转发：
 
 ```bash
 ssh -L 3000:127.0.0.1:3000 user@your-server
@@ -22,7 +29,7 @@ ssh -L 3000:127.0.0.1:3000 user@your-server
 
 首次业务操作建议按以下顺序：创建项目与成员→创建需求并拆成任务→发布项目文档→建立测试用例与计划→创建仅限此项目的 API 令牌→连接 Codex 并要求读取任务、回写进展和复读确认。RAG 需要另行配置嵌入模型并完成索引；没有模型时可以正常使用项目、任务、文档和测试功能。
 
-## 从 0.2.1 或 0.3.0 升级
+## 从 0.2.1、0.3.0 或 0.4.0 升级
 
 保留原 Compose 目录、项目名、`.env`、数据库卷和应用数据卷；不执行 `down --volumes`，不重新初始化业务数据。新版本首次启动自动应用迁移。从 0.2.1 升级时，尚无版本历史的需求会捕获为 `BASELINE` 正文版本，表示升级时的当前内容，不伪造原始编辑历史。从 0.3.0 升级时，已有需求版本历史、作者和正文完整保留，不重新生成基线。
 
@@ -30,8 +37,8 @@ ssh -L 3000:127.0.0.1:3000 user@your-server
 
 1. 记录当前镜像 ID 和版本，安排短暂维护窗口，暂停写入。
 2. 停止 `app` 和 `worker`，备份数据库及整个 `/data` 卷。主密钥、附件、安装状态必须与数据库来自同一备份窗口。
-3. 在 `.env` 设置 `FERONAVI_VERSION=0.4.0`，设置 `FERONAVI_DB_VERSION=16-0.2.1` 和 `FERONAVI_CACHE_VERSION=8-0.1.0`，并保留原数据库密码。
-4. 执行 `docker compose pull db app worker`、`docker compose up -d --wait`。
+3. 下载目标版本模板：`curl -fL https://raw.githubusercontent.com/JasperPengC/feronavi/v0.4.1/compose.yaml -o compose.0.4.1.yaml`。对照模板更新现有 `compose.yaml`，保留原项目名、卷名、端口、挂载和其他定制配置；不要直接覆盖定制文件。0.2.1/0.3.0 的旧模板将缓存硬编码为 `valkey/valkey:8-alpine`，必须把 `cache.image` 同步为目标模板的 `feronavi-cache` 镜像配置。
+4. 在 `.env` 设置 `FERONAVI_VERSION=0.4.1`、`FERONAVI_DB_VERSION=16-0.2.1` 和 `FERONAVI_CACHE_VERSION=8-0.1.0`，保留原数据库密码。运行 `docker compose config --images`，核对应用、数据库和缓存分别为目标版本后，再执行 `docker compose pull db cache app worker`、`docker compose up -d --wait`。
 5. 检查 `/health` 返回 `ok: true` 和 `database: ok`，检查 `/api/v1/system/status` 的版本；登录后读取旧需求、文档、附件，再检查原 API 令牌、目录与检索。模型索引需要后台重建时，等重建完成后再验收检索。
 
 Linux 主机上的停写备份示例（在原 Compose 目录执行）：

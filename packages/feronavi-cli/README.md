@@ -1,15 +1,15 @@
 # feronavi-cli
 
-Feronavi 独立命令行客户端，版本 **0.1.0**。Node.js **>=20**，ESM，零运行依赖，AGPL-3.0-only。Code Mode v1 协议兼容平台 0.4.0；可执行名为 `feronavi`。本版本为平台 0.4.1 的首版 CLI 候选，本地打包不表示 npm 已发布。
+Feronavi 独立命令行客户端，版本 **0.1.0**。Node.js **>=20**，ESM，零运行依赖，AGPL-3.0-only。Code Mode v1 协议兼容平台 0.4.0；可执行名为 `feronavi`。本版本随平台 0.4.1 提供，CLI 与平台独立编号。
 
 平台 0.4.0 存在项目白名单令牌的身份复核问题，可能导致 `auth login`、`auth status` 和 `--assignee me` 被拒绝。项目白名单令牌应使用平台 0.4.1 或包含该修复的实例；优先升级实例，避免扩大令牌范围。
 
 ## 安装与认证
 
-从本地生成的 npm 包安装：
+安装固定版本（也可从 GitHub 0.4.1 发布页下载 tgz，核对 SHA256 后本地安装）：
 
 ```sh
-npm install -g ./feronavi-cli-0.1.0.tgz
+npm install -g feronavi-cli@0.1.0
 feronavi --help
 feronavi --version
 export FERONAVI_URL=http://127.0.0.1:3000

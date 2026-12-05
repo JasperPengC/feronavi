@@ -2,21 +2,21 @@
 
 [English](CLI.en.md) · [项目说明](README.md) · [Code Mode](CODE_MODE.md)
 
-0.4.1 候选版提供独立 `feronavi-cli@0.1.0`，命令名 `feronavi`。它兼容平台 0.4.0 的 Code Mode v1 协议，让开发者、脚本和 Agent 直接使用项目能力。业务权限、令牌范围、计划、乐观锁和回执仍由同一服务端处理。
+0.4.1 提供独立 `feronavi-cli@0.1.0`，命令名 `feronavi`。它兼容平台 0.4.0 的 Code Mode v1 协议，让开发者、脚本和 Agent 直接使用项目能力。业务权限、令牌范围、计划、乐观锁和回执仍由同一服务端处理。
 
 平台 0.4.0 对项目白名单令牌存在身份读取复核缺陷，会影响登录、身份查询和 `--assignee me`。使用项目白名单令牌时，需要 0.4.1 或已包含该修复的实例；应升级实例，保留原有令牌范围。
 
-## 安装候选包
+## 安装
 
-需要 Node.js 20 或更高版本。当前尚未发布到 npm，请使用本地验收生成的 tgz：
+需要 Node.js 20 或更高版本。安装固定版本：
 
 ```bash
-npm install -g /absolute/path/feronavi-cli-0.1.0.tgz
+npm install -g feronavi-cli@0.1.0
 feronavi --version
 feronavi --help
 ```
 
-开发者可在源码目录用 `node packages/feronavi-cli/bin/feronavi.mjs` 替代 `feronavi`。平台镜像的正式安装入口仍为 0.4.0，见 README；CLI 包和平台独立编号。
+开发者可在源码目录用 `node packages/feronavi-cli/bin/feronavi.mjs` 替代 `feronavi`。也可从 0.4.1 发布页下载 `feronavi-cli-0.1.0.tgz`，核对 SHA256 后使用 `npm install -g /absolute/path/feronavi-cli-0.1.0.tgz` 安装。平台镜像安装入口固定为 0.4.1，见 README；CLI 包和平台独立编号。
 
 ## 配置实例与身份
 

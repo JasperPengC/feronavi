@@ -2,21 +2,21 @@
 
 [简体中文](CLI.md) · [Project guide](README.en.md) · [Code Mode](CODE_MODE.md)
 
-The 0.4.1 candidate includes `feronavi-cli@0.1.0`, with the executable name `feronavi`. Its protocol is compatible with the platform 0.4.0 Code Mode v1 endpoint. Developers, scripts, and agents share the same server permissions, token scopes, version checks, plans, and receipts.
+Version 0.4.1 includes `feronavi-cli@0.1.0`, with the executable name `feronavi`. Its protocol is compatible with the platform 0.4.0 Code Mode v1 endpoint. Developers, scripts, and agents share the same server permissions, token scopes, version checks, plans, and receipts.
 
 Platform 0.4.0 has an identity revalidation defect for tokens with a project whitelist, affecting login, identity queries, and `--assignee me`. These tokens require platform 0.4.1 or an instance containing the fix. Upgrade the instance while retaining the original token scope.
 
-## Install the candidate
+## Install
 
-Node.js 20 or newer is required. The candidate has not been published to npm. Install a locally verified archive:
+Node.js 20 or newer is required. Install the pinned version:
 
 ```bash
-npm install -g /absolute/path/feronavi-cli-0.1.0.tgz
+npm install -g feronavi-cli@0.1.0
 feronavi --version
 feronavi --help
 ```
 
-From a source checkout, substitute `node packages/feronavi-cli/bin/feronavi.mjs` for `feronavi`. Official Docker installation remains pinned to platform 0.4.0. The platform and CLI package use independent version numbers.
+From a source checkout, substitute `node packages/feronavi-cli/bin/feronavi.mjs` for `feronavi`. Alternatively, download `feronavi-cli-0.1.0.tgz` from the 0.4.1 release, verify its SHA256, and run `npm install -g /absolute/path/feronavi-cli-0.1.0.tgz`. Docker installation is pinned to platform 0.4.1. The platform and CLI package use independent version numbers.
 
 ## Connect and authenticate
 

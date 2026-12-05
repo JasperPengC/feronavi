@@ -96,9 +96,9 @@ Agent 可以创建工作项、调整指派与状态、维护文档、管理迭�
 
 ## CLI：在终端和脚本中使用项目能力
 
-**0.4.1 候选版新增独立 `feronavi-cli@0.1.0`。** 用 `feronavi` 查询项目和任务、检索文档、导出迭代汇总及读取发布核验结果。CLI 通过现有 Code Mode v1 接入，协议兼容平台 0.4.0；项目白名单令牌需要 0.4.1 的身份复核修复，见 [兼容性说明](CLI.md)。创建和更新任务先生成计划，展示完整内容并由终端用户确认后提交。
+**0.4.1 新增独立 `feronavi-cli@0.1.0`。** 用 `feronavi` 查询项目和任务、检索文档、导出迭代汇总及读取发布核验结果。CLI 通过现有 Code Mode v1 接入，协议兼容平台 0.4.0；项目白名单令牌需要 0.4.1 的身份复核修复，见 [兼容性说明](CLI.md)。创建和更新任务先生成计划，展示完整内容并由终端用户确认后提交。
 
-`--json` 提供结构化结果，退出码区分参数、认证、网络和未完成状态，便于接入脚本。CLI 当前为本地候选产物，公开 npm 安装须等待正式发布。
+`--json` 提供结构化结果，退出码区分参数、认证、网络和未完成状态，便于接入脚本。安装 CLI：`npm install -g feronavi-cli@0.1.0`（Node.js 20 或更高版本）。
 
 [**CLI 安装、命令与三条工作流程 →**](CLI.md) · [**独立包说明 →**](packages/feronavi-cli/README.md)
 
@@ -205,13 +205,13 @@ OpenAPI 描述覆盖 RAG 公共 API。检索与引用遵循当前身份、令牌
 
 ## 开始使用
 
-以下 Docker 安装说明对应已正式发布的 **0.4.0**，命令固定安装该版本。0.4.1 CLI 候选版见 [CLI 指南](CLI.md)。正式镜像、源码包及配套 MCP 桥接包以[版本发布页](https://github.com/JasperPengC/feronavi/releases/tag/v0.4.0)提供的产物为准。
+以下 Docker 安装说明固定安装 **0.4.1**。独立命令行客户端见 [CLI 指南](CLI.md)。正式镜像、源码包及配套 CLI、MCP 桥接包以[版本发布页](https://github.com/JasperPengC/feronavi/releases/tag/v0.4.1)提供的产物为准。
 
 准备好 Docker Compose，下载编排文件即可启动一个新实例，无需安装 Node.js 或编译源码：
 
 ```bash
 mkdir feronavi && cd feronavi
-curl -fL https://raw.githubusercontent.com/JasperPengC/feronavi/v0.4.0/compose.yaml -o compose.yaml
+curl -fL https://raw.githubusercontent.com/JasperPengC/feronavi/v0.4.1/compose.yaml -o compose.yaml
 
 # 首次安装：生成本地数据库密码
 (umask 077; test -e .env || echo "DB_PASSWORD=$(openssl rand -hex 24)" > .env)
@@ -223,9 +223,9 @@ docker compose ps
 
 启动后打开 [http://127.0.0.1:3000/setup](http://127.0.0.1:3000/setup)，按向导创建组织和管理员。
 
-0.4.1 候选版的邮件密码找回同时要求邮件配置和管理员保存的公开 MCP 地址（`mcp.publicUrl`）。请在 MCP 接入设置中保存反向代理后的完整地址；找回邮件使用该地址的 origin，不采用请求的 Host 或转发头。缺少有效公开地址时，登录页不提供邮件找回入口。更换 AI 模型服务地址时，也需要重新提供对应服务的 API Key。
+0.4.1 的邮件密码找回同时要求邮件配置和管理员保存的公开 MCP 地址（`mcp.publicUrl`）。请在 MCP 接入设置中保存反向代理后的完整地址；找回邮件使用该地址的 origin，不采用请求的 Host 或转发头。缺少有效公开地址时，登录页不提供邮件找回入口。更换 AI 模型服务地址时，也需要重新提供对应服务的 API Key。
 
-上述命令拉取应用 `ghcr.io/feronavi/feronavi-app:0.4.0` 与数据库 `ghcr.io/feronavi/feronavi-db:16-0.2.1`，缓存镜像为 `ghcr.io/feronavi/feronavi-cache:8-0.1.0`，在官方 Valkey 8 上安装系统安全更新；配套 MCP 桥接包为 `feronavi-mcp@0.2.0`。预构建镜像已验证 **Linux x86-64（amd64）**；其他架构尚未完成验收。0.4.0 升级、备份及回退见[升级说明](UPGRADING.md)，执行前请先确认目标产物已经正式发布。
+上述命令拉取应用 `ghcr.io/feronavi/feronavi-app:0.4.1` 与数据库 `ghcr.io/feronavi/feronavi-db:16-0.2.1`，缓存镜像为 `ghcr.io/feronavi/feronavi-cache:8-0.1.0`，在官方 Valkey 8 上安装系统安全更新；配套 MCP 桥接包为 `feronavi-mcp@0.2.0`。预构建镜像已验证 **Linux x86-64（amd64）**；其他架构尚未完成验收。0.4.1 升级、备份及回退见[升级说明](UPGRADING.md)，执行前请先确认目标产物已经正式发布。
 
 给团队开放访问前，请按[生产部署指南](https://feronavi.com/zh/docs/deployment/)配置 HTTPS 反向代理；升级已有实例前，请按[备份与升级指南](https://feronavi.com/zh/docs/operations/)备份数据库和数据卷，并核对数据库镜像的迁移要求。远程服务器的首次访问和启动排查见[快速开始](https://feronavi.com/zh/docs/quick-start/)。
 
