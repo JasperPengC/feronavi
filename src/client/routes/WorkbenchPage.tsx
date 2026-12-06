@@ -18,7 +18,8 @@ import { Checkbox } from "../components/Checkbox.tsx";
 import { toast } from "../components/ui/Toast.tsx";
 import { TextInput } from "../components/ui/TextInput.tsx";
 import { apiGet } from "../lib/api.ts";
-import { useCan } from "../lib/actor.ts";
+import { useActor, useCan } from "../lib/actor.ts";
+import { FirstRunGuide } from "../components/onboarding/FirstRunGuide.tsx";
 import { relativeTime } from "../lib/time.ts";
 import { Panel } from "../components/ui/Panel.tsx";
 import { Icon } from "../components/Icon.tsx";
@@ -34,6 +35,7 @@ function localDateKey(date = new Date()) {
 
 export function WorkbenchPage() {
   useLocale();   // 订阅语言，切换即时生效
+  const actor = useActor();
   const canCreateProject = useCan("project:create");
   const qc = useQueryClient();
   const [newTitle, setNewTitle] = useState("");
@@ -46,7 +48,7 @@ export function WorkbenchPage() {
   const projectsQ = useQuery({
     queryKey: queryKeys.projects(),
     queryFn: () => apiGet<{ items: { id: string; key: string; name: string; description: string | null;
-      status: { name: string } | null; workItemCount: number; updatedAt: string | null }[] }>("/api/v1/projects"),
+      status: { name: string } | null; workItemCount: number; updatedAt: string | null }[]; total: number }>("/api/v1/projects"),
   });
 
   const firstProjectId = projectsQ.data?.items?.[0]?.id;
@@ -104,6 +106,8 @@ export function WorkbenchPage() {
   return (
     <div className="page workbench-page">
       <PageHead title={tr("workbench.title")} sub={new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric", weekday: "long" })} />
+      <FirstRunGuide accountId={actor.memberId} projects={projectsQ.data?.items ?? []} total={projectsQ.data?.total} loaded={projectsQ.isSuccess}
+        failed={projectsQ.isError} canCreate={canCreateProject} />
       {isError && <StateBlock kind="error" title={tr("common.loadFailedShort")} description={loadError instanceof ApiError ? loadError.message : undefined}
         action={() => void refetch()} actionLabel={tr("common.reload")} />}
 

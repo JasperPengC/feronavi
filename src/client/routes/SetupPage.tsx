@@ -338,6 +338,7 @@ export function SetupPage() {
 
               {step === 4 && (
                 <div>
+                  <p className="muted">{tr("su.startHint")}</p>
                   <div className="setup-db-choice" role="radiogroup" aria-label={tr("su.orgKindTitle")}>
                     <button type="button" role="radio" aria-checked={org.kind === "COMPANY"}
                       className={`setup-db-choice-card${org.kind === "COMPANY" ? " is-active" : ""}`}

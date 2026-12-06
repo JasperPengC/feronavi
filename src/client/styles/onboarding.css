@@ -1,0 +1,37 @@
+.template-creation-result {
+  margin-block: 16px;
+  overflow-wrap: anywhere;
+}
+.template-creation-result h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.template-result-list {
+  display: grid;
+  gap: 8px;
+  margin-block: 12px;
+  padding-inline-start: 20px;
+}
+.template-result-list li span {
+  display: block;
+}
+.template-creation-unknown {
+  display: grid;
+  gap: 8px;
+  margin-block-end: 16px;
+  overflow-wrap: anywhere;
+}
+.template-creation-unknown p {
+  margin: 0;
+}
+.first-run-guide { margin-block: var(--space-4); overflow-wrap: anywhere; }
+.first-run-mode { width: fit-content; }
+.first-run-tasks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--space-4); padding-inline-start: 20px; }
+.first-run-tasks li { padding-inline: var(--space-2); }
+.first-run-tasks li > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-2); }
+.first-run-tasks p, .first-run-optional { font-size: var(--text-sm); }
+.guide-state { color: var(--text-muted); font-size: var(--text-xs); }
+.guide-state[data-state="done"] { color: var(--success); }
+.first-run-project { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
+.first-run-project .ui-select { min-width: min(100%, 240px); }
+.first-run-reopen { margin-block-end: var(--space-3); }

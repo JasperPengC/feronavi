@@ -9,11 +9,11 @@ import { TableScroll } from "../components/ui/TableScroll.tsx";
  */
 import { queryKeys } from "../lib/query-keys.ts";
 import { t, useLocale } from "../i18n/index.ts";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiGet, apiPost, ApiError } from "../lib/api.ts";
-import { useCan } from "../lib/actor.ts";
+import { useActor, useCan } from "../lib/actor.ts";
 import { relativeTime } from "../lib/time.ts";
 import { Select } from "../components/Select.tsx";
 import { apiPatch } from "../lib/api.ts";
@@ -27,6 +27,8 @@ import { LoadingBlock, StateBlock } from "../components/ui/StateBlock.tsx";
 import { ProjectMembersDrawer } from "../components/ProjectMembersDrawer.tsx";
 import { TextArea } from "../components/ui/TextArea.tsx";
 import { TextInput } from "../components/ui/TextInput.tsx";
+import { TemplateCreationResult, type TemplateCreation } from "../components/onboarding/TemplateCreationResult.tsx";
+import { FirstRunGuide } from "../components/onboarding/FirstRunGuide.tsx";
 
 interface ProjectItem {
   id: string; key: string; name: string; description: string | null;
@@ -60,7 +62,13 @@ function projectMarkClass(color: string | undefined): string {
 }
 
 export function ProjectListPage() {
+  const actor = useActor();
+  return <ProjectListWorkspace key={actor.memberId} />;
+}
+
+function ProjectListWorkspace() {
   useLocale();   // 订阅语言，切换即时生效
+  const actor = useActor();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const canCreate = useCan("project:create");
@@ -70,6 +78,9 @@ export function ProjectListPage() {
   const [form, setForm] = useState({ key: "", name: "", description: "", departmentId: "" });
   const [error, setError] = useState<string | null>(null);
   const [templateId, setTemplateId] = useState("");
+  const [creationResult, setCreationResult] = useState<TemplateCreation | null>(null);
+  const [unknownCreation, setUnknownCreation] = useState<{ key: string; projectId: string | null; checked: boolean } | null>(null);
+  const createLock = useRef(false);
   const departments = useQuery({
     queryKey: ["departments"],
     queryFn: () => apiGet<{ departments: { id: string; name: string }[] }>("/api/v1/departments").then((r) => r.departments),
@@ -83,13 +94,13 @@ export function ProjectListPage() {
     retry: false,
   });
 
-  const { data, isLoading, isError, error: loadError, refetch } = useQuery({
+  const { data, isLoading, isFetching, isError, error: loadError, refetch } = useQuery({
     queryKey: queryKeys.projects(),
     queryFn: () => apiGet<{ items: ProjectItem[]; total: number }>("/api/v1/projects"),
   });
   const create = useMutation({
     mutationFn: () => templateId
-      ? apiPost<{ project: { id: string }; applied: { milestones: number; iterations: number; workItems: number } }>(
+      ? apiPost<TemplateCreation>(
         "/api/v1/projects/from-template", {
           key: form.key.toUpperCase(), name: form.name, description: form.description || null, templateId,
         })
@@ -103,13 +114,31 @@ export function ProjectListPage() {
       setTemplateId("");
       setError(null);
       if (result && typeof result === "object" && "applied" in result) {
-        const a = (result as { applied: { milestones: number; iterations: number; workItems: number } }).applied;
-        toast.success(t("projects.templateApplied", { m: String(a.milestones), i: String(a.iterations), w: String(a.workItems) }));
+        const templateResult = result as TemplateCreation;
+        setCreationResult({ ...templateResult, failures: templateResult.failures ?? [] });
       }
+      setUnknownCreation(null);
       await qc.invalidateQueries({ queryKey: queryKeys.projects() });
     },
-    onError: (e) => setError(e instanceof ApiError ? e.message : t("projects.createFailed")),
+    onError: (e) => {
+      if (!(e instanceof ApiError) || e.status >= 500 || e.status === 408) {
+        setUnknownCreation({ key: form.key.toUpperCase(), projectId: null, checked: false });
+        setError(null);
+      } else setError(e.message);
+    },
+    onSettled: () => { createLock.current = false; },
   });
+  const currentUnknown = unknownCreation?.key === form.key.toUpperCase() ? unknownCreation : null;
+  async function checkUnknownCreation() {
+    const key = currentUnknown?.key;
+    if (!key) return;
+    const reply = await refetch();
+    if (reply.error) { setError(reply.error instanceof ApiError ? reply.error.message : t("common.loadFailedShort")); return; }
+    const found = reply.data?.items.find(project => project.key === key);
+    setUnknownCreation(previous => previous?.key === key ? {
+      key, projectId: found?.id ?? null, checked: true,
+    } : previous);
+  }
 
   const draft = useSettingsDraft(open, { form, templateId }, create.isPending);
   const requestClose = () => void draft.leave(() => {
@@ -148,6 +177,8 @@ export function ProjectListPage() {
           <Button variant="primary" onClick={() => setOpen(true)}><Icon name="plus" size={14} />{t("projects.new")}</Button>
         )}
       />
+      <FirstRunGuide accountId={actor.memberId} projects={items} total={data?.total} loaded={!!data} failed={isError}
+        canCreate={canCreate} onCreate={() => setOpen(true)} />
       {isLoading && <LoadingBlock />}
       {isError && <StateBlock kind="error" title={t("common.loadFailedShort")} description={loadError instanceof ApiError ? loadError.message : undefined}
         action={() => void refetch()} actionLabel={t("common.reload")} />}
@@ -260,12 +291,24 @@ export function ProjectListPage() {
       )}
 
       {draft.guard}
+      {creationResult && <TemplateCreationResult result={creationResult} onClose={() => setCreationResult(null)} />}
       <Modal open={open} title={t("projects.new")} onClose={requestClose}
         footer={<div className="task-form-actions">
           <Button variant="ghost" onClick={requestClose} disabled={create.isPending}>{t("pl.cancel")}</Button>
-          <Button variant="primary" loading={create.isPending} disabled={!keyOk || !form.name.trim() || create.isPending} onClick={() => { if (!create.isPending) { setError(null); create.mutate(); } }}>{t("projects.create")}</Button>
+          <Button variant="primary" loading={create.isPending} disabled={!keyOk || !form.name.trim() || create.isPending || !!currentUnknown}
+            onClick={() => { if (!createLock.current && !currentUnknown) { createLock.current = true; setError(null); create.mutate(); } }}>{t("projects.create")}</Button>
         </div>}>
         {error && <div className="alert alert-error" role="alert">{error}</div>}
+        {currentUnknown && <section className="template-creation-unknown" aria-label={t("projects.createUnknown")}>
+          <strong>{t("projects.createUnknown")}</strong>
+          <p role="status">{t(currentUnknown.checked
+            ? currentUnknown.projectId ? "projects.createFoundProject" : "projects.createStillUnknown"
+            : "projects.createUnknownHelp")}</p>
+          <Button size="sm" loading={isFetching} disabled={isFetching} onClick={() => void checkUnknownCreation()}>{t("projects.checkCreation")}</Button>
+          {currentUnknown.projectId && <Link to="/projects/$projectId" params={{ projectId: currentUnknown.projectId }}>
+            {t("projects.openProjectToCheck")}
+          </Link>}
+        </section>}
         <fieldset disabled={create.isPending} className="settings-form-fields" style={{ display: "grid", gap: 16 }}>
         <Select label={t("projects.template")} ariaLabel={t("projects.template")} value={templateId}
           onChange={setTemplateId}

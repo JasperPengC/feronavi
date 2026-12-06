@@ -18,6 +18,7 @@ import * as projectService from "./project.service.ts";
 import * as planningService from "./planning.service.ts";
 import * as wiService from "./work-item.service.ts";
 import { publishWorkspaceInvalidation } from "./workspace-events.service.ts";
+import { builtinProjectTemplates, getBuiltinProjectTemplate } from "./builtin-project-templates.ts";
 
 function ctxOf(actor: Actor): PermissionContext {
   return { memberProjectIds: new Set(), memberTeamIds: new Set(), memberId: actor.memberId };
@@ -46,12 +47,19 @@ export const templatePayloadSchema = z.object({
 
 export async function listTemplates(actor: Actor) {
   assertCan(actor, "project:create");
-  return db.select().from(projectTemplate).orderBy(asc(projectTemplate.createdAt));
+  const stored = await db.select().from(projectTemplate).orderBy(asc(projectTemplate.createdAt));
+  if (stored.some(row => getBuiltinProjectTemplate(row.id))) {
+    throw new DomainError("CONFLICT", "内置示例模板 ID 与已有模板冲突，请先检查已有数据", null);
+  }
+  return [...structuredClone(builtinProjectTemplates), ...stored];
 }
 
 export async function getTemplate(actor: Actor, id: string) {
   assertCan(actor, "project:create");
   const row = (await db.select().from(projectTemplate).where(eq(projectTemplate.id, id)).limit(1))[0];
+  const builtin = getBuiltinProjectTemplate(id);
+  if (row && builtin) throw new DomainError("CONFLICT", "内置示例模板 ID 与已有模板冲突，请先检查已有数据", null);
+  if (builtin) return builtin;
   if (!row) throw forbidden();
   return row;
 }
@@ -69,6 +77,7 @@ export async function createTemplate(actor: Actor, input: { name: string; payloa
 
 export async function updateTemplate(actor: Actor, id: string, patch: { name?: string; payload?: unknown }) {
   assertCan(actor, "project:update");
+  if (getBuiltinProjectTemplate(id)) throw new DomainError("FORBIDDEN", "内置示例模板只读", null);
   const row = (await db.select().from(projectTemplate).where(eq(projectTemplate.id, id)).limit(1))[0];
   if (!row) throw forbidden();
   if (row.isBuiltin) throw new DomainError("FORBIDDEN", "内置模板只读（改模板等于改所有未来项目的底版）", null);
@@ -88,6 +97,7 @@ export async function updateTemplate(actor: Actor, id: string, patch: { name?: s
 
 export async function deleteTemplate(actor: Actor, id: string): Promise<void> {
   assertCan(actor, "project:update");
+  if (getBuiltinProjectTemplate(id)) throw new DomainError("FORBIDDEN", "内置示例模板不可删除", null);
   const row = (await db.select().from(projectTemplate).where(eq(projectTemplate.id, id)).limit(1))[0];
   if (!row) throw forbidden();
   if (row.isBuiltin) throw new DomainError("FORBIDDEN", "内置模板不可删除", null);
@@ -102,8 +112,7 @@ export async function createProjectFromTemplate(actor: Actor, input: {
   assertCan(actor, "project:create");
   let payload: z.infer<typeof templatePayloadSchema> = {};
   if (input.templateId) {
-    const tpl = (await db.select().from(projectTemplate).where(eq(projectTemplate.id, input.templateId)).limit(1))[0];
-    if (!tpl) throw forbidden();
+    const tpl = await getTemplate(actor, input.templateId);
     payload = tpl.payload as z.infer<typeof templatePayloadSchema>;
   }
   const project = await projectService.createProject(actor, {
