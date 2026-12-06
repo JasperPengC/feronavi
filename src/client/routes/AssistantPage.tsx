@@ -9,6 +9,8 @@ import { AssistantArtifacts, type AssistantArtifactSelection } from "../componen
 import { AssistantMessage } from "../components/assistant/AssistantMessage.tsx";
 import { ConversationList } from "../components/assistant/ConversationList.tsx";
 import { useRagConversation } from "../components/assistant/useRagConversation.ts";
+import { JourneyCards } from "../components/onboarding/JourneyCards.tsx";
+import { journeyPrompt } from "../lib/journey-prompts.ts";
 import { useActor } from "../lib/actor.ts";
 import { apiGet, ApiError } from "../lib/api.ts";
 import { t, useLocale } from "../i18n/index.ts";
@@ -122,7 +124,10 @@ function AssistantWorkspace({ accountId }: { accountId: string }) {
         <div className="assistant-conversation" role="log" aria-label={t("assistant.conversation")} aria-live="polite" aria-busy={!!pending} tabIndex={0}>
           <div className="assistant-reading-column">
             {chat.detail.hasNextPage && <Button variant="ghost" size="sm" loading={chat.detail.isFetchingNextPage} onClick={() => void chat.detail.fetchNextPage()}>{t("assistant.earlier")}</Button>}
-            {empty && !conversationId && <div className="assistant-empty"><h2>{t("assistant.emptyTitle")}</h2><p>{t("assistant.emptyBody")}</p></div>}
+            {empty && !conversationId && <div className="assistant-empty"><h2>{t("assistant.emptyTitle")}</h2><p>{t("assistant.emptyBody")}</p>
+              <JourneyCards disabled={!canSend || !!pending} onChoose={key=>{chat.setDraft(journeyPrompt(key));input.current?.focus({preventScroll:true});}} />
+              <p className="muted">{t("journey.draftHint")}</p>
+            </div>}
             {messages.map((message, index) => <section className="assistant-turn" key={message.id} ref={index === messages.length - 1 ? latestTurn : undefined}>
               <AssistantMessage message={message} stream={chat.streamFor(message.requestId)} projects={items} accountId={accountId} canAct={canSend && !pending} onDecide={(actionId, decision) => chat.decide(message.requestId, actionId, decision)} onRefresh={() => chat.refreshExecution(message.requestId)} canRetry={!pending && canSend} onRetry={() => void chat.submit(message.question, canSend, message.references)} />
             </section>)}

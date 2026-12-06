@@ -73,6 +73,18 @@ function envelope(result: Awaited<ReturnType<Client["callTool"]>>) {
 }
 
 describe("MCP 服务端执行声明的输入契约", () => {
+  it("导入预演输出承认真实指纹，预演与确认可携带期望指纹且兼容旧输入",()=>{
+    const validator=new AjvJsonSchemaValidator();
+    const preview=AGENT_TOOLS.find(tool=>tool.name==="import.dryRun")!;
+    const fingerprint="a".repeat(64);
+    expect(validator.getValidator(preview.outputSchema!)({totalRows:1,willCreate:1,willSkip:0,failed:0,errorReport:[],fingerprint}).valid).toBe(true);
+    for(const name of ["import.dryRun","import.confirm"]){
+      const tool=AGENT_TOOLS.find(tool=>tool.name===name)!;
+      expect(validator.getValidator(tool.inputSchema)({projectId:projectA,batchId:projectA,userConfirmed:true}).valid).toBe(true);
+      expect(validator.getValidator(tool.inputSchema)({projectId:projectA,batchId:projectA,userConfirmed:true,expectedFingerprint:fingerprint}).valid).toBe(true);
+      expect(validator.getValidator(tool.inputSchema)({projectId:projectA,batchId:projectA,userConfirmed:true,expectedFingerprint:"not-a-hash"}).valid).toBe(false);
+    }
+  });
   it("工具目录声明结构化输出和安全操作提示", async () => {
     const client = await connect();
     const listed = await client.listTools();

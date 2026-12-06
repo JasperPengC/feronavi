@@ -25,16 +25,17 @@ type Common = {
 
 /** 站内跳转：TanStack Link（渲染真正的 <a>） */
 export function LinkButton({
-  to, params, variant = "secondary", size = "md", iconOnly = false, className = "", children, ...rest
+  to, params, search, variant = "secondary", size = "md", iconOnly = false, className = "", children, ...rest
 }: Common & {
   to: string;
   params?: Record<string, string>;
+  search?: Record<string, string | undefined>;
   title?: string;
   "aria-label"?: string;
   "aria-current"?: "page" | undefined;
 }) {
   return (
-    <Link to={to as never} params={params as never} className={buttonClasses(variant, size, iconOnly, className)} {...rest}>
+    <Link to={to as never} params={params as never} search={search as never} className={buttonClasses(variant, size, iconOnly, className)} {...rest}>
       {children}
     </Link>
   );

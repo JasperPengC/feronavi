@@ -73,8 +73,8 @@ export const OPERATIONS_TOOLS: ToolDef[] = [
   }),
   tool("import.suggestions", "获取字段映射建议；建议须经用户确认后用 setMapping 保存。", "read", { batchId: id }, (c, a) => imports.suggestForBatch(c.actor, a.batchId)),
   tool("import.setMapping", "保存已确认的字段/枚举/成员映射；随后 dryRun 再 confirm。", "write", { batchId: id, fieldMap: z.record(z.string(), z.string()), valueMaps: z.record(z.string(), z.record(z.string(), z.string())).optional(), userMap: z.record(z.string(), id).optional(), externalIdColumn: z.string().nullable().optional(), defaultType: types.optional() }, (c, { batchId, ...a }) => imports.setMapping(c.actor, batchId, a)),
-  tool("import.dryRun", "试运行批次并保存逐行校验报告，不创建工作项。", "write", { batchId: id }, (c, a) => imports.dryRun(c.actor, a.batchId)),
-  tool("import.confirm", "执行已映射且预演通过的导入；必须用户确认。完成后 get/list 复读。", "write", { batchId: id, retryFailedOnly: z.boolean().optional() }, (c, a) => imports.confirm(c.actor, a.batchId, { retryFailedOnly: a.retryFailedOnly }), destructive),
+  tool("import.dryRun", "试运行批次并保存逐行校验报告，不创建工作项。", "write", { batchId: id, expectedFingerprint: z.string().regex(/^[a-f0-9]{64}$/u).optional() }, (c, a) => imports.dryRun(c.actor, a.batchId, { expectedFingerprint: a.expectedFingerprint })),
+  tool("import.confirm", "执行已映射且预演通过的导入；必须用户确认。完成后 get/list 复读。", "write", { batchId: id, retryFailedOnly: z.boolean().optional(), expectedFingerprint: z.string().regex(/^[a-f0-9]{64}$/u).optional() }, (c, a) => imports.confirm(c.actor, a.batchId, { retryFailedOnly: a.retryFailedOnly, expectedFingerprint: a.expectedFingerprint }), destructive),
   tool("import.rollback", "回滚本批次导入项；已修改的记录按服务策略保留，需确认并复读报告。", "write", { batchId: id }, (c, a) => imports.rollback(c.actor, a.batchId), destructive),
 
   tool("workbench.get", "读取本人工作台；聚合跨项目，需未限制项目令牌。", "read", {}, (c) => workbench.workbench(c.actor), personal),

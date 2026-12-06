@@ -16,6 +16,7 @@ const project = { projectId: uuid };
 const pageRef = { ...project, pageId: uuid };
 const batchRef = { ...project, batchId: uuid };
 const confirmed = { userConfirmed: z.boolean().describe("用户已明确确认本次业务写入") };
+const expectedFingerprint = { expectedFingerprint: z.string().regex(/^[a-f0-9]{64}$/u).optional() };
 const record = z.record(z.string(), z.unknown());
 const entity = z.object({ id: uuid }).passthrough();
 const schema = (value: z.ZodType) => z.toJSONSchema(value, { target: "draft-7" }) as NonNullable<ToolDef["outputSchema"]>;
@@ -92,8 +93,8 @@ export const CONTENT_TOOLS: ToolDef[] = [
     await imports.setMapping(ctx.actor, String(batchId), mapping as unknown as imports.MappingInput);
     return imports.getBatch(ctx.actor, String(batchId));
   })),
-  tool("import.dryRun", "write", "试运行已确认映射，更新预览状态并返回将创建、跳过、失败数量，不写工作项。", z.object({ ...batchRef, ...confirmed }).strict(), z.object({ totalRows: z.number(), willCreate: z.number(), willSkip: z.number(), failed: z.number(), errorReport: z.array(record) }), write(async (ctx, args) => { await batchFor(ctx, args); return imports.dryRun(ctx.actor, String(args.batchId)); })),
-  ...(["confirm", "retryFailed"] as const).map(action => tool(`import.${action}`, "write", action === "confirm" ? "用户确认预览后执行导入；同项目外部ID去重。完成后读取批次与工作项核对。" : "仅重试批次中的失败行，已成功工作项不重复创建。", z.object({ ...batchRef, ...confirmed }).strict(), importResult, write(async (ctx, args) => { await batchFor(ctx, args); return imports.confirm(ctx.actor, String(args.batchId), { retryFailedOnly: action === "retryFailed" }); }))),
+  tool("import.dryRun", "write", "试运行已确认映射，返回预演指纹和将创建、跳过、失败数量，不写工作项；可传expectedFingerprint拒绝变化输入。", z.object({ ...batchRef, ...confirmed, ...expectedFingerprint }).strict(), z.object({ fingerprint: z.string().regex(/^[a-f0-9]{64}$/u).optional(), totalRows: z.number(), willCreate: z.number(), willSkip: z.number(), failed: z.number(), errorReport: z.array(record) }), write(async (ctx, args) => { await batchFor(ctx, args); return imports.dryRun(ctx.actor, String(args.batchId), { expectedFingerprint: args.expectedFingerprint as string|undefined }); })),
+  ...(["confirm", "retryFailed"] as const).map(action => tool(`import.${action}`, "write", action === "confirm" ? "用户确认预览后执行导入；可传预演expectedFingerprint拒绝变化输入，同项目外部ID去重。完成后读取批次与工作项核对。" : "仅重试批次中的失败行，已成功工作项不重复创建。", z.object({ ...batchRef, ...confirmed, ...expectedFingerprint }).strict(), importResult, write(async (ctx, args) => { await batchFor(ctx, args); return imports.confirm(ctx.actor, String(args.batchId), { retryFailedOnly: action === "retryFailed", expectedFingerprint: args.expectedFingerprint as string|undefined }); }))),
   tool("import.rollback", "write", "确认后回滚该批次创建的工作项，保留历史映射，重复回滚幂等。", z.object({ ...batchRef, ...confirmed }).strict(), z.object({ ok: z.boolean(), alreadyRolledBack: z.boolean(), removed: z.number(), retainedModified: z.number(), retainedUnknown: z.number(), skippedDeleted: z.number() }), write(async (ctx, args) => { await batchFor(ctx, args); return imports.rollback(ctx.actor, String(args.batchId)); })),
   tool("export.workItems", "read", "按当前项目和筛选导出工作项 CSV，返回UTF-8 BOM文件的base64和准确行数。", z.object({ ...project, q: z.string().max(300).optional(), type: z.string().max(30).optional(), priority: z.string().max(20).optional(), severity: z.string().max(20).optional(), statusCategory: z.string().max(30).optional(), assigneeId: uuid.optional(), milestoneId: uuid.optional() }).strict(), fileOutput.extend({ count: z.number() }), async (ctx, args) => {
     const { projectId, ...filters } = args; const result = await exportWorkItemsCsv(ctx.actor, String(projectId), filters);

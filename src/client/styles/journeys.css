@@ -1,0 +1,9 @@
+.journey-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 24px; text-align: left; }
+.journey-card { display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; text-align: inherit; cursor: pointer; }
+.journey-card strong { font-size: 14px; }
+.journey-card span { color: var(--text-muted); font-size: 13px; line-height: 1.6; }
+.journey-card:hover:not(:disabled) { border-color: var(--primary); }
+.journey-card:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.journey-card:disabled { opacity: .55; cursor: default; }
+.assistant-page.is-empty:has(.journey-cards) .assistant-conversation { flex: 1 1 0; padding-top: clamp(16px, calc((100dvh - 760px) / 2), 64px); }
+@media (max-width: 760px) { .journey-cards { grid-template-columns: 1fr; gap: 8px; margin-top: 16px; } .journey-card { padding: 12px; } }

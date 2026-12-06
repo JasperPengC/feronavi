@@ -97,6 +97,7 @@ export function ProjectOverviewPage() {
         sub={project ? <span className="po-header-meta"><span>{project.key}</span>{project.status && <span>{project.status.name}</span>}</span> : undefined}
         actions={
           <div className="project-overview-actions">
+            <LinkButton variant="ghost" to="/assistant" search={{project:projectId}}>{t("nav.assistant")}</LinkButton>
             <LinkButton variant="ghost" to="/projects/$projectId/testing" params={{ projectId }}>{t("nav.testing")}</LinkButton>
             <Button variant="ghost" onClick={() => setProductsOpen(true)}>{t("product.title")}</Button>
             {canManage && <Button variant="ghost" onClick={() => setSettingsOpen(true)}>{t("po.settings")}</Button>}

@@ -85,6 +85,7 @@ function AccountGuide({ accountId, projects, total, loaded, failed, canCreate, o
       <Select ariaLabel={t("onboarding.selectProject")} label={t("onboarding.selectProject")} value={selected?.id ?? ""} onChange={setSelectedId}
         options={[{ value: "", label: t("onboarding.selectProjectHint") }, ...projects.map(project => ({ value: project.id, label: `${project.key} · ${project.name}` }))]} />
       {selected && <Link to="/projects/$projectId/import" params={{ projectId: selected.id }}>{t("onboarding.import")}</Link>}
+      {selected && <Link to="/assistant" search={{project:selected.id}}>{t("nav.assistant")}</Link>}
     </div>}
     <p className="muted first-run-optional">{t("onboarding.optional")}</p>
   </Panel>;

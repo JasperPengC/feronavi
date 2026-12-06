@@ -7,6 +7,7 @@ import { ActorContext, type Actor } from "../src/client/lib/actor.ts";
 import { setLocale } from "../src/client/i18n/index.ts";
 import type { RagChatResult } from "../src/shared/rag.ts";
 import type { RagConversation, RagConversationDetail, RagMessage } from "../src/shared/rag-conversations.ts";
+import { journeyPrompt, type JourneyKey } from "../src/client/lib/journey-prompts.ts";
 
 const A = "11111111-1111-4111-8111-111111111111", B = "22222222-2222-4222-8222-222222222222";
 const result: RagChatResult = { ok: true, answer: "发布前先完成**回归测试**。", mode: "vector", citations: [{ pageId: "page-a", projectId: A, projectName: "研发项目", title: "发布手册", headingPath: "发布 / 检查", snippet: "回归测试通过后方可发布。" }], scope: { projectIds: [A, B], projectCount: 2 } };
@@ -133,6 +134,22 @@ async function show(path = "/assistant", waitForScope = true, permissions: strin
   return router;
 }
 function textbox() { return screen.getByRole("textbox", { name: "你的问题" }) as HTMLTextAreaElement; }
+it.each([["personal","推进个人任务"],["team","完成团队交接"],["knowledge","查证项目知识"]] as [JourneyKey,string][])("路线%s只填写草稿，保留项目和Tools且不发送",async(key,label)=>{
+  const router=await show(`/assistant?project=${A}`);
+  const fetchSpy=vi.spyOn(globalThis,"fetch");fetchSpy.mockClear();
+  fireEvent.click(screen.getByRole("button",{name:label}));
+  expect(textbox().value).toBe(journeyPrompt(key));expect(document.activeElement).toBe(textbox());
+  expect(router.state.location.search).toMatchObject({project:A});expect(screen.getByRole("button",{name:"工具模式"}).textContent).toContain("普通工具");
+  expect(calls).toHaveLength(0);expect(records.size).toBe(0);expect(decisions).toHaveLength(0);expect(fetchSpy).not.toHaveBeenCalled();
+});
+it("选择路线保留用户已选Code模式，不绕过现有发送和确认",async()=>{
+  await show(`/assistant?project=${A}`);
+  fireEvent.click(screen.getByRole("button",{name:"工具模式"}));fireEvent.click(await screen.findByRole("option",{name:"Code Mode"}));
+  await waitFor(()=>expect(screen.getByRole("button",{name:"工具模式"}).textContent).toContain("Code Mode"));
+  fireEvent.click(screen.getByRole("button",{name:"推进个人任务"}));
+  expect(textbox().value).toBe(journeyPrompt("personal"));expect(calls).toHaveLength(0);expect(decisions).toHaveLength(0);
+  expect(screen.getByRole("button",{name:"工具模式"}).textContent).toContain("Code Mode");
+});
 function send(question: string) { fireEvent.change(textbox(), { target: { value: question } }); fireEvent.click(screen.getByRole("button", { name: "发送问题" })); }
 async function completed() { await screen.findByText("回归测试", { selector: "strong" }); await waitFor(() => expect(textbox().readOnly).toBe(false)); }
 async function selectScope(name: string) { fireEvent.click(screen.getByRole("button", { name: "资料范围" })); fireEvent.click(await screen.findByRole("option", { name })); }
