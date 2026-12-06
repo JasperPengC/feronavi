@@ -69,7 +69,8 @@ try {
 
   // ② 列表 / 详情 / 更新 / 非法 payload
   const H = await login(ADMIN);
-  ok("GET 列表包含模板", (await (await fetch(`${BASE}/api/v1/project-templates`, { headers: { cookie: H.cookie } })).json() as { templates: unknown[] }).templates.length === 1);
+  const listed = (await (await fetch(`${BASE}/api/v1/project-templates`, { headers: { cookie: H.cookie } })).json() as { templates: { id: string }[] }).templates;
+  ok("GET 列表包含自建模板且不重复", listed.filter(template => template.id === created!.id).length === 1);
   ok("GET 详情可读", (await fetch(`${BASE}/api/v1/project-templates/${created!.id}`, { headers: { cookie: H.cookie } })).status === 200);
   const patched = await tplService.updateTemplate(admin, created!.id, { name: "标准交付模板（改）" });
   ok("更新模板名称", patched!.name === "标准交付模板（改）");
@@ -118,7 +119,8 @@ try {
 
   // ⑥ 删除自建模板
   await tplService.deleteTemplate(admin, created!.id);
-  ok("删除自建模板成功", (await tplService.listTemplates(admin)).length === 1);
+  const remaining = await tplService.listTemplates(admin);
+  ok("删除自建模板成功并保留内置模板", !remaining.some(template => template.id === created!.id) && remaining.some(template => template.id === builtin!.id));
 } finally {
   await app.close();
   await db.delete(workItem).where(eq(workItem.projectId, projectId || "00000000-0000-0000-0000-000000000000"));

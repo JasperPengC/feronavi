@@ -517,8 +517,12 @@ test("登录改密、项目工作项、缺陷、Wiki 与 CSV 导入持久化", a
     expect(preview.status()).toBe(200);
     expect(await preview.json()).toMatchObject({ willCreate: 1, failed: 0 });
     await checkImportLayout("confirmation");
+    const importButton = page.getByRole("button", { name: "导入 1 条工作项", exact: true });
+    await expect(importButton).toBeDisabled();
+    await page.getByRole("checkbox", { name: "我已了解本次导入的损失范围", exact: true }).check();
+    await expect(importButton).toBeEnabled();
     const confirmed = page.waitForResponse((response) => response.url().endsWith(`/api/v1/imports/${batch.batchId}/confirm`));
-    await page.getByRole("button", { name: "导入 1 条工作项", exact: true }).click();
+    await importButton.click();
     const confirmation = await confirmed;
     expect(confirmation.status()).toBe(200);
     expect(await confirmation.json()).toMatchObject({ created: 1, failed: 0 });
