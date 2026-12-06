@@ -223,6 +223,19 @@ docker compose ps
 
 Once the services are ready, open [http://127.0.0.1:3000/setup](http://127.0.0.1:3000/setup) to create your organization and administrator.
 
+The current source also provides a fixed-version guided installer. It requires Bash, Docker Engine and Compose; installation users do not need Node.js. From the source root, check first, then confirm installation into a new empty directory:
+
+```bash
+bash scripts/install.sh check --directory "$PWD/feronavi-install" --version 0.4.1 --compose-file compose.yaml
+bash scripts/install.sh install --directory "$PWD/feronavi-install" --version 0.4.1 --compose-file compose.yaml
+# Keep the configuration after failure and read this installation's limited diagnostics
+bash scripts/install.sh diagnose --directory "$PWD/feronavi-install"
+```
+
+The guided entry point accepts Linux amd64, binds to `127.0.0.1:3000` by default and accepts `--port` to change the port. It reports success only when app, worker, db and cache are all healthy. It does not install Docker, overwrite nonempty directories, upgrade existing instances or remove data volumes. A fixed-version installer archive contains the script, Compose, `manifest.json` and `SHA256SUMS`; verify the checksums before use and check the official release listing for availability. For an existing manual Compose installation, run `docker compose ps` with its original project name. See [UPGRADING.md](UPGRADING.md) for upgrades and recovery.
+
+The guided install has been exercised in a Linux amd64 container connected to Docker Engine. A fresh native Linux host has not completed separate acceptance. After extracting an installer archive, run `sha256sum -c SHA256SUMS`, then run `bash install.sh check` and `bash install.sh install` from that archive directory.
+
 In 0.4.1, email password recovery requires mail configuration and an administrator-saved public MCP URL (`mcp.publicUrl`). Save the full reverse-proxy URL in MCP settings. Recovery links use its origin, not request Host or forwarding headers; without a valid public URL, email recovery is unavailable. Changing an AI provider URL also requires supplying the corresponding API key again.
 
 These commands pull `ghcr.io/feronavi/feronavi-app:0.4.1` and `ghcr.io/feronavi/feronavi-db:16-0.2.1`. The cache image is `ghcr.io/feronavi/feronavi-cache:8-0.1.0`, based on official Valkey 8 with OS security updates. The companion MCP bridge is `feronavi-mcp@0.2.0`. Prebuilt images have been validated on **Linux x86-64 (amd64)**. Other architectures have not completed validation. See the [0.4.1 upgrade and recovery notes](UPGRADING.md), and confirm the target artifacts have been officially released before upgrading.

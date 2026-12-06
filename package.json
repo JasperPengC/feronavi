@@ -11,6 +11,10 @@
   "packageManager": "pnpm@10.34.2",
   "scripts": {
     "package:source": "node scripts/package-source.mjs",
+    "package:installer": "node scripts/package-installer.mjs",
+    "check:install": "bash scripts/install.sh check",
+    "test:install-script": "vitest run tests/install-script.test.ts tests/package-installer.test.ts tests/guided-install-runner.test.ts",
+    "test:guided-install": "node scripts/e2e-guided-install.mjs",
     "dev": "concurrently npm:dev:server npm:dev:client",
     "dev:server": "node --watch src/server/server.ts",
     "dev:client": "vite",

@@ -19,6 +19,10 @@ Code Mode 的新表和历史记录读取策略由迁移自动创建。已有会�
 
 ## 全新安装
 
+当前源码的 `scripts/install.sh` 提供 `check`、`install`、`diagnose` 三个入口，适用 Linux amd64 的全新或空目录，使用现有四服务 Compose；具体命令见中英 README。固定版本安装附件以正式发布页实际清单为准，解包后先运行 `sha256sum -c SHA256SUMS`。安装用户不需要 Node.js，脚本不自动安装 Docker，也不用于升级已有实例。失败后保留 `.env`、Compose 和有限诊断，不执行删除数据卷的清理。
+
+引导安装创建的目录可用 `bash scripts/install.sh diagnose --directory PATH` 重新读取对应项目状态。旧手工 Compose 实例继续使用原目录和原项目名执行 `docker compose ps`，不要让新的安装器猜测或重建项目。
+
 确认 0.4.1 正式发布后，从该版本下载 `compose.yaml`，生成 `.env` 中的 `DB_PASSWORD`，执行 `docker compose up -d --wait`。默认仅绑定本机 `127.0.0.1:3000`；远程服务器可以先使用 SSH 转发：
 
 ```bash
