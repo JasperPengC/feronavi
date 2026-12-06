@@ -233,6 +233,20 @@ try {
   ok("每个成功批次都有创建活动（≥4）", createdActs.length >= 4, String(createdActs.length));
 
   // ── 权限：dry-run 与 confirm 同权限 ──
+  // 0.5.0 C4：预演与确认必须共用真实日期/有限故事点校验。
+  const validationBatch = await importService.createBatch(admin, pid, {
+    filename: "calendar-points.csv", buffer: Buffer.from([
+      "标题,类型,截止日期,故事点",
+      "非法日期,TASK,2026-02-30,1", "无限故事点,TASK,2026-12-01,Infinity", "负故事点,TASK,2026-12-01,-1", "非法独立子任务,SUBTASK,2026-12-01,1", "合法闰年零点,TASK,2024-02-29,0",
+    ].join("\n")),
+  });
+  await importService.setMapping(admin, validationBatch.batch.id, { fieldMap: { 标题: "title", 类型: "type", 截止日期: "due_date", 故事点: "estimate_points" } });
+  const validationPreview = await importService.dryRun(admin, validationBatch.batch.id);
+  ok("C4 预演拒绝非法日期、无限数和负故事点", validationPreview.failed === 4 && validationPreview.willCreate === 1, JSON.stringify(validationPreview));
+  const validationResult = await importService.confirm(admin, validationBatch.batch.id);
+  ok("C4 确认与预演保持相同结果", validationResult.failed === 4 && validationResult.created === 1, JSON.stringify(validationResult));
+  const validRows = await sql`select due_date::text, estimate_points::text from work_item where project_id=${pid} and title='合法闰年零点'`;
+  ok("C4 真实回读闰日和零故事点", validRows.length === 1 && validRows[0]!.due_date === "2024-02-29" && Number(validRows[0]!.estimate_points) === 0);
   let dryDenied = false;
   try { await importService.dryRun(outsider, bid); } catch { dryDenied = true; }
   ok("I9 无 work_item:create 者试运行也被拒（同权限）", dryDenied);

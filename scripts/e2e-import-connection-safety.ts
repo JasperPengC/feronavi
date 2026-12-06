@@ -52,6 +52,32 @@ try {
     await db.update(importBatch).set({ rows: [{ 标题: "被替换的记录", 外部ID: `tampered-${sequence}` }] }).where(eq(importBatch.id, id));
     await assert.rejects(imports.confirm(actor, id), { code: "CONFLICT" });
   });
+  await check("其他客户端重新预演后，原客户端确认的指纹必须拒绝", async () => {
+    const id = await batch();
+    const original = await imports.dryRun(actor, id) as { fingerprint?: string };
+    assert.match(original.fingerprint ?? "", /^[a-f0-9]{64}$/u);
+    await imports.setMapping(actor, id, { fieldMap: { 标题: "title" }, defaultType: "DEFECT", externalIdColumn: "外部ID" });
+    await assert.rejects(imports.dryRun(actor, id, { expectedFingerprint: original.fingerprint } as Parameters<typeof imports.dryRun>[2]), { code: "CONFLICT" });
+    const changed = await imports.dryRun(actor, id) as { fingerprint?: string };
+    assert.notEqual(original.fingerprint, changed.fingerprint);
+    const before = (await records(project.id)).length;
+    await assert.rejects(imports.confirm(actor, id, { expectedFingerprint: original.fingerprint } as Parameters<typeof imports.confirm>[2]), { code: "CONFLICT" });
+    assert.equal((await records(project.id)).length, before);
+    assert.equal((await imports.confirm(actor, id, { expectedFingerprint: changed.fingerprint } as Parameters<typeof imports.confirm>[2])).created, 1);
+  });
+  await check("基础字段载荷限制和特殊人员原值在预演准确拒绝", async () => {
+    const value = await imports.createBatch(actor, project.id, { filename: "limits.csv", buffer: Buffer.from([
+      "标题,说明,人员,外部ID", `${"长".repeat(501)},,,long-title`, `描述过长,${"长".repeat(20001)},,long-description`,
+      "特殊人员一,,constructor,special-one", "特殊人员二,,__proto__,special-two", "特殊人员三,,toString,special-three",
+    ].join("\n")) });
+    await imports.setMapping(actor, value.batch.id, { fieldMap: { 标题: "title", 说明: "description", 人员: "assignee" }, externalIdColumn: "外部ID" });
+    const preview = await imports.dryRun(actor, value.batch.id);
+    assert.equal(preview.failed, 5); assert.equal(preview.willCreate, 0);
+    assert.equal(preview.errorReport.length, 5);
+    assert.match(preview.errorReport[0]!.reason ?? "", /title|标题/u);
+    assert.match(preview.errorReport[1]!.reason ?? "", /description|描述/u);
+    for (const row of preview.errorReport.slice(2)) assert.match(row.reason ?? "", /尚未.*确认/u);
+  });
   await check("有效预演可确认且重复确认不创建重复项", async () => {
     const id = await batch();
     await imports.dryRun(actor, id);
@@ -69,12 +95,16 @@ try {
     const rolled = await imports.rollback(actor, id);
     assert.equal(rolled.removed, 0);
     assert.equal((rolled as { retainedModified?: number }).retainedModified, 1);
+    assert.deepEqual((await imports.getBatch(actor, id) as { rollbackResult?: unknown }).rollbackResult,
+      { removed: 0, retainedModified: 1, retainedUnknown: 0, skippedDeleted: 0 });
     const [row] = await db.select().from(workItem).where(eq(workItem.id, original.id));
     assert.equal(row!.deletedAt, null); assert.equal(row!.title, "导入后用户修改");
     const [active] = await db.select().from(importMapping).where(eq(importMapping.id, mapping!.id));
     assert.equal(active!.isActive, true);
     const repeated = await imports.rollback(actor, id);
     assert.equal(repeated.alreadyRolledBack, true); assert.equal(repeated.removed, 0);
+    assert.deepEqual((await imports.getBatch(actor, id) as { rollbackResult?: unknown }).rollbackResult,
+      { removed: 0, retainedModified: 1, retainedUnknown: 0, skippedDeleted: 0 });
   });
   await check("回滚删除未修改项且已经删除项不重复计数", async () => {
     const id = await batch(); await imports.dryRun(actor, id); await imports.confirm(actor, id);

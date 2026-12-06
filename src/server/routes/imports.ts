@@ -89,13 +89,15 @@ export async function registerImportRoutes(app: FastifyInstance): Promise<void> 
   app.post("/api/v1/imports/:id/dry-run", { onRequest: app.csrfProtection }, async (req) => {
     const actor = actorOf(req);
     const { id } = idP.parse(req.params);
-    return importService.dryRun(actor, id);
+    const options = z.object({ expectedFingerprint: z.string().regex(/^[a-f0-9]{64}$/u).optional() }).parse(req.body ?? {});
+    return importService.dryRun(actor, id, options);
   });
 
   app.post("/api/v1/imports/:id/confirm", { onRequest: app.csrfProtection }, async (req) => {
     const actor = actorOf(req);
     const { id } = idP.parse(req.params);
-    return importService.confirm(actor, id);
+    const options = z.object({ expectedFingerprint: z.string().regex(/^[a-f0-9]{64}$/u).optional() }).parse(req.body ?? {});
+    return importService.confirm(actor, id, options);
   });
 
   app.post("/api/v1/imports/:id/retry-failed", { onRequest: app.csrfProtection }, async (req) => {

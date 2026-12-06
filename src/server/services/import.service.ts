@@ -6,6 +6,9 @@
  * 本文件是这四项的实现载体；**首版不含附件与评论**（规范明示，界面与文档都要写清）。
  */
 import { createHash } from "node:crypto";
+import { isImportDate, validateImportNumber } from "../../shared/import-row-validation.ts";
+import { ownImportValue } from "../../shared/import-mapping.ts";
+import { createWorkItemSchema } from "../../shared/schemas/work-item.ts";
 import { and, desc, eq, ne } from "drizzle-orm";
 import { db } from "../../db/index.ts";
 import { importBatch, importMapping, project, workItem } from "../../db/schema.ts";
@@ -88,7 +91,7 @@ export function parseCsv(text: string, delimiter: string = ","): { header: strin
   while (records.length > 0 && records[records.length - 1]!.every((v) => v.trim() === "")) records.pop();
   const header = (records.shift() ?? []).map((h) => h.trim());
   const rows = records.map((r) => {
-    const o: Record<string, string> = {};
+    const o: Record<string, string> = Object.create(null);
     header.forEach((h, idx) => { if (h) o[h] = (r[idx] ?? "").trim(); });
     return o;
   });
@@ -165,6 +168,8 @@ export async function getBatch(actor: Actor, id: string) {
     fieldMap: (cfg.fieldMap ?? {}) as Record<string, string>,
     encoding: cfg.encoding ?? null,
     preview: cfg.preview ?? null,
+    rollbackResult: cfg._rollbackResult ?? null,
+    inputFingerprint: importInputFingerprint(b.rows, cfg),
   };
 }
 
@@ -268,10 +273,10 @@ export async function setMapping(actor: Actor, id: string, input: MappingInput) 
     preview: null,
   };
   const changed = await db.update(importBatch).set({ mappingConfig: next as object, status: "PENDING_CONFIRM" })
-    .where(and(eq(importBatch.id, id), eq(importBatch.status, b.status), eq(importBatch.mappingConfig, b.mappingConfig))).returning({ id: importBatch.id });
+    .where(and(eq(importBatch.id, id), eq(importBatch.status, b.status), eq(importBatch.mappingConfig, b.mappingConfig), eq(importBatch.rows, b.rows))).returning({ id: importBatch.id });
   if (!changed.length) throw new DomainError("CONFLICT", "批次状态已变化，请刷新后重试", null);
   await recordBusinessEvent({ actor, action: "import.mapping_updated", targetType: "IMPORT_BATCH", targetId: id, projectId: b.projectId });
-  return { ok: true, mapping: next };
+  return { ok: true, mapping: next, inputFingerprint: importInputFingerprint(b.rows, next) };
 }
 
 // ── 行 → 工作项载荷（dry-run 与 confirm 共用，避免两套口径）──
@@ -279,7 +284,8 @@ export async function setMapping(actor: Actor, id: string, input: MappingInput) 
 interface RowResult { index: number; externalId: string; ok: boolean; reason?: string; code?: string; payload?: Record<string, unknown> }
 
 function stableExternalId(row: Record<string, string>, col: string | null): string {
-  if (col && row[col]) return String(row[col]);
+  const value = col ? ownImportValue(row, col) : undefined;
+  if (value) return String(value);
   // 没有外部 ID 列时：用整行内容的指纹 —— 仍然满足"同一文件导两次不产生两份"
   return `sha1:${createHash("sha1").update(JSON.stringify(row)).digest("hex").slice(0, 16)}`;
 }
@@ -292,10 +298,10 @@ function buildRow(row: Record<string, string>, cfg: Record<string, unknown>): Ro
   const get = (target: string): string | undefined => {
     const col = Object.entries(fieldMap).find(([, t]) => t === target)?.[0];
     if (!col) return undefined;
-    const raw = row[col];
+    const raw = ownImportValue(row, col);
     if (raw === undefined || raw === "") return undefined;
     // 枚举映射先过人工确认的映射表，再校验
-    return valueMaps[target]?.[raw] ?? raw;
+    return ownImportValue(ownImportValue(valueMaps, target), raw) ?? raw;
   };
 
   const title = get("title");
@@ -303,6 +309,9 @@ function buildRow(row: Record<string, string>, cfg: Record<string, unknown>): Ro
   const type = get("type") ?? defaultType;
   if (!ENUMS.type!.includes(type)) {
     return { index: -1, externalId: "", ok: false, code: "VALIDATION", reason: `类型「${type}」不在允许值内（需要值映射）` };
+  }
+  if (type === "SUBTASK") {
+    return { index: -1, externalId: "", ok: false, code: "VALIDATION", reason: "子任务需要父工作项，本次文件导入不迁移父子关系；请人工确认类型映射" };
   }
   const priority = get("priority");
   if (priority && !ENUMS.priority!.includes(priority)) {
@@ -313,21 +322,25 @@ function buildRow(row: Record<string, string>, cfg: Record<string, unknown>): Ro
     return { index: -1, externalId: "", ok: false, code: "VALIDATION", reason: `严重度「${severity}」不在允许值内（需要值映射）` };
   }
   const estimate = get("estimate_points");
-  if (estimate !== undefined && Number.isNaN(Number(estimate))) {
-    return { index: -1, externalId: "", ok: false, code: "VALIDATION", reason: `故事点「${estimate}」不是数字` };
+  if (estimate !== undefined && !validateImportNumber(estimate)) {
+    return { index: -1, externalId: "", ok: false, code: "VALIDATION", reason: `故事点「${estimate}」必须为 0–99999 的有限数字` };
+  }
+  for (const field of ["start_date", "due_date"]) {
+    const date = get(field);
+    if (date !== undefined && !isImportDate(date)) {
+      return { index: -1, externalId: "", ok: false, code: "VALIDATION", reason: `日期「${date}」不是有效的 YYYY-MM-DD 日历日期（${field}）` };
+    }
   }
   const assigneeName = get("assignee");
   let assigneeId: string | null = null;
   if (assigneeName) {
-    assigneeId = userMap[assigneeName] ?? null;
+    assigneeId = ownImportValue(userMap, assigneeName) ?? null;
     // 规范：用户映射必须人工确认，**不许自动猜**（重名/离职/外部人员）
     if (!assigneeId) {
       return { index: -1, externalId: "", ok: false, code: "VALIDATION", reason: `指派人「${assigneeName}」尚未在用户映射中确认` };
     }
   }
-  return {
-    index: -1, externalId: "", ok: true,
-    payload: {
+  const payload = {
       type, title,
       description: get("description") ?? undefined,
       priority: priority ?? undefined,
@@ -336,17 +349,26 @@ function buildRow(row: Record<string, string>, cfg: Record<string, unknown>): Ro
       startDate: get("start_date") ?? undefined,
       dueDate: get("due_date") ?? undefined,
       estimatePoints: estimate !== undefined ? Number(estimate) : undefined,
-    },
+  };
+  const parsed = createWorkItemSchema.strict().safeParse(payload);
+  if (!parsed.success) return { index: -1, externalId: "", ok: false, code: "VALIDATION",
+    reason: parsed.error.issues.map(issue => `${issue.path.join(".")}: ${issue.message}`).join("；") };
+  return {
+    index: -1, externalId: "", ok: true, payload: parsed.data,
   };
 }
 
 // ── ④ 试运行（**不写任何业务表**）─────────────────────────────
 
-export async function dryRun(actor: Actor, id: string) {
+export async function dryRun(actor: Actor, id: string, opts: { expectedFingerprint?: string } = {}) {
   const b = await loadBatch(actor, id);
   assertImportAllowed(actor, b.projectId);
   if (["RUNNING", "SUCCEEDED", "ROLLED_BACK"].includes(b.status)) throw new DomainError("CONFLICT", "该批次不能再次试运行", null);
   const cfg = (b.mappingConfig ?? {}) as Record<string, unknown>;
+  const fingerprint = importInputFingerprint(b.rows, cfg);
+  if (opts.expectedFingerprint !== undefined && opts.expectedFingerprint !== fingerprint) {
+    throw new DomainError("CONFLICT", "批次输入已变化，请重新读取并核对映射", null);
+  }
   const rows = (b.rows ?? []) as Record<string, string>[];
   const extCol = (cfg.externalIdColumn as string | null) ?? null;
 
@@ -365,7 +387,7 @@ export async function dryRun(actor: Actor, id: string) {
     willCreate++;
   }
 
-  const preview = { totalRows: rows.length, willCreate, willSkip, failed, errorReport: report.slice(0, 200) };
+  const preview = { fingerprint, totalRows: rows.length, willCreate, willSkip, failed, errorReport: report.slice(0, 200) };
   // 预览错误与上次实际执行失败不是同一集合；修正映射后仍须记得重试哪些原始行。
   const failedRowIndices = cfg._failedRowIndices ?? (b.finishedAt
     ? ((b.errorReport ?? []) as RowResult[]).filter(row => !row.ok).map(row => row.index) : undefined);
@@ -383,7 +405,7 @@ export async function dryRun(actor: Actor, id: string) {
 
 // ── ⑤ 确认写入（幂等 + 分批 + 部分成功）──────────────────────
 
-export async function confirm(actor: Actor, id: string, opts: { retryFailedOnly?: boolean } = {}) {
+export async function confirm(actor: Actor, id: string, opts: { retryFailedOnly?: boolean; expectedFingerprint?: string } = {}) {
   const b = await loadBatch(actor, id);
   assertImportAllowed(actor, b.projectId);
   if (b.status === "ROLLED_BACK") throw new DomainError("CONFLICT", "该批次已回滚，请重新导入", null);
@@ -396,6 +418,9 @@ export async function confirm(actor: Actor, id: string, opts: { retryFailedOnly?
     }
     const config = (current.mappingConfig ?? {}) as Record<string, unknown>;
     const preview = config._dryRun as { fingerprint?: unknown } | undefined;
+    if (opts.expectedFingerprint !== undefined && opts.expectedFingerprint !== preview?.fingerprint) {
+      throw new DomainError("CONFLICT", "预演结果已变化，请重新读取并核对后确认", null);
+    }
     if (!preview || preview.fingerprint !== importInputFingerprint(current.rows, config)) {
       throw new DomainError("CONFLICT", "请先对当前映射和数据完成试运行，再确认导入", null);
     }
@@ -531,7 +556,10 @@ async function rollbackLocked(actor: Actor, id: string) {
       await db.update(importMapping).set({ isActive: false }).where(eq(importMapping.id, m.id));
     }
   }
-  await db.update(importBatch).set({ status: "ROLLED_BACK", finishedAt: new Date() }).where(eq(importBatch.id, b.id));
+  const receipt = { removed, retainedModified, retainedUnknown, skippedDeleted };
+  await db.update(importBatch).set({ status: "ROLLED_BACK", finishedAt: new Date(),
+    mappingConfig: { ...(b.mappingConfig as Record<string, unknown>), _rollbackResult: receipt },
+  }).where(eq(importBatch.id, b.id));
   await recordBusinessEvent({
     actor, action: "import.rolled_back", targetType: "IMPORT_BATCH", targetId: id, projectId: b.projectId,
     summary: `${actor.name} 回滚了导入批次，软删 ${removed} 个工作项，保留 ${retainedModified} 个已修改项、${retainedUnknown} 个无基线项，跳过 ${skippedDeleted} 个已删除项`,
