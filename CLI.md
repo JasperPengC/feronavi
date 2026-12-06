@@ -16,7 +16,7 @@ feronavi --version
 feronavi --help
 ```
 
-开发者可在源码目录用 `node packages/feronavi-cli/bin/feronavi.mjs` 替代 `feronavi`。也可从 0.4.1 发布页下载 `feronavi-cli-0.1.0.tgz`，核对 SHA256 后使用 `npm install -g /absolute/path/feronavi-cli-0.1.0.tgz` 安装。平台镜像安装入口固定为 0.4.1，见 README；CLI 包和平台独立编号。
+开发者可在源码目录用 `node packages/feronavi-cli/bin/feronavi.mjs` 替代 `feronavi`。也可从 0.4.1 发布页下载 `feronavi-cli-0.1.0.tgz`，核对 SHA256 后使用 `npm install -g /absolute/path/feronavi-cli-0.1.0.tgz` 安装。平台镜像安装入口对应 0.5.0；下载前确认目标产物正式发布，见 README；CLI 包和平台独立编号。
 
 ## 配置实例与身份
 
@@ -127,3 +127,7 @@ feronavi work-item get <item-id> --json
 ## 与 MCP 的关系
 
 CLI 面向终端命令和固定脚本；MCP Tools 面向直接工具调用；MCP Code 面向能力发现和服务端脚本组合。CLI 内部复用 Code Mode，业务权限和执行结果一致。普通业务命令可以直接运行，Agent 的规划、解释以及知识库模型调用仍按实际请求产生用量；CLI 不承诺固定 Token 节省。
+
+## 继续首项工作
+
+在界面创建或导入任务后，CLI 可在同一项目中读取它们支持的对象。先用 `feronavi auth status --json` 核对身份与默认项目，再查询任务；创建或更新先查看完整计划，确认后回读回执和对象。CLI 不自动接受助手草稿，不替代真人确认。平台 0.5.0 沿用 CLI 0.1.0，包与平台独立编号。

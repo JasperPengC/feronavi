@@ -19,6 +19,20 @@ export interface PlatformChangelogEntry {
 
 export const PLATFORM_CHANGELOG: PlatformChangelogEntry[] = [
   {
+    version: "v0.5.0",
+    date: "2026-12-06",
+    title: "首次使用、完整文件导入与安装引导（待发布）",
+    kind: "feature",
+    summary: "从个人或团队起点推进首项工作，完整映射已有文件，并在写入前核对依据与确认结果。",
+    highlights: [
+      "首次使用引导可跳过和重开，依据实际可读数据判断进展",
+      "两份有限只读示例保留自定义模板，准确显示部分完成和未知结果",
+      "CSV/XLSX 支持字段、人员、枚举及外部 ID 映射，输入变化要求重新试运行",
+      "个人推进、团队交接与知识依据三条任务卡仅填草稿，保留项目范围和确认",
+      "提供固定版本引导安装和有限诊断，补齐导出、备份及升级恢复说明",
+    ],
+  },
+  {
     version: "v0.4.1",
     date: "2026-12-04",
     title: "CLI 支持与安全修复",

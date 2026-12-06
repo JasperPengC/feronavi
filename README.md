@@ -40,6 +40,20 @@
 | **独立 AI 调用统计** | 按模型、来源与时间查看平台模型调用，保留历史用量与配置快照 |
 | **自主部署与接入** | 数据留在自己的环境，模型与身份体系由团队选择 |
 
+<a id="first-work"></a>
+
+## 0.5.0：先跑通一项真实工作
+
+个人可以从自己的项目和首个任务开始，团队可以从成员分工开始。工作台和全部项目提供可跳过、可重新打开的首次使用引导；步骤依据可读的实际数据显示，读不到时保留未知状态。
+
+两份有限只读示例帮助建立起点，自定义模板继续可用。模板可能部分完成：先进入已创建项目核对成功项和失败项，结果未知时先回读，避免重复建项目。没有模型也可以创建项目、任务、文档和测试记录。
+
+从已有工具带数据进来时，上传 CSV/XLSX，选择来源并显式应用建议，再编辑字段、人员、枚举、默认类型和外部 ID 映射。人员来自目标项目成员；非法值在试运行中按行报告。任何影响结果的修改都要求重新试运行，确认损失范围后才导入。回滚会保留后来修改或没有安全基线的事项，并分别报告实际结果；这不是第三方 API 直连或无损迁移承诺。
+
+助手提供个人推进、团队交接、知识依据三条任务草稿；点击只填输入框，保持已选择项目和调用模式。你发送后先读取依据，再核对建议或完整计划、确认写入，最后打开对象回读。可从界面继续，也可由 MCP 或 CLI 处理它们支持的同一对象。
+
+CSV 与 PDF 报告用于带走相应数据；完整实例恢复需要数据库、数据卷、密钥与附件；加密系统迁移包还需要迁移口令，见[导出、备份与升级说明](UPGRADING.md)。
+
 <a id="code-mode"></a>
 
 ## Code Mode：数百项业务能力，3 个工具入口
@@ -205,13 +219,13 @@ OpenAPI 描述覆盖 RAG 公共 API。检索与引用遵循当前身份、令牌
 
 ## 开始使用
 
-以下 Docker 安装说明固定安装 **0.4.1**。独立命令行客户端见 [CLI 指南](CLI.md)。正式镜像、源码包及配套 CLI、MCP 桥接包以[版本发布页](https://github.com/JasperPengC/feronavi/releases/tag/v0.4.1)提供的产物为准。
+以下 Docker 安装说明对应 **0.5.0**；下载安装前先确认目标版本产物已正式发布。独立命令行客户端见 [CLI 指南](CLI.md)。正式镜像、源码包及配套 CLI、MCP 桥接包以[版本发布页](https://github.com/JasperPengC/feronavi/releases/tag/v0.5.0)提供的产物为准。
 
 准备好 Docker Compose，下载编排文件即可启动一个新实例，无需安装 Node.js 或编译源码：
 
 ```bash
 mkdir feronavi && cd feronavi
-curl -fL https://raw.githubusercontent.com/JasperPengC/feronavi/v0.4.1/compose.yaml -o compose.yaml
+curl -fL https://raw.githubusercontent.com/JasperPengC/feronavi/v0.5.0/compose.yaml -o compose.yaml
 
 # 首次安装：生成本地数据库密码
 (umask 077; test -e .env || echo "DB_PASSWORD=$(openssl rand -hex 24)" > .env)
@@ -226,8 +240,8 @@ docker compose ps
 当前源码还提供固定版本引导安装。安装用户需要 Bash、Docker Engine 和 Compose，无需 Node.js。先在源码根目录检查，再确认安装到新的空目录：
 
 ```bash
-bash scripts/install.sh check --directory "$PWD/feronavi-install" --version 0.4.1 --compose-file compose.yaml
-bash scripts/install.sh install --directory "$PWD/feronavi-install" --version 0.4.1 --compose-file compose.yaml
+bash scripts/install.sh check --directory "$PWD/feronavi-install" --version 0.5.0 --compose-file compose.yaml
+bash scripts/install.sh install --directory "$PWD/feronavi-install" --version 0.5.0 --compose-file compose.yaml
 # 失败后保留配置，并读取该安装项目的有限诊断
 bash scripts/install.sh diagnose --directory "$PWD/feronavi-install"
 ```
@@ -238,7 +252,7 @@ bash scripts/install.sh diagnose --directory "$PWD/feronavi-install"
 
 0.4.1 的邮件密码找回同时要求邮件配置和管理员保存的公开 MCP 地址（`mcp.publicUrl`）。请在 MCP 接入设置中保存反向代理后的完整地址；找回邮件使用该地址的 origin，不采用请求的 Host 或转发头。缺少有效公开地址时，登录页不提供邮件找回入口。更换 AI 模型服务地址时，也需要重新提供对应服务的 API Key。
 
-上述命令拉取应用 `ghcr.io/feronavi/feronavi-app:0.4.1` 与数据库 `ghcr.io/feronavi/feronavi-db:16-0.2.1`，缓存镜像为 `ghcr.io/feronavi/feronavi-cache:8-0.1.0`，在官方 Valkey 8 上安装系统安全更新；配套 MCP 桥接包为 `feronavi-mcp@0.2.0`。预构建镜像已验证 **Linux x86-64（amd64）**；其他架构尚未完成验收。0.4.1 升级、备份及回退见[升级说明](UPGRADING.md)，执行前请先确认目标产物已经正式发布。
+上述命令拉取应用 `ghcr.io/feronavi/feronavi-app:0.5.0` 与数据库 `ghcr.io/feronavi/feronavi-db:16-0.2.1`，缓存镜像为 `ghcr.io/feronavi/feronavi-cache:8-0.1.0`，在官方 Valkey 8 上安装系统安全更新；配套 MCP 桥接包为 `feronavi-mcp@0.2.0`。预构建镜像已验证 **Linux x86-64（amd64）**；其他架构尚未完成验收。0.5.0 升级、备份及回退见[升级说明](UPGRADING.md)，执行前请先确认目标产物已经正式发布。
 
 给团队开放访问前，请按[生产部署指南](https://feronavi.com/zh/docs/deployment/)配置 HTTPS 反向代理；升级已有实例前，请按[备份与升级指南](https://feronavi.com/zh/docs/operations/)备份数据库和数据卷，并核对数据库镜像的迁移要求。远程服务器的首次访问和启动排查见[快速开始](https://feronavi.com/zh/docs/quick-start/)。
 

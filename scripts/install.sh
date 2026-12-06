@@ -2,7 +2,7 @@
 # 固定版本引导安装；配置始终交给 Compose 解析，绝不 source/eval。
 set -u
 umask 077
-DEFAULT_VERSION="0.4.1"
+DEFAULT_VERSION="0.5.0"
 action=""
 directory="$PWD/feronavi"
 version="$DEFAULT_VERSION"

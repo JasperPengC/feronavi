@@ -40,6 +40,20 @@ Review progress, find risks, propose a plan and update work items as one connect
 | **Dedicated AI usage tracking** | Review platform model calls by model, source and time, with historical usage and configuration snapshots |
 | **Your deployment** | Keep data in your environment and choose your models and identity systems |
 
+<a id="first-work"></a>
+
+## 0.5.0: complete your first real task
+
+Start with your own project and first task, or add team members and assignments. First-use guidance on the workbench and project list can be skipped and reopened. Progress comes from readable business data; unavailable data remains unknown.
+
+Two small read-only examples provide a starting point while custom templates remain available. A template can finish partially: inspect the created project and its successful and failed items. Read back an uncertain result before creating another project. Projects, tasks, documents, and test records work without a model.
+
+Bring existing data through CSV/XLSX files. Select a source, explicitly apply suggestions, and edit field, member, enum, default-type, and external-ID mappings. Members come from the target project; dry runs report invalid values by row. Changes that affect the result require another dry run. Review the stated losses before importing. Rollback retains subsequently changed items and items without a safe baseline, reporting each result separately. This is file import, with no promise of direct third-party API access or lossless migration.
+
+The assistant offers drafts for personal progress, team handoff, and knowledge-backed work. Choosing one only fills the editable input and preserves the selected project and mode. Send it, read the evidence, review the proposal or full plan, confirm writes, and open the objects to verify. Continue through the interface, MCP, or CLI for the operations each supports.
+
+CSV and PDF reports carry selected data out. Complete instance recovery needs the database, data volume, keys, and attachments. Encrypted migration packages also require their migration passphrase. See [exports, backups, and upgrades](UPGRADING.md).
+
 <a id="code-mode"></a>
 
 ## Code Mode: hundreds of capabilities, three tools
@@ -205,13 +219,13 @@ Chinese and English interfaces, light and dark themes, and email, IM, webhooks a
 
 ## Get started
 
-The Docker installation below pins **0.4.1**. See the [CLI guide](CLI.en.md) for the independent command line client. Obtain the official images, source archive, CLI package, and companion MCP bridge package from the [release page](https://github.com/JasperPengC/feronavi/releases/tag/v0.4.1).
+The Docker installation below targets **0.5.0**. Confirm its artifacts have been published before installing. See the [CLI guide](CLI.en.md) for the independent command line client. Obtain the official images, source archive, CLI package, and companion MCP bridge package from the [release page](https://github.com/JasperPengC/feronavi/releases/tag/v0.5.0).
 
 With Docker Compose installed, download the Compose file and start a new instance. No Node.js installation or source compilation is required:
 
 ```bash
 mkdir feronavi && cd feronavi
-curl -fL https://raw.githubusercontent.com/JasperPengC/feronavi/v0.4.1/compose.yaml -o compose.yaml
+curl -fL https://raw.githubusercontent.com/JasperPengC/feronavi/v0.5.0/compose.yaml -o compose.yaml
 
 # First installation: create a local database password
 (umask 077; test -e .env || echo "DB_PASSWORD=$(openssl rand -hex 24)" > .env)
@@ -226,8 +240,8 @@ Once the services are ready, open [http://127.0.0.1:3000/setup](http://127.0.0.1
 The current source also provides a fixed-version guided installer. It requires Bash, Docker Engine and Compose; installation users do not need Node.js. From the source root, check first, then confirm installation into a new empty directory:
 
 ```bash
-bash scripts/install.sh check --directory "$PWD/feronavi-install" --version 0.4.1 --compose-file compose.yaml
-bash scripts/install.sh install --directory "$PWD/feronavi-install" --version 0.4.1 --compose-file compose.yaml
+bash scripts/install.sh check --directory "$PWD/feronavi-install" --version 0.5.0 --compose-file compose.yaml
+bash scripts/install.sh install --directory "$PWD/feronavi-install" --version 0.5.0 --compose-file compose.yaml
 # Keep the configuration after failure and read this installation's limited diagnostics
 bash scripts/install.sh diagnose --directory "$PWD/feronavi-install"
 ```
@@ -238,7 +252,7 @@ The guided install has been exercised in a Linux amd64 container connected to Do
 
 In 0.4.1, email password recovery requires mail configuration and an administrator-saved public MCP URL (`mcp.publicUrl`). Save the full reverse-proxy URL in MCP settings. Recovery links use its origin, not request Host or forwarding headers; without a valid public URL, email recovery is unavailable. Changing an AI provider URL also requires supplying the corresponding API key again.
 
-These commands pull `ghcr.io/feronavi/feronavi-app:0.4.1` and `ghcr.io/feronavi/feronavi-db:16-0.2.1`. The cache image is `ghcr.io/feronavi/feronavi-cache:8-0.1.0`, based on official Valkey 8 with OS security updates. The companion MCP bridge is `feronavi-mcp@0.2.0`. Prebuilt images have been validated on **Linux x86-64 (amd64)**. Other architectures have not completed validation. See the [0.4.1 upgrade and recovery notes](UPGRADING.md), and confirm the target artifacts have been officially released before upgrading.
+These commands pull `ghcr.io/feronavi/feronavi-app:0.5.0` and `ghcr.io/feronavi/feronavi-db:16-0.2.1`. The cache image is `ghcr.io/feronavi/feronavi-cache:8-0.1.0`, based on official Valkey 8 with OS security updates. The companion MCP bridge is `feronavi-mcp@0.2.0`. Prebuilt images have been validated on **Linux x86-64 (amd64)**. Other architectures have not completed validation. See the [0.5.0 upgrade and recovery notes](UPGRADING.md), and confirm the target artifacts have been officially released before upgrading.
 
 Before opening access to your team, follow the [production deployment guide](https://feronavi.com/en/docs/deployment/) to configure an HTTPS reverse proxy. Before upgrading an existing instance, follow the [backup and upgrade guide](https://feronavi.com/en/docs/operations/) to back up the database and data volume and review the database image's migration requirements. See [quick start](https://feronavi.com/en/docs/quick-start/) for first access to a remote server and startup troubleshooting.
 

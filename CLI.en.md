@@ -16,7 +16,7 @@ feronavi --version
 feronavi --help
 ```
 
-From a source checkout, substitute `node packages/feronavi-cli/bin/feronavi.mjs` for `feronavi`. Alternatively, download `feronavi-cli-0.1.0.tgz` from the 0.4.1 release, verify its SHA256, and run `npm install -g /absolute/path/feronavi-cli-0.1.0.tgz`. Docker installation is pinned to platform 0.4.1. The platform and CLI package use independent version numbers.
+From a source checkout, substitute `node packages/feronavi-cli/bin/feronavi.mjs` for `feronavi`. Alternatively, download `feronavi-cli-0.1.0.tgz` from the 0.4.1 release, verify its SHA256, and run `npm install -g /absolute/path/feronavi-cli-0.1.0.tgz`. Docker installation targets platform 0.5.0; confirm its artifacts are officially released before downloading. The platform and CLI package use independent version numbers.
 
 ## Connect and authenticate
 
@@ -125,3 +125,7 @@ Input JSON contains the real ID and progress text, for example `{"id":"<uuid>","
 `--timeout` defaults to 120000 milliseconds and accepts 1..600000. Errors include a stable `error.code` and an available `requestId`. The CLI never automatically replays business requests. After timeout or disconnection, inspect `code request <request-id>` and `plan show <plan-id>`. Cancellation stops only unstarted steps and retains completed work. An early cancellation can prevent a later execution with the same ID; that execution returns its real `cancelled` state and exit code 5. An active interrupt or server `CANCELLED` error exits 130.
 
 CLI is a terminal and scripting entry point; MCP Tools exposes direct tool calls, while MCP Code discovers and composes capabilities. The CLI uses Code Mode internally. Model planning, interpretation, and knowledge-model calls still contribute actual usage; no fixed token savings are promised.
+
+## Continue your first task
+
+After creating or importing tasks in the interface, use the CLI to read supported objects in the same project. Check identity and the default project with `feronavi auth status --json`, then query tasks. Review a full plan before confirming creation or updates, and read the receipt and object afterward. The CLI does not accept assistant drafts automatically or replace human confirmation. Platform 0.5.0 continues to use CLI 0.1.0; their versions are independent.
