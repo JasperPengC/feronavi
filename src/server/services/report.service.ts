@@ -77,7 +77,7 @@ export async function projectReport(actor: Actor, projectId: string): Promise<{ 
   for (const o of overdue) {
     blocks.push({ text: ` ${o.key} ${o.title} 截止 ${o.dueDate} 负责人 ${o.assignee ?? "未指派"}`, size: 11 });
   }
-  blocks.push({ text: "说明：本报告只包含可核对的统计数字，不含模型生成的摘要；口径见《数据模型-完整定义》第 6 节。", size: 9, gapBefore: 20 });
+  blocks.push({ text: "说明：统计包含未删除的历史工作项；完成数按工作流终态计算，迭代仅列进行中且未归档的项。本报告不含模型生成的摘要。", size: 9, gapBefore: 20 });
 
   return {
     buffer: buildPdf(blocks, { title: `${proj.name} 项目报告` }),

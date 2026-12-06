@@ -63,6 +63,7 @@ print("NO_ARCHIVED_ITER", "归档但未结束的迭代" not in text)
 print("NO_ENDED_ITER", "已结束历史迭代" not in text)
 print("HAS_HISTORY_COUNTS", "工作项合计 2 项，其中已完成 1 项（完成率 50%）" in text)
 print("HAS_NOTE", "不含模型生成" in text)
+print("NO_PRIVATE_GUIDE", "数据模型-完整定义" not in text)
 `;
   let out = "";
   try { out = execFileSync(process.env.PYTHON_BIN ?? "python3", ["-c", py], { encoding: "utf8" }); }
@@ -77,6 +78,7 @@ print("HAS_NOTE", "不含模型生成" in text)
   ok("已结束迭代不计入进行中", has("NO_ENDED_ITER") === "True");
   ok("历史已完成工作项仍计入项目统计", has("HAS_HISTORY_COUNTS") === "True");
   ok("写明口径说明（报告不含模型摘要）", has("HAS_NOTE") === "True");
+  ok("公开报告不依赖撤出的内部开发文档", has("NO_PRIVATE_GUIDE") === "True");
 
   // ── HTTP ──
   const login = await fetch(`${BASE}/api/v1/auth/login`, {

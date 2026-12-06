@@ -1,10 +1,10 @@
-# 0.4.1 安装、升级与恢复
+# 0.5.0 安装、升级与恢复
 
-以下步骤适用于 0.4.1。README 与 Compose 的安装入口统一为 0.4.1；执行前请从[正式版本页](https://github.com/JasperPengC/feronavi/releases/tag/v0.4.1)核对目标镜像、源码包、配套包及校验和。
+以下步骤对应 0.5.0。下载安装前，确认[正式版本页](https://github.com/JasperPengC/feronavi/releases/tag/v0.5.0)已提供目标镜像、源码包、安装附件及校验和；文档中的版本号不代表产物已经发布。
 
-Feronavi 是自托管软件。0.4.1 面向软件研发团队，包含需求正文版本与变更影响、正式测试与缺陷复测、交付证据和发布门禁、文档目录，以及当前 Codex 的业务读写闭环。
+Feronavi 是自托管软件。0.5.0 增加固定版本引导安装、个人/团队首次使用、有限只读示例、完整基础文件映射和三条助手任务草稿；沿用需求变更、测试复测、交付门禁、MCP 与 CLI 的权限和确认机制。
 
-应用镜像版本为 `0.4.1`；数据库镜像为 `16-0.2.1`（PostgreSQL 16）；缓存镜像为 `feronavi-cache:8-0.1.0`，保留官方 Valkey 8 运行入口和 AOF 数据格式并安装系统安全更新；stdio 桥接包为 `feronavi-mcp@0.2.0`。独立 CLI 为 `feronavi-cli@0.1.0`，需要 Node.js 20 或更高版本；安装与令牌兼容性见 [CLI 指南](CLI.md)。CLI 和桥接器独立编号，工具定义与权限来自服务端。当前镜像验收平台是 Linux amd64；其他架构请先自行演练。
+应用与 worker 为 `0.5.0`；数据库为 `16-0.2.1`（PostgreSQL 16），缓存为 `feronavi-cache:8-0.1.0`。stdio 桥接包为 `feronavi-mcp@0.2.0`，独立 CLI 为 `feronavi-cli@0.1.0`，需要 Node.js 20 或更高版本；安装与令牌兼容性见 [CLI 指南](CLI.md)。它们独立编号，工具定义与权限来自服务端。镜像在 Linux amd64 的 Docker 环境验收；引导安装的原生全新 Linux 宿主机、其他架构仍须独立核验。
 
 Code Mode 的新表和历史记录读取策略由迁移自动创建。已有会话保留保存的 `tool_mode`，历史缺省值仍为 `tools`；内置助手新会话默认 Tools，多步任务可手动切换 Code Mode 并新建会话。外部配置生成器、自动发现及 stdio 默认 Code，服务端握手须支持 v1。连接旧平台或继续使用传统工具时，桥接器须显式传 `--mode tools`（或 `FERONAVI_MODE=tools`）；既有 HTTP `/api/v1/mcp` 仍是 Tools 入口。写操作仍需用户核对完整计划后确认，详见 [Code Mode 说明](CODE_MODE.md)。
 
@@ -23,7 +23,7 @@ Code Mode 的新表和历史记录读取策略由迁移自动创建。已有会�
 
 引导安装创建的目录可用 `bash scripts/install.sh diagnose --directory PATH` 重新读取对应项目状态。旧手工 Compose 实例继续使用原目录和原项目名执行 `docker compose ps`，不要让新的安装器猜测或重建项目。
 
-确认 0.4.1 正式发布后，从该版本下载 `compose.yaml`，生成 `.env` 中的 `DB_PASSWORD`，执行 `docker compose up -d --wait`。默认仅绑定本机 `127.0.0.1:3000`；远程服务器可以先使用 SSH 转发：
+确认 0.5.0 正式发布后，从该版本下载 `compose.yaml`，生成 `.env` 中的 `DB_PASSWORD`，执行 `docker compose up -d --wait`。默认仅绑定本机 `127.0.0.1:3000`；远程服务器可以先使用 SSH 转发：
 
 ```bash
 ssh -L 3000:127.0.0.1:3000 user@your-server
@@ -31,9 +31,9 @@ ssh -L 3000:127.0.0.1:3000 user@your-server
 
 在本机打开 `http://127.0.0.1:3000/setup` 完成组织和管理员初始化。首次登录会要求修改管理员密码；改密后重新登录。对团队开放使用时配置 HTTPS 反向代理和 WebSocket 转发，不要直接暴露数据库和缓存。
 
-首次业务操作建议按以下顺序：创建项目与成员→创建需求并拆成任务→发布项目文档→建立测试用例与计划→创建仅限此项目的 API 令牌→连接 Codex 并要求读取任务、回写进展和复读确认。RAG 需要另行配置嵌入模型并完成索引；没有模型时可以正常使用项目、任务、文档和测试功能。
+首次使用可选择个人或团队起点，也可跳过并从工作台重新打开。个人可先创建项目与首个任务，团队再加入实际成员和分工；有限示例不要求模型或外部服务。进入助手后，个人推进、团队交接、知识依据三张卡只填可编辑草稿，仍需你发送并确认写入。没有模型时知识检索可使用关键词模式；向量检索须配置嵌入模型并完成索引。
 
-## 从 0.2.1、0.3.0 或 0.4.0 升级
+## 从 0.4.1 或更早版本升级
 
 保留原 Compose 目录、项目名、`.env`、数据库卷和应用数据卷；不执行 `down --volumes`，不重新初始化业务数据。新版本首次启动自动应用迁移。从 0.2.1 升级时，尚无版本历史的需求会捕获为 `BASELINE` 正文版本，表示升级时的当前内容，不伪造原始编辑历史。从 0.3.0 升级时，已有需求版本历史、作者和正文完整保留，不重新生成基线。
 
@@ -41,13 +41,14 @@ ssh -L 3000:127.0.0.1:3000 user@your-server
 
 1. 记录当前镜像 ID 和版本，安排短暂维护窗口，暂停写入。
 2. 停止 `app` 和 `worker`，备份数据库及整个 `/data` 卷。主密钥、附件、安装状态必须与数据库来自同一备份窗口。
-3. 下载目标版本模板：`curl -fL https://raw.githubusercontent.com/JasperPengC/feronavi/v0.4.1/compose.yaml -o compose.0.4.1.yaml`。对照模板更新现有 `compose.yaml`，保留原项目名、卷名、端口、挂载和其他定制配置；不要直接覆盖定制文件。0.2.1/0.3.0 的旧模板将缓存硬编码为 `valkey/valkey:8-alpine`，必须把 `cache.image` 同步为目标模板的 `feronavi-cache` 镜像配置。
-4. 在 `.env` 设置 `FERONAVI_VERSION=0.4.1`、`FERONAVI_DB_VERSION=16-0.2.1` 和 `FERONAVI_CACHE_VERSION=8-0.1.0`，保留原数据库密码。运行 `docker compose config --images`，核对应用、数据库和缓存分别为目标版本后，再执行 `docker compose pull db cache app worker`、`docker compose up -d --wait`。
-5. 检查 `/health` 返回 `ok: true` 和 `database: ok`，检查 `/api/v1/system/status` 的版本；登录后读取旧需求、文档、附件，再检查原 API 令牌、目录与检索。模型索引需要后台重建时，等重建完成后再验收检索。
+3. 确认目标产物已发布后下载模板：`curl -fL https://raw.githubusercontent.com/JasperPengC/feronavi/v0.5.0/compose.yaml -o compose.0.5.0.yaml`。对照模板更新现有 `compose.yaml`，保留原项目名、卷名、端口、挂载和其他定制配置；不要直接覆盖定制文件。0.2.1/0.3.0 的旧模板将缓存硬编码为 `valkey/valkey:8-alpine`，须同步目标模板的 `feronavi-cache` 配置。
+4. 在 `.env` 设置 `FERONAVI_VERSION=0.5.0`、`FERONAVI_DB_VERSION=16-0.2.1` 和 `FERONAVI_CACHE_VERSION=8-0.1.0`，保留原数据库密码。运行 `docker compose config --images`，核对目标版本后，再执行 `docker compose pull db cache app worker`、`docker compose up -d --wait`。
+5. 检查 `/health` 返回 `ok: true` 和 `database: ok`，检查 `/api/v1/system/status` 的版本；登录后核对成员与角色、自定义模板/工作流、旧需求/文档、附件下载和原令牌，再核对模型配置、调用历史与统计。模型索引需要重建时，等完成后再验收检索。
 
 Linux 主机上的停写备份示例（在原 Compose 目录执行）：
 
 ```bash
+umask 077
 backup_dir="$(pwd)/backups/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$backup_dir"
 chmod 700 "$backup_dir"
@@ -80,7 +81,13 @@ docker compose run --rm --no-deps --user 0 --volume "$backup_dir:/backup" --entr
 3. 将 `data.tar.gz` 解压到这套实例的**新**应用数据卷，保留原属主及 `master.key` 的权限；不要覆盖正在运行的目录。
 4. 启动旧版 `app worker`，验证登录、原文档/工作项、附件、令牌和模型配置；通过后再切换反向代理。恢复期间不要让两个实例同时接收业务写入或发送外部通知。
 
-仓库提供 `scripts/accept-image-upgrade.mjs`，可用本地已有镜像对上述流程做随机 Compose 项目演练：它初始化旧版、保留账号/文档/需求/令牌/密钥，升级候选镜像，再将备份恢复到另一套旧版实例。它只删除自己创建的测试容器与卷。
+仓库提供 `scripts/accept-image-upgrade.mjs`，用本地已有 0.4.1 镜像与显式候选做随机 Compose 项目演练，核对成员/角色、模板、工作流、需求/文档、真实上传附件、令牌、密钥和历史模型记录，再将备份恢复到另一套新卷旧版实例。历史模型记录是存量夹具，不会调用供应商。只清理自己创建的容器与卷；每次运行的备份、失败诊断和清理回执保留在独立本机目录，不覆盖前次记录。
+
+## 数据导出与实例备份
+
+工作项 CSV 和项目 PDF 报告用于查看或带走相应数据，不包含完整实例结构、账号、模板、附件与密钥。CSV 按当前权限和筛选导出；PDF 按未删除工作项和工作流终态统计，不能代替系统备份，也不承诺可无损导入其他产品。
+
+完整实例恢复使用系统备份或上述停写数据库与数据卷备份。系统备份的 full/safe 凭据模式和口令必须按界面说明选择；safe 恢复后可能需要重新配置凭据。保存恢复所需口令，并在另一套实例验证附件、权限和模型历史后再切换。对象存储附件还需独立保存远端对象。
 
 ## 源码运维工具
 
