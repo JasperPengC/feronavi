@@ -1,9 +1,0 @@
-使用一次性测试库 feronavi_test_d535cdd865e6457cbc810ed068ea68f7
-file:///Users/cuiyupeng/Documents/WorkSpaces/feronavi/scripts/accept-visual.mjs:31
-  if (missing.length) throw new Error(`缺少 ${missing.length} 份已审阅视觉基线，不能判为通过：${missing.join(", ")}`);
-                            ^
-
-Error: 缺少 24 份已审阅视觉基线，不能判为通过：docs/visual-baseline/settings-light-desktop.png, docs/visual-baseline/settings-dark-desktop.png, docs/visual-baseline/settings-light-mobile.png, docs/visual-baseline/settings-dark-mobile.png, docs/visual-baseline/system-light-desktop.png, docs/visual-baseline/system-dark-desktop.png, docs/visual-baseline/system-light-mobile.png, docs/visual-baseline/system-dark-mobile.png, docs/visual-baseline/members-light-desktop.png, docs/visual-baseline/members-dark-desktop.png, docs/visual-baseline/members-light-mobile.png, docs/visual-baseline/members-dark-mobile.png, docs/visual-baseline/projects-light-desktop.png, docs/visual-baseline/projects-dark-desktop.png, docs/visual-baseline/projects-light-mobile.png, docs/visual-baseline/projects-dark-mobile.png, docs/visual-baseline/workbench-light-desktop.png, docs/visual-baseline/workbench-dark-desktop.png, docs/visual-baseline/workbench-light-mobile.png, docs/visual-baseline/workbench-dark-mobile.png, docs/visual-baseline/issues-light-desktop.png, docs/visual-baseline/issues-dark-desktop.png, docs/visual-baseline/issues-light-mobile.png, docs/visual-baseline/issues-dark-mobile.png
-    at file:///Users/cuiyupeng/Documents/WorkSpaces/feronavi/scripts/accept-visual.mjs:31:29
-
-Node.js v24.18.0

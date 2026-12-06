@@ -77,6 +77,7 @@
     "test:portfolios": "node scripts/run-isolated-test.ts scripts/e2e-portfolios.ts",
     "test:wiki": "node scripts/run-isolated-test.ts scripts/e2e-wiki.ts",
     "check:i18n": "node scripts/check-i18n.mjs",
+    "check:public-docs": "node scripts/check-public-docs.mjs",
     "test:import-sources": "node scripts/run-isolated-test.ts scripts/e2e-import-sources.ts",
     "test:upgrade": "node scripts/run-isolated-test.ts scripts/e2e-upgrade.ts",
     "test:upgrade-restore": "node scripts/run-isolated-test.ts scripts/e2e-upgrade-restore-rehearsal.ts",

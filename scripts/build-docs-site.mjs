@@ -9,13 +9,14 @@
  * 输出：`docs-site/`（index.html + 每份文档一页 + style.css）。可作为静态站点直接托管。
  * 注：产物**不进版本库**（.gitignore），文档本身才是真相源 —— 站点是派生物。
  */
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
-import { join, basename } from "node:path";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, realpathSync, rmSync } from "node:fs";
+import { join, basename, resolve, relative, sep, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
+import { publicUserDocuments } from "./lib/public-document-policy.mjs";
 
 const SRC_DIR = process.env.DOCS_DIR || fileURLToPath(new URL("..", import.meta.url));
 const OUT_DIR = process.env.OUT_DIR ?? "docs-site";
-export const DOCS = ["README.md", "deploy.md", "testing.md", "architecture.md", "reference/permissions.md"];
+export const DOCS = publicUserDocuments;
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const slug = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
@@ -147,11 +148,23 @@ footer{grid-column:1/-1;border-top:1px solid var(--line);padding:14px 32px;color
 @media (max-width:860px){body{grid-template-columns:1fr}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}}`;
 
 export function buildSite(srcDir = SRC_DIR, outDir = OUT_DIR) {
-  mkdirSync(outDir, { recursive: true });
-  writeFileSync(join(outDir, "style.css"), STYLE);
   const availableDocs = DOCS.filter((name) => existsSync(join(srcDir, name)));
   if (availableDocs.length === 0) throw new Error("缺少可构建的 Markdown 文档");
+  const sourceRoot = realpathSync(srcDir);
+  const outputRoot = existsSync(outDir) ? realpathSync(outDir) : resolve(outDir);
+  const relation = relative(outputRoot, sourceRoot);
+  if (relation === "" || (relation !== ".." && !relation.startsWith(".." + sep) && !isAbsolute(relation))) {
+    throw new Error("文档站输出目录不能是源文档目录或其父目录");
+  }
+  mkdirSync(outDir, { recursive: true });
   const pages = availableDocs.map((name) => ({ name, file: `${slug(basename(name, ".md"))}.html`, title: name.replace(/\.md$/, "") }));
+  const publicPages = new Set(["index.html", ...pages.map(page => page.file)]);
+  for (const entry of readdirSync(outDir, { withFileTypes: true })) {
+    if ((entry.isFile() || entry.isSymbolicLink()) && entry.name.endsWith(".html") && !publicPages.has(entry.name)) {
+      rmSync(join(outDir, entry.name));
+    }
+  }
+  writeFileSync(join(outDir, "style.css"), STYLE);
   for (const name of availableDocs) {
     const path = join(srcDir, name);
     const md = readFileSync(path, "utf8");

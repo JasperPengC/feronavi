@@ -1,9 +1,0 @@
-{
-  "recordedAt": "2026-12-05T07:34:44.617Z",
-  "originalContainersPreserved": true,
-  "originalContainerCount": 18,
-  "testContainerRemoved": true,
-  "privateStateRemoved": true,
-  "postgresEnvRemoved": true,
-  "pgdataRemoved": true
-}

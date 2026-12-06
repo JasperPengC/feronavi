@@ -3,10 +3,11 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
+import { privateDocumentationPaths, publicScreenshotPaths, publicUserDocuments } from './lib/public-document-policy.mjs';
 const output = resolve(process.argv[2] ?? '.cache/source-package/feronavi-source.tar.gz');
 // Keep this explicit: newly added plans, reviews and agent files are private by default.
 const publicFiles = new Set([
-  'README.md', 'README.en.md', 'CHANGELOG.md', 'UPGRADING.md', 'CODE_MODE.md', 'CLI.md', 'CLI.en.md', 'LICENSE', 'NOTICE', 'SECURITY.md',
+  ...publicUserDocuments, ...publicScreenshotPaths, 'LICENSE', 'NOTICE',
   'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'index.html',
   'Dockerfile', 'compose.yaml', 'compose.ci.yaml', 'compose.dev.yaml', 'compose.source.yaml',
   'tsconfig.json', 'tsconfig.server.json', 'vite.config.ts', 'vitest.config.ts',
@@ -15,9 +16,6 @@ const publicFiles = new Set([
   '.github/workflows/ci.yml', '.github/ISSUE_TEMPLATE/config.yml',
   '.github/ISSUE_TEMPLATE/bug_report.yml', '.github/ISSUE_TEMPLATE/feature_request.yml',
   '.devcontainer/devcontainer.json', '.devcontainer/compose.yaml',
-  ...Array.from({ length: 12 }, (_, index) => `docs/screenshots/${String(index + 1).padStart(2, '0')}-${[
-    'workbench-dark', 'project-overview', 'board', 'wiki-dark', 'insights', 'login', 'settings', 'timeline', 'projects', 'workbench-light', 'wiki-light', 'assistant',
-  ][index]}.png`),
 ]);
 const sourceDirectory = /^(src|tests|scripts|drizzle|docker|public|packages|patches)\//;
 const excluded = /(?:^|\/)(?:\.cache|\.git|node_modules|dist(?:-server)?|data|logs|\.claude|\.codex|\.agents)(?:\/|$)|(?:^|\/)\.env(?:\.|$)|(?:^|\/)(?:AGENTS|AGENT_RULES|CLAUDE|CONTRIBUTING|CLA)\.md$/;
@@ -30,6 +28,7 @@ const names = [...new Set(execFileSync('git', ['ls-files', '-c', '-o', '--exclud
   .filter(name => publicFiles.has(name) || sourceDirectory.test(name))
   .filter(name => !excluded.test(name) || name === '.env.example')
   .filter(name => !credentialPath.test(name))
+  .filter(name => privateDocumentationPaths([name]).length === 0)
   .sort();
 // 公开快照也必须包含完整产品入口，避免只导出了旧提交而遗失工作树中的既有功能。
 if (names.includes('src/server/app.ts')) {
