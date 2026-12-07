@@ -4,6 +4,7 @@ import "../plugins-types.ts";
 import { z } from "zod";
 import { DomainError } from "../../shared/errors.ts";
 import * as mcpClients from "../services/mcp-client.service.ts";
+import { assistantCapabilities } from "../services/assistant-capabilities.ts";
 import type { Actor } from "../permission/actor.ts";
 
 declare module "fastify" {
@@ -29,7 +30,7 @@ export async function registerMcpClientRoutes(app: FastifyInstance): Promise<voi
         toolName: z.string().min(1).max(100),
         effect: z.enum(mcpClients.MCP_POLICY_EFFECTS),
         argConstraints: z.record(z.string(), z.unknown()).optional(),
-      })).max(200),
+      })).max(assistantCapabilities().length),
     }).safeParse(req.body);
     if (!parsed.success) throw new DomainError("VALIDATION", "参数不合法", parsed.error.issues);
     return { policies: await mcpClients.replaceClientPolicies(actorOf(req), parsedId.data.id, parsed.data.policies) };

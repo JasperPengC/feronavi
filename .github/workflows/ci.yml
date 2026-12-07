@@ -77,11 +77,6 @@ jobs:
       - run: pnpm lint
       - run: node --test packages/feronavi-mcp/test/*.test.mjs
       - run: pnpm test:coverage
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: coverage
-          path: coverage
       - name: 依赖许可证扫描（不兼容即阻断）
         run: |
           pnpm dlx license-checker-rseidelsohn@4.4.2 \
@@ -277,13 +272,6 @@ jobs:
             container-vulnerability-reports/application.json \
             container-vulnerability-reports/cache.json \
             > container-vulnerability-reports/summary.json
-      - name: 始终保留完整OS漏洞报告和门禁统计
-        uses: actions/upload-artifact@v4
-        if: ${{ always() && steps.container_os_inputs.outcome == 'success' }}
-        with:
-          name: container-os-vulnerabilities
-          path: container-vulnerability-reports
-          if-no-files-found: error
       - name: 验证镜像中的运行入口与静态文件
         run: docker run --rm --entrypoint node feronavi-app:ci -e "const fs = require('node:fs'); for (const path of ['dist-server/server/server.js', 'dist-server/server/worker.js', 'dist-server/db/seed-data.json', 'dist/index.html', 'drizzle/meta/_journal.json']) fs.accessSync(path)"
       - name: 验收本地MCP候选包与新安装镜像
@@ -294,11 +282,6 @@ jobs:
             DEPLOY_IMAGE=feronavi-app:ci DEPLOY_DB_IMAGE=feronavi-db:ci DEPLOY_CACHE_IMAGE=feronavi-cache:ci \
             NPX_DOCKER_OUT=.cache/candidate-package-acceptance \
             node scripts/accept-published-npx-docker.mjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: candidate-package-acceptance
-          path: .cache/candidate-package-acceptance/report.json
       - name: 全新数据卷启动 Compose 应用与独立 worker
         run: |
           docker compose -p feronavi-ci -f compose.yaml -f compose.ci.yaml up -d --wait --wait-timeout 180
@@ -306,18 +289,6 @@ jobs:
           docker compose -p feronavi-ci -f compose.yaml -f compose.ci.yaml ps --status running --services | grep -qx worker
       - name: 保存同一提交的实际候选部署回执
         run: node scripts/record-ci-deployment.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: candidate-deployment
-          path: .cache/candidate-deployment/receipt.json
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: browser-results
-          path: |
-            test-results
-            playwright-report
       - name: 失败时留日志
         if: failure()
         run: |
