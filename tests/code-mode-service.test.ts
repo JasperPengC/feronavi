@@ -173,6 +173,37 @@ it("失败回执保留读取权限依据，资料撤权后不能再读取分页�
   revoked = true;
   await expect(service.readRequest(access, "r1", false)).rejects.toHaveProperty("code", "FORBIDDEN");
 });
+it.each(["completed", "failed"])("%s回执的内部核验不要求开放直接调用，资料撤权仍拒绝读取", async status => {
+  const { service, access, store } = fixture();
+  const policy = { version: 1, actorPolicyHash: "fixture", reads: [{ toolName: "fixture.read", parameters: {}, resources: [] }] };
+  const facts = ["read", "verify"].map(phase => ({ toolName: phase === "read" ? "fixture.read" : "comment.list", phase,
+    observedAt: new Date().toISOString(), parametersHash: "hash", complete: true }));
+  store.getRequest.mockResolvedValue({ ...await store.getRequest(), status, accessPolicy: policy,
+    reply: { version: 1, result: { title: "可访问的资料" }, facts, plan: null,
+      execution: { executionId: "record", requestId: "r1", status, calls: 2, incomplete: status === "failed" } } as repository.CodeRequestRow["reply"] });
+  let revoked = false;
+  access.revalidateRecord = async (_projects, names, content) => {
+    if (names.includes("comment.list") || !content?.policy?.reads.length || revoked) throw new DomainError("FORBIDDEN", "资料不可访问", null);
+  };
+  await expect(service.readRequest(access, "r1")).resolves.toMatchObject({ result: { title: "可访问的资料" }, facts: [
+    { toolName: "fixture.read", phase: "read" }, { toolName: "comment.list", phase: "verify" },
+  ] });
+  store.claimRequest.mockResolvedValue({ started: false, request: await store.getRequest() });
+  await expect(service.execute(access, { requestId: "r1", code: "return true;" })).resolves.toMatchObject({ execution: { status } });
+  revoked = true;
+  await expect(service.readRequest(access, "r1")).rejects.toHaveProperty("code", "FORBIDDEN");
+});
+it.each(["read", "prepare", "commit"])("%s阶段的显式能力撤权仍阻止回执交付", async phase => {
+  const { service, access, store } = fixture();
+  store.getRequest.mockResolvedValue({ ...await store.getRequest(), status: "completed", accessPolicy: { version: 1, actorPolicyHash: "fixture", reads: [] },
+    reply: { version: 1, result: true, plan: null,
+      facts: [{ toolName: "comment.list", phase, observedAt: new Date().toISOString(), parametersHash: "hash", complete: true }],
+      execution: { executionId: "record", requestId: "r1", status: "completed", calls: 1, incomplete: false } } as repository.CodeRequestRow["reply"] });
+  access.revalidateRecord = async (_projects, names) => {
+    if (names.includes("comment.list")) throw new DomainError("FORBIDDEN", "直接调用能力未开放", null);
+  };
+  await expect(service.readRequest(access, "r1")).rejects.toHaveProperty("code", "FORBIDDEN");
+});
 it("失败记录装不下完整权限依据时仅保留失败状态，不交付脱离授权的事实", async () => {
   const { service, access, store } = fixture();
   const context = new CodeExecutionContext();

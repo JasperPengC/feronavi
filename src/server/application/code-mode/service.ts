@@ -48,7 +48,10 @@ export function createCodeModeService(store = repository, executor: CodeStepExec
     if (control) await store.reserveSearch(access.principal);
     const row = await store.getRequest(access.principal, id);
     const reply = snapshot(row);
-    const recovery = await access.revalidateRecord(row.projectIds ?? [], reply.facts.map(fact => fact.toolName), row.reply ? { policy: row.accessPolicy, ...(row.status === "failed" ? { recoverReads: true } : {}) } : undefined);
+    // Internal verification reads use resource ACLs, not the caller's direct
+    // tool grants. The persisted policy below still rechecks every resource.
+    const toolNames = reply.facts.filter(fact => fact.phase !== "verify").map(fact => fact.toolName);
+    const recovery = await access.revalidateRecord(row.projectIds ?? [], toolNames, row.reply ? { policy: row.accessPolicy, ...(row.status === "failed" ? { recoverReads: true } : {}) } : undefined);
     if (recovery && row.status === "failed") {
       const recovered = { ...reply, recovery };
       try { encodeCodeJson(recovered, { bytes: CODE_LIMITS.envelopeBytes }); return recovered; }

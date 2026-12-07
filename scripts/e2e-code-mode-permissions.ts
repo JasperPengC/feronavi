@@ -1,9 +1,9 @@
 import "./_env.ts";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db, sql } from "../src/db/index.ts";
-import { member, role, roleAssignment, projectMembership, pagePermission, page, apiToken, workItem } from "../src/db/schema.ts";
+import { member, role, roleAssignment, projectMembership, pagePermission, page, apiToken, workItem, mcpToolPolicy } from "../src/db/schema.ts";
 import { loadActor } from "../src/server/auth/actor-loader.ts";
 import { createProject } from "../src/server/services/project.service.ts";
 import { createPage } from "../src/server/services/wiki.service.ts";
@@ -33,6 +33,31 @@ try {
   const linked = await invokeCapability(direct, ALL_TOOLS.find(tool => tool.name === "workitem.link")!, { fromWorkItemId: firstItem!.id, toWorkItemId: secondItem!.id, type: "RELATES_TO", userConfirmed: true });
   const unlinked = await invokeCapability(direct, ALL_TOOLS.find(tool => tool.name === "workitem.unlink")!, { workItemId: firstItem!.id, relationId: linked.id, userConfirmed: true });
   assert.equal((unlinked.result as { ok: boolean }).ok, true, "受限令牌删除子关联后仍应按受信父范围完成权限复核");
+  const [receiptPerson] = await db.insert(member).values({ username: `receipt-${randomUUID()}`, email: `${randomUUID()}@test.invalid`, name: "回执能力验收", passwordHash: "unused", status: "ACTIVE" }).returning();
+  await db.insert(roleAssignment).values({ memberId: receiptPerson!.id, roleId: admin!.id, scopeType: "ORG", scopeId: null });
+  const receiptActor = (await loadActor(receiptPerson!.id))!;
+  const receiptToken = await createToken(receiptActor, { name: "内部核验与直接能力分离", tier: "READ_WRITE", projectWhitelist: [project.id] });
+  const receiptIdentity = (await authenticateToken(receiptToken.token, "127.0.0.1"))!;
+  await db.insert(mcpToolPolicy).values({ tokenId: receiptToken.row.id, toolName: "comment.list", effect: "DENY" });
+  const receiptComment = await createComment(actor, { targetType: "WORK_ITEM", targetId: firstItem!.id, body: "内部核验评论" });
+  for (const surface of ["token", "assistant"] as const) {
+    const receiptAccess = surface === "token" ? await tokenCodeAccess({ actor: receiptIdentity.actor, token: receiptIdentity.ctx }, ALL_TOOLS)
+      : await assistantCodeAccess({ actor: receiptIdentity.actor, token: receiptIdentity.ctx, projectIds: [project.id], check: async () => {} }, { namespace: randomUUID(), tools: ALL_TOOLS });
+    const input = { requestId: randomUUID(), code: 'return await api.call("workitem.comments",{workItemId:input.workItemId});', input: { workItemId: firstItem!.id } };
+    const reply = await codeMode.execute(receiptAccess, input);
+    assert.equal(reply.execution.status, "completed");
+    assert.ok(JSON.stringify(reply.result).includes(receiptComment!.id));
+    assert.ok(reply.facts.some(fact => fact.toolName === "comment.list" && fact.phase === "verify"), "必须包含真实内部评论核验事实");
+    assert.deepEqual(await codeMode.readRequest(receiptAccess, input.requestId), reply, "回执查询应保留完整事实且不要求开放内部能力");
+    assert.deepEqual(await codeMode.execute(receiptAccess, input), reply, "同请求重放仅恢复原回执");
+    await assert.rejects(receiptAccess.read("comment.list", { projectId: project.id, targetType: "WORK_ITEM", targetId: firstItem!.id }), { code: "FORBIDDEN" });
+    await db.insert(mcpToolPolicy).values({ tokenId: receiptToken.row.id, toolName: "workitem.comments", effect: "DENY" });
+    try { await assert.rejects(codeMode.readRequest(receiptAccess, input.requestId), { code: "FORBIDDEN" }); }
+    finally {
+      await db.delete(mcpToolPolicy).where(and(eq(mcpToolPolicy.tokenId, receiptToken.row.id), eq(mcpToolPolicy.toolName, "workitem.comments")));
+    }
+  }
+  console.log("PASS 两种Code入口区分直接调用与内部核验；完整回执和重放可读，直接能力拒绝与撤权门禁仍有效");
   const outside = await createProject(actor, { key: `N${randomUUID().replaceAll("-", "").slice(0,10).toUpperCase()}`, name: "即时写后撤权范围" });
   const create = ALL_TOOLS.find(tool => tool.name === "workitem.create")!;
   for (const restriction of ["read-only", "no-permissions", "foreign-project"] as const) {
