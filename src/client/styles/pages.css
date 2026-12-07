@@ -2035,7 +2035,6 @@
 .issues-trend { display: flex; align-items: stretch; height: 160px; position: relative; }
 .issues-trend-day { flex: 1; min-width: 0; height: 100%; border-radius: 4px 4px 0 0; }
 .issues-trend-day:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--primary) 7%, transparent); }
-.issues-trend-day:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: -2px; }
 .issues-trend-bars { display: flex; align-items: flex-end; justify-content: center; gap: 2px; height: 100%; padding-inline: 2px; }
 .issues-trend-bar { width: 8px; max-width: calc(50% - 1px); border-radius: 3px 3px 0 0; }
 .issues-trend-bar.is-created, .issues-trend-legend i.is-created { background: var(--primary); }
@@ -2064,7 +2063,7 @@
 .org-chart-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(240px, 1fr); gap: var(--space-3); }
 .org-chart-tree { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .org-chart-node { display: flex; align-items: center; gap: 7px; min-height: 36px; padding: 5px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg); cursor: pointer; }
-.org-chart-node.is-selected { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 9%, transparent); }
+.org-chart-node.is-selected { background: color-mix(in srgb, var(--primary) 9%, transparent); }
 .org-chart-toggle { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border: 0; background: transparent; color: var(--text-muted); cursor: pointer; }
 .org-chart-leaf { width: 20px; }
 .org-chart-mark { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: var(--radius-sm); background: var(--bg-subtle); color: var(--text-muted); }

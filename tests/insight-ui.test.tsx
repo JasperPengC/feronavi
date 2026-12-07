@@ -131,6 +131,12 @@ describe("洞察页", () => {
     expect(document.querySelector('svg[aria-label^="燃尽图"]')).toBeTruthy();     // BURNDOWN
     expect(document.querySelector('svg[aria-label^="累积流图"]')).toBeTruthy();    // CUMULATIVE_FLOW
     expect(document.querySelector('[aria-label="2026-10-01 · 2"]')).toBeTruthy(); // ACTIVITY_HEATMAP
+    const heatmapDay = screen.getByRole("img", { name: "2026-10-01 · 2" });
+    fireEvent.focus(heatmapDay);
+    expect(screen.getByRole("tooltip").textContent).toContain("2026-10-01 · 2");
+    expect(heatmapDay.closest(".insight-widget")?.contains(screen.getByRole("tooltip"))).not.toBe(true);
+    fireEvent.keyDown(heatmapDay, { key: "Escape" });
+    expect(screen.queryByRole("tooltip")).toBeNull();
     // 不再有"尚未实现 / 待渲染"占位
     expect(screen.queryByText(/尚未实现/)).toBeNull();
     expect(screen.queryByText(/待渲染/)).toBeNull();

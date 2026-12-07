@@ -1803,7 +1803,12 @@ body { background: var(--surface-panel); }
   font-size: var(--text-xs); font-weight: 400; line-height: 1.5; white-space: normal; overflow-wrap: anywhere;
   box-shadow: var(--shadow-tooltip); pointer-events: auto;
 }
-.chart-tip-host:focus-visible { outline: var(--focus-width) solid var(--focus-ring); outline-offset: -2px; border-radius: 4px; }
+.chart-tip-host:focus-visible { outline: none; }
+/* 当前数据点和悬浮数值表示图表焦点，避免给绘图区加整块选中框。 */
+:is(rect, circle, span[role="img"]).chart-tip-host:focus-visible { filter: brightness(.85); }
+svg.chart-tip-host:focus-visible circle { r: 5px; }
+svg.chart-tip-host:focus-visible .chart-active-marker { stroke-width: 2; }
+:is(div, span).chart-tip-host:focus-visible { background-color: color-mix(in srgb, var(--primary) 7%, transparent); }
 .chart-plot { position: relative; }
 .chart-hover-tip { display: flex; flex-direction: column; gap: 2px; font-variant-numeric: tabular-nums; }
 .chart-hover-tip strong { color: var(--text); font-weight: 600; }

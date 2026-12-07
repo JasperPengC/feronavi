@@ -12,7 +12,9 @@
 .markdown-diagram summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; gap: 6px; width: fit-content; list-style: none; }
 .markdown-diagram summary::-webkit-details-marker { display: none; }
 .markdown-diagram details[open] summary svg { transform: rotate(180deg); }
-.markdown-diagram summary:focus-visible, .markdown-diagram-viewport:focus-visible, .markdown-table-scroll:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+.markdown-diagram summary:focus-visible, .markdown-table-scroll:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+.markdown-diagram-viewport:focus-visible { outline: none; scrollbar-color: var(--primary) transparent; }
+.markdown-diagram-viewport:focus-visible + .markdown-diagram-tools { color: var(--primary); background: color-mix(in srgb, var(--primary) 7%, transparent); border-radius: 4px; }
 .markdown-diagram pre { max-height: 320px; overflow: auto; }
 @media (max-width: 760px) { .markdown-diagram summary, .markdown-diagram-tools .btn { min-height: 44px !important; } }
 /* 旧内容的失效引用保留可读文字；不伪装为可访问链接。 */

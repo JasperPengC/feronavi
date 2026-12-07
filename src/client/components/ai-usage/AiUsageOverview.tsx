@@ -204,6 +204,7 @@ function DistributionChart({
                     {row.unknownTotalAttempts > 0 && <span>{row.unknownTotalAttempts} {en ? "requests have unknown usage; known values only" : "次请求用量未知；仅累计已知值"}</span>}
                   </>}>{trigger => <circle
                     {...trigger}
+                    className="chart-tip-host"
                     tabIndex={0}
                     aria-label={`${row.label ?? (en ? "Unrecorded" : "未记录")}: ${n(row[metric])}`}
                     cx="90"
@@ -253,7 +254,7 @@ function DistributionChart({
                         className="ai-usage-dot"
                         style={{ background: colors[i] }}
                       />
-                      <Tooltip content={row.label ? (labelFor?.(row.label) ?? row.label) : en ? "Unrecorded" : "未记录"}>{trigger => <span {...trigger} tabIndex={0}>
+                      <Tooltip content={row.label ? (labelFor?.(row.label) ?? row.label) : en ? "Unrecorded" : "未记录"}>{trigger => <span {...trigger} className="chart-tip-host" tabIndex={0}>
                         {row.label
                           ? (labelFor?.(row.label) ?? row.label)
                           : en
@@ -263,7 +264,7 @@ function DistributionChart({
                     </td>
                     <td>{n(row.modelCalls)}</td>
                     <td>
-                      <Tooltip content={row.unknownTotalAttempts ? `${row.unknownTotalAttempts} ${en ? "requests have unknown usage; only known values are counted" : "次请求用量未知；仅累计已知值"}` : (en ? "Reported token usage" : "服务已返回的 Token 用量")}>{trigger => <span {...trigger} tabIndex={0}>
+                      <Tooltip content={row.unknownTotalAttempts ? `${row.unknownTotalAttempts} ${en ? "requests have unknown usage; only known values are counted" : "次请求用量未知；仅累计已知值"}` : (en ? "Reported token usage" : "服务已返回的 Token 用量")}>{trigger => <span {...trigger} className="chart-tip-host" tabIndex={0}>
                       {n(row.totalTokens)}
                       {row.unknownTotalAttempts > 0 ? " *" : ""}
                       </span>}</Tooltip>

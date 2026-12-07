@@ -109,7 +109,7 @@ export function AiUsageTrend({
       </header>
       <div className="ai-usage-chart-legend">
         {series.map((s) => (
-          <Tooltip key={s.key} content={s.key === "cachedInputTokens" ? (en ? "Cached tokens are included in input, not added again." : "缓存 Token 已包含在输入中，不重复相加。") : s.label}>{trigger => <span {...trigger} tabIndex={0}>
+          <Tooltip key={s.key} content={s.key === "cachedInputTokens" ? (en ? "Cached tokens are included in input, not added again." : "缓存 Token 已包含在输入中，不重复相加。") : s.label}>{trigger => <span {...trigger} className="chart-tip-host" tabIndex={0}>
             <i style={{ background: s.color }} />
             {s.label}
           </span>}</Tooltip>
@@ -127,6 +127,7 @@ export function AiUsageTrend({
         </div>}>{trigger => (
           <svg
             {...trigger}
+            className="chart-tip-host"
             viewBox="0 0 550 218"
             role="img"
             tabIndex={0}
@@ -234,6 +235,7 @@ export function AiUsageTrend({
             {points[selected] && (
               <>
                 <line
+                  className="chart-active-marker"
                   x1={x(selected)}
                   x2={x(selected)}
                   y1="26"

@@ -63,7 +63,7 @@ function BurndownChart({ data }: { data: Burndown }) {
             <strong>{p.date}</strong><span>{tr("in.actualRemaining")} {p.remaining}</span>
             <span>{tr("in.colScope")} {p.scope} · {tr("in.colDone")} {p.done}</span>
           </>}>
-            {(trigger) => <rect {...trigger} x={x(i) - Math.max(4, (W - PAD * 2) / Math.max(1, pts.length - 1) / 2)} y={PAD}
+            {(trigger) => <rect {...trigger} className="chart-tip-host" x={x(i) - Math.max(4, (W - PAD * 2) / Math.max(1, pts.length - 1) / 2)} y={PAD}
               width={Math.max(8, (W - PAD * 2) / Math.max(1, pts.length - 1))} height={H - PAD * 2} fill="transparent" pointerEvents="all"
               role="img" aria-label={`${p.date}，剩余 ${p.remaining}`} tabIndex={0}
               onPointerEnter={(event) => { trigger.onPointerEnter?.(event); setHover(i); }}
@@ -118,7 +118,7 @@ function CumulativeFlowChart({ data }: { data: CumulativeFlow }) {
               <Tooltip key={`${s.date}-${c}`} followPointer className="chart-hover-tip" content={<>
                 <strong>{s.date}</strong><span>{LABEL[c] ?? c} {v}</span><span>{tr("in.colTotal")} {s.total}</span>
               </>}>
-                {(trigger) => <rect {...trigger} x={PAD + i * bw + 1} y={yTop} width={Math.max(1, bw - 2)} height={h}
+                {(trigger) => <rect {...trigger} className="chart-tip-host" x={PAD + i * bw + 1} y={yTop} width={Math.max(1, bw - 2)} height={h}
                   fill={COLORS[c] ?? "var(--text-faint)"} pointerEvents="all" tabIndex={0} role="img"
                   aria-label={`${s.date}，${LABEL[c] ?? c} ${v}`} />}
               </Tooltip>
@@ -501,8 +501,10 @@ function WidgetBody({ dashboardId, widgetId, type }: { dashboardId: string; widg
     <div style={{ display: "grid", gap: 6 }}>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 3 }}>
         {cells.map((c) => (
-          <span key={c.date} role="img" title={`${c.date} · ${c.value}`} aria-label={`${c.date} · ${c.value}`}
-            style={{ width: 12, height: 12, borderRadius: 3, background: "var(--primary)", opacity: 0.25 + 0.75 * (c.value / max) }} />
+          <Tooltip key={c.date} followPointer className="chart-hover-tip" content={`${c.date} · ${c.value}`}>
+            {trigger => <span {...trigger} className="chart-tip-host" role="img" tabIndex={0} aria-label={`${c.date} · ${c.value}`}
+              style={{ width: 12, height: 12, borderRadius: 3, background: "var(--primary)", opacity: 0.25 + 0.75 * (c.value / max) }} />}
+          </Tooltip>
         ))}
       </div>
       {note}

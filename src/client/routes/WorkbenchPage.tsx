@@ -376,7 +376,7 @@ function TrendChart({ points, series }: {
           <Tooltip key={p.d} followPointer className="chart-hover-tip" content={<>
             <strong>{p.d}</strong><span>{tr("workbench.seriesActivity")} {a[i]?.n ?? 0}</span><span>{tr("workbench.seriesCreated")} {c[i]?.n ?? 0}</span>
           </>}>
-            {(trigger) => <rect {...trigger} x={PADL + i * step - step / 2} y={PADT} width={Math.max(6, step)} height={H - PADT - PADB}
+            {(trigger) => <rect {...trigger} className="chart-tip-host" x={PADL + i * step - step / 2} y={PADT} width={Math.max(6, step)} height={H - PADT - PADB}
               fill="transparent" pointerEvents="all" tabIndex={0} role="img" aria-label={`${p.d}，活动 ${a[i]?.n ?? 0}，新建 ${c[i]?.n ?? 0}`}
               onPointerEnter={(event) => { trigger.onPointerEnter?.(event); setHover(i); }}
               onFocus={(event) => { trigger.onFocus?.(event); setHover(i); }}
