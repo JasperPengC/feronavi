@@ -52,7 +52,10 @@ const aggregate = () => sql`
  count(*) filter(where kind in ('CHAT','EMBEDDING') and total_tokens is null)::int as "unknownTotalAttempts",
  count(*) filter(where kind in ('CHAT','EMBEDDING') and input_tokens is null)::int as "unknownInputAttempts",
  count(*) filter(where kind='CHAT' and output_tokens is null)::int as "unknownOutputAttempts",
- count(*) filter(where kind='CHAT' and cached_input_tokens is null)::int as "unknownCachedAttempts"`;
+ count(*) filter(where kind='CHAT' and cached_input_tokens is null)::int as "unknownCachedAttempts",
+ count(*) filter(where kind in ('CHAT','EMBEDDING') and (input_tokens is null or (kind='CHAT' and (output_tokens is null or cached_input_tokens is null))) and status in ('FAILED','CANCELLED','INTERRUPTED'))::int as "incompleteUsageFailedCalls",
+ count(*) filter(where kind in ('CHAT','EMBEDDING') and (input_tokens is null or (kind='CHAT' and (output_tokens is null or cached_input_tokens is null))) and status='RUNNING')::int as "incompleteUsageRunningCalls",
+ count(*) filter(where kind in ('CHAT','EMBEDDING') and (input_tokens is null or (kind='CHAT' and (output_tokens is null or cached_input_tokens is null))) and status='SUCCEEDED')::int as "incompleteUsageSucceededCalls"`;
 function numbers(row: Record<string, unknown>) {
   return Object.fromEntries(
     Object.entries(row).map(([key, value]) => [

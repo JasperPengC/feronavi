@@ -366,19 +366,30 @@
   fill: var(--text-muted);
   font-size: 10px;
 }
-.ai-usage-trend-values {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-3);
+.ai-usage-missing-trigger {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: none;
   font-size: var(--text-xs);
   color: var(--text-muted);
-  min-height: 20px;
+  cursor: help;
 }
-.ai-usage-trend-values strong {
-  color: var(--text);
+.ai-usage-tooltip {
+  max-width: min(360px, calc(100vw - 24px));
+}
+.ai-usage-tooltip > div,
+.ai-usage-tooltip > div > span {
+  display: block;
+}
+.ai-usage-tooltip strong {
   font-variant-numeric: tabular-nums;
   font-weight: var(--weight-medium);
 }
+.ai-usage-missing-details p { margin: var(--space-1) 0; }
 .ai-usage-record-actions {
   display: flex;
   align-items: center;

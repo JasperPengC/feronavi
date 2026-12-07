@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocale } from "../../i18n/index.ts";
 import { Select } from "../Select.tsx";
+import { Tooltip } from "../ui/Tooltip.tsx";
 import { AiUsageMissingTokens } from "./AiUsageMissingTokens.tsx";
 import type { AiUsageResult } from "./types.ts";
 
@@ -79,6 +80,13 @@ export function AiUsageTrend({
           maximumFractionDigits: 1,
           notation: v >= 10000 ? "compact" : "standard",
         });
+  const selectPoint = (clientX: number, element: SVGSVGElement) => {
+    const rect = element.getBoundingClientRect();
+    if (!rect.width) return;
+    setActive(Math.round(Math.max(0, Math.min(1,
+      (((clientX - rect.left) / rect.width) * 550 - 48) / 480,
+    )) * (points.length - 1)));
+  };
   return (
     <section
       className="ai-usage-chart ai-usage-trend"
@@ -101,10 +109,10 @@ export function AiUsageTrend({
       </header>
       <div className="ai-usage-chart-legend">
         {series.map((s) => (
-          <span key={s.key}>
+          <Tooltip key={s.key} content={s.key === "cachedInputTokens" ? (en ? "Cached tokens are included in input, not added again." : "缓存 Token 已包含在输入中，不重复相加。") : s.label}>{trigger => <span {...trigger} tabIndex={0}>
             <i style={{ background: s.color }} />
             {s.label}
-          </span>
+          </span>}</Tooltip>
         ))}
       </div>
       {(data.summary.modelCalls ?? 0) === 0 ? (
@@ -112,8 +120,13 @@ export function AiUsageTrend({
           {en ? "No model requests in this range" : "当前范围没有模型请求"}
         </div>
       ) : (
-        <>
+        <Tooltip followPointer className="chart-hover-tip ai-usage-tooltip" content={<div aria-live="polite">
+          <strong>{points[selected] ? date(points[selected]!.at) : "—"} UTC</strong>
+          {series.map(s => <span key={s.key}>{s.label} <strong>{n(value(selected, s.key))}</strong></span>)}
+          <AiUsageMissingTokens usage={points[selected]?.row} inline />
+        </div>}>{trigger => (
           <svg
+            {...trigger}
             viewBox="0 0 550 218"
             role="img"
             tabIndex={0}
@@ -136,21 +149,17 @@ export function AiUsageTrend({
                 );
               }
             }}
-            onMouseMove={(event) => {
-              const rect = event.currentTarget.getBoundingClientRect();
-              setActive(
-                Math.round(
-                  Math.max(
-                    0,
-                    Math.min(
-                      1,
-                      (((event.clientX - rect.left) / rect.width) * 550 - 48) /
-                        480,
-                    ),
-                  ) *
-                    (points.length - 1),
-                ),
-              );
+            onPointerMove={(event) => {
+              trigger.onPointerMove?.(event);
+              selectPoint(event.clientX, event.currentTarget);
+            }}
+            onPointerDown={(event) => {
+              trigger.onPointerDown?.(event);
+              selectPoint(event.clientX, event.currentTarget);
+            }}
+            onClick={(event) => {
+              if (event.detail > 0) selectPoint(event.clientX, event.currentTarget);
+              trigger.onClick?.(event);
             }}
           >
             {[0, 0.25, 0.5, 0.75, 1].map((r) => (
@@ -247,18 +256,7 @@ export function AiUsageTrend({
               </>
             )}
           </svg>
-          <div className="ai-usage-trend-values" aria-live="polite">
-            <span>
-              {points[selected] ? date(points[selected]!.at) : "—"} UTC
-            </span>
-            {series.map((s) => (
-              <span key={s.key}>
-                {s.label} <strong>{n(value(selected, s.key))}</strong>
-              </span>
-            ))}
-          </div>
-          <AiUsageMissingTokens usage={points[selected]?.row} />
-        </>
+        )}</Tooltip>
       )}
       <p className="ai-usage-chart-note">
         {en

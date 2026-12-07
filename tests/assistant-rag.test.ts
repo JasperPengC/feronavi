@@ -101,7 +101,54 @@ vi.mock("../src/server/services/assistant-tools.ts", () => ({
   },
 }));
 import { chatRag } from "../src/server/services/rag.service.ts";
+it("要求引用项目文档时，无本轮资料读取不能交付模型编造的原文", async () => {
+  state.turn.mockReset().mockResolvedValue({ content: "根据《不存在的检查清单》，原文是已经全部验收通过。", calls: [], usage: 5 });
+  const reply = await chatRag(actor, { question: "根据项目文档说明发布条件，请引用实际文档原文。", projectIds: [state.project] });
+  expect(reply.ok).toBe(false);
+  expect(reply.answer).toBeNull();
+  expect(reply.citations).toEqual([]);
+  expect(reply.note).toMatch(/未.*(?:资料|文档)|没有.*(?:资料|文档)/u);
+});
+it("文档引用纠正后必须取得本轮真实检索依据", async () => {
+  state.turn.mockReset()
+    .mockResolvedValueOnce({ content: "引用一份旧文档。", calls: [], usage: 5 })
+    .mockResolvedValueOnce({ content: "", calls: [{ id: "source", name: "knowledge_search", arguments: JSON.stringify({ projectId: state.project, q: "发布条件" }) }], usage: 5 })
+    .mockResolvedValue({ content: "依据本轮文档：fact。", calls: [], usage: 5 });
+  const reply = await chatRag(actor, { question: "根据项目文档说明发布条件，请引用实际文档原文。", projectIds: [state.project] });
+  expect(reply).toMatchObject({ ok: true, answer: "依据本轮文档：fact。", mode: "vector" });
+  expect(reply.citations[0]).toMatchObject({ pageId: state.page, snippet: "fact" });
+});
 import { CodeModeError } from "../src/server/application/code-mode/limits.ts";
+it("成功空检索可如实回答没有匹配文档", async () => {
+  state.rawRead = { mode: "vector", hits: [] };
+  state.turn.mockReset()
+    .mockResolvedValueOnce({ content: "", calls: [{ id: "empty", name: "knowledge_search", arguments: JSON.stringify({ projectId: state.project, q: "未存在的资料" }) }], usage: 5 })
+    .mockResolvedValue({ content: "当前可访问文档中没有匹配结果。", calls: [], usage: 5 });
+  const reply = await chatRag(actor, { question: "请搜索项目文档。", projectIds: [state.project] });
+  expect(reply).toMatchObject({ ok: true, citations: [] });
+  expect(reply.answer).toMatch(/未取得.*文档|没有.*匹配/u);
+});
+it("空检索后模型继续编造原文时仍以真实无来源结果交付", async () => {
+  state.rawRead = { mode: "vector", hits: [] };
+  state.turn.mockReset()
+    .mockResolvedValueOnce({ content: "", calls: [{ id: "empty", name: "knowledge_search", arguments: JSON.stringify({ projectId: state.project, q: "无结果" }) }], usage: 5 })
+    .mockResolvedValue({ content: "根据《虚构文档》原文所有验收已通过。", calls: [], usage: 5 });
+  const reply = await chatRag(actor, { question: "请搜索项目文档并引用原文。", projectIds: [state.project] });
+  expect(reply).toMatchObject({ ok: true, citations: [] });
+  expect(reply.answer).not.toContain("虚构文档");
+  expect(reply.answer).toMatch(/无法.*引用/u);
+});
+it("未取得所需文档时保留已登记建议，但不能交付编造原文", async () => {
+  state.extra = [{ name: "workitem.update", kind: "write", description: "update", inputSchema: {} }];
+  state.propose.mockResolvedValue({ id: "a", toolName: "workitem.update", status: "pending" });
+  state.turn.mockReset()
+    .mockResolvedValueOnce({ content: "", calls: [{ id: "proposal", name: "propose_workitem_update", arguments: JSON.stringify({ workItemId: state.page, title: "updated" }) }], usage: 5 })
+    .mockResolvedValue({ content: "依据《虚构文档》原文已经准备建议。", calls: [], usage: 5 });
+  const reply = await chatRag(actor, { question: "根据项目文档更新任务并引用原文。", projectIds: [state.project] }, undefined, undefined, { persistent: true });
+  expect(reply).toMatchObject({ ok: true, actions: [{ id: "a", status: "pending" }] });
+  expect(reply.answer).not.toContain("虚构文档");
+  expect(reply.answer).toMatch(/尚未.*文档|未.*文档/u);
+});
 import { readCapabilitySnapshot } from "../src/server/application/tool-gateway.ts";
 import { currentCodeContext, withCodeContext } from "../src/server/application/code-mode/context.ts";
 it("下一轮保留已校验的问答上下文和独立服务端确认状态，历史不替代实时读取", async () => {
@@ -343,6 +390,14 @@ it("只计算显式输入且成功返回JSON时仍可回答，无需伪造业务
   state.turn.mockReset().mockResolvedValueOnce({ content: "", calls: [{ id: "script", name: "code_execute", arguments: JSON.stringify({ code: "return {sum:input.a+input.b};", input: { a: 1, b: 2 } }) }], usage: 1 }).mockResolvedValue({ content: "计算结果为3", calls: [], usage: 1 });
   const result = await chatRag(actor, { question: "计算1+2" }, undefined, undefined, { toolMode: "code" });
   expect(result).toMatchObject({ ok: true, answer: "计算结果为3" });
+});
+it("缺少所需文档来源仍保留Code待确认计划，并清除编造原文", async () => {
+  state.codeExecute.mockResolvedValue({ version: 1, result: { prepared: true }, facts: [], plan: { planId: "prepared-plan" }, execution: { executionId: "planned", requestId: "request", status: "completed", calls: 1, incomplete: false } });
+  state.turn.mockReset().mockResolvedValueOnce({ content: "", calls: [{ id: "script", name: "code_execute", arguments: JSON.stringify({ code: "return {prepared:true};" }) }], usage: 1 }).mockResolvedValue({ content: "根据《虚构文档》原文已准备计划。", calls: [], usage: 1 });
+  const reply = await chatRag(actor, { question: "根据项目文档准备修改计划并引用原文。" }, undefined, undefined, { toolMode: "code", persistent: true });
+  expect(reply).toMatchObject({ ok: true, codeExecutions: [{ executionId: "planned", plan: { planId: "prepared-plan" } }] });
+  expect(reply.answer).not.toContain("虚构文档");
+  expect(reply.answer).toMatch(/无法.*引用/u);
 });
 it.each(["tools", "code"] as const)("%s模式的基础质量读取保留领域复核参数，不能仅复核项目可见性", async toolMode => {
   state.extra = [{ name: "testCase.get", kind: "read", description: "case", inputSchema: {} }];

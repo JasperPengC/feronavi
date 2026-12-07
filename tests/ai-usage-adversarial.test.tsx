@@ -15,7 +15,10 @@ import type { AiUsageResult } from "../src/client/components/ai-usage/types.ts";
 import { setLocale } from "../src/client/i18n/index.ts";
 
 const clients: QueryClient[] = [];
-beforeEach(() => setLocale("zh-CN"));
+beforeEach(() => {
+  setLocale("zh-CN");
+  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+});
 afterEach(() => {
   cleanup();
   clients.splice(0).forEach((client) => client.clear());
@@ -165,15 +168,21 @@ it("切换筛选中止旧请求，迟到响应不能覆盖新结果", async () =
   expect(screen.getByText("fast")).toBeTruthy();
 });
 
-it("输入、输出或缓存缺失时总览注明分项不完整，即使总 Token 已知", () => {
-  render(<AiUsageOverview data={fixture()} />);
+it("总览通过悬浮说明解释缺失明细，不把失败请求说成当前模型故障", () => {
+  const data = fixture();
+  data.summary.incompleteUsageFailedCalls = 1;
+  data.summary.incompleteUsageRunningCalls = 0;
+  data.summary.incompleteUsageSucceededCalls = 0;
+  render(<AiUsageOverview data={data} />);
+  fireEvent.focus(screen.getByRole("button", { name: "Token 明细说明" }));
   expect(
-    screen.getByText(/分项用量缺失.*输入.*1.*输出.*1.*缓存.*1/),
-  ).toBeTruthy();
+    screen.getByRole("tooltip").textContent,
+  ).toMatch(/失败或中断.*1/u);
+  expect(screen.getByRole("tooltip").textContent).toMatch(/已知值/u);
 });
 
 it("趋势明确指出当前时段的缺失分项，不能把部分累计画成完整用量", () => {
-  render(
+  const { container } = render(
     <AiUsageTrend
       data={fixture()}
       from="2026-01-01"
@@ -182,7 +191,24 @@ it("趋势明确指出当前时段的缺失分项，不能把部分累计画成�
       onGranularityChange={() => {}}
     />,
   );
-  expect(
-    screen.getByText(/分项用量缺失.*输入.*1.*输出.*1.*缓存.*1/),
-  ).toBeTruthy();
+  expect(container.querySelector(".ai-usage-trend-values")).toBeNull();
+  const chart = screen.getByRole("img");
+  fireEvent.focus(chart);
+  expect(screen.getByRole("tooltip").textContent).toMatch(/输入.*1.*输出.*1.*缓存.*1/u);
+  expect(container.contains(screen.getByRole("tooltip"))).toBe(false);
+  fireEvent.keyDown(chart, { key: "Escape" });
+  expect(screen.queryByRole("tooltip")).toBeNull();
+});
+
+it("触屏轻点直接选择所点时段，无须先移动指针", () => {
+  const data = fixture();
+  data.trend = [1, 2, 3].map(day => ({ at: `2026-01-0${day}T00:00:00Z`, inputTokens: day * 10, outputTokens: day, cachedInputTokens: 0 }));
+  render(<AiUsageTrend data={data} from="2026-01-01" to="2026-01-03" granularity="day" onGranularityChange={() => {}} />);
+  const chart = screen.getByRole("img");
+  vi.spyOn(chart, "getBoundingClientRect").mockReturnValue({ left: 0, top: 0, width: 550, height: 218, right: 550, bottom: 218, x: 0, y: 0, toJSON() {} });
+  const tap = new Event("pointerdown", { bubbles: true });
+  Object.assign(tap, { pointerType: "touch", clientX: 48, clientY: 90 });
+  fireEvent(chart, tap);
+  fireEvent.click(chart, { detail: 1, clientX: 48, clientY: 90 });
+  expect(screen.getByRole("tooltip").textContent).toMatch(/01-01 UTC输入 10输出 1/u);
 });

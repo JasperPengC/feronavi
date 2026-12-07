@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useLocale } from "../../i18n/index.ts";
 import { Icon, type IconName } from "../Icon.tsx";
 import { Button } from "../ui/Button.tsx";
+import { Tooltip } from "../ui/Tooltip.tsx";
 import { AiUsageTrend } from "./AiUsageTrend.tsx";
 import { AiUsageMissingTokens } from "./AiUsageMissingTokens.tsx";
 import type { AiUsageResult } from "./types.ts";
@@ -196,8 +197,15 @@ function DistributionChart({
                 const start = offset;
                 offset += fraction;
                 return fraction > 0 ? (
-                  <circle
-                    key={row.label ?? i}
+                  <Tooltip key={row.label ?? i} followPointer className="chart-hover-tip" content={<>
+                    <strong>{row.label ? (labelFor?.(row.label) ?? row.label) : en ? "Unrecorded" : "未记录"}</strong>
+                    <span>{en ? "Requests" : "请求数"} {n(row.modelCalls)}</span>
+                    <span>Token {n(row.totalTokens)}</span>
+                    {row.unknownTotalAttempts > 0 && <span>{row.unknownTotalAttempts} {en ? "requests have unknown usage; known values only" : "次请求用量未知；仅累计已知值"}</span>}
+                  </>}>{trigger => <circle
+                    {...trigger}
+                    tabIndex={0}
+                    aria-label={`${row.label ?? (en ? "Unrecorded" : "未记录")}: ${n(row[metric])}`}
                     cx="90"
                     cy="90"
                     r="65"
@@ -208,11 +216,7 @@ function DistributionChart({
                     strokeDasharray={`${fraction} ${1 - fraction}`}
                     strokeDashoffset={-start}
                     transform="rotate(-90 90 90)"
-                  >
-                    <title>
-                      {row.label}: {n(row[metric])}
-                    </title>
-                  </circle>
+                  />}</Tooltip>
                 ) : null;
               })}
             <text
@@ -249,24 +253,20 @@ function DistributionChart({
                         className="ai-usage-dot"
                         style={{ background: colors[i] }}
                       />
-                      <span title={row.label ?? undefined}>
+                      <Tooltip content={row.label ? (labelFor?.(row.label) ?? row.label) : en ? "Unrecorded" : "未记录"}>{trigger => <span {...trigger} tabIndex={0}>
                         {row.label
                           ? (labelFor?.(row.label) ?? row.label)
                           : en
                             ? "Unrecorded"
                             : "未记录"}
-                      </span>
+                      </span>}</Tooltip>
                     </td>
                     <td>{n(row.modelCalls)}</td>
-                    <td
-                      title={
-                        row.unknownTotalAttempts
-                          ? `${row.unknownTotalAttempts} ${en ? "requests with unknown usage" : "次请求用量未知"}`
-                          : undefined
-                      }
-                    >
+                    <td>
+                      <Tooltip content={row.unknownTotalAttempts ? `${row.unknownTotalAttempts} ${en ? "requests have unknown usage; only known values are counted" : "次请求用量未知；仅累计已知值"}` : (en ? "Reported token usage" : "服务已返回的 Token 用量")}>{trigger => <span {...trigger} tabIndex={0}>
                       {n(row.totalTokens)}
                       {row.unknownTotalAttempts > 0 ? " *" : ""}
+                      </span>}</Tooltip>
                     </td>
                   </tr>
                 ))}

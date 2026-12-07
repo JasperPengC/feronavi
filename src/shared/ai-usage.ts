@@ -112,6 +112,8 @@ export function summarizeAiCalls(
     const total = values.reduce((a, b) => a + b, 0);
     return values.length && Number.isSafeInteger(total) ? total : null;
   };
+  const incomplete = model.filter(c => usageCount(c.inputTokens) === null ||
+    c.kind === "CHAT" && (usageCount(c.outputTokens) === null || usageCount(c.cachedInputTokens) === null));
   return {
     modelCalls: model.length,
     chatCalls: model.filter((c) => c.kind === "CHAT").length,
@@ -129,6 +131,9 @@ export function summarizeAiCalls(
     unknownTotalAttempts: model.filter(
       (c) => usageCount(c.totalTokens) === null,
     ).length,
+    incompleteUsageFailedCalls: incomplete.filter(c => ["FAILED", "CANCELLED", "INTERRUPTED"].includes(c.status)).length,
+    incompleteUsageRunningCalls: incomplete.filter(c => c.status === "RUNNING").length,
+    incompleteUsageSucceededCalls: incomplete.filter(c => c.status === "SUCCEEDED").length,
   };
 }
 export interface AiCallView extends UsageValues, ModelSnapshot {

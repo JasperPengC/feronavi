@@ -242,6 +242,7 @@ export async function chatRag(
       codeTools.context.budget.preserveDelivery(assistantReplyReadBound({ evidence: [...evidence, nextEvidence], actions }, !!options.token));
     }
     evidence.push(nextEvidence);
+    readCoverage.observeKnowledge(tool.name, resources.some(resource => resource.kind === "page"));
     readCoverage?.observe(result.parameters);
     if (result.projectId) observations.push(
       observeAssistantPlan(tool.name, result.projectId, result.value),
@@ -470,6 +471,18 @@ export async function chatRag(
     await withCodeContext(codeTools.context, checkOutput);
   }
   else await checkOutput();
+  if (readCoverage.missingKnowledgeSource()) {
+    await options.emit?.({ type: "reset" });
+    if (actions.length || codeTools?.executions.some(execution => execution.plan)) {
+      answer = "操作建议已准备；本轮未取得所要求的文档原文，无法提供原文引用，请核对建议后确认。";
+      streamedAnswer = false;
+    } else if (!readCoverage.missingKnowledge()) {
+      answer = "本轮查询未取得可引用的文档原文，无法提供原文引用。请调整查询范围或检查资料是否已入库。";
+      streamedAnswer = false;
+    } else return { ok: false, answer: null, citations: [], mode: "none", scope, evidence, actions,
+      usage: summarizeAssistantUsage(usageAttempts), ...(codeTools ? { codeExecutions: codeTools.executions } : {}),
+      note: "本轮未取得可核验的文档资料，无法提供原文引用。请检查资料权限或缩小查询范围。" };
+  }
   if (codeTools?.executions.length && !codeTools.hasCompletedExecution && !codeTools.context.facts.some(fact => fact.complete) && !evidence.length) {
     await options.emit?.({ type: "reset" });
     return { ok: false, answer: null, citations: [], mode: "none", scope, usage: summarizeAssistantUsage(usageAttempts), codeExecutions: codeTools.executions, note: "本轮脚本未取得可核验的业务结果，也未生成操作计划。" };

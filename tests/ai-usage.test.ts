@@ -113,6 +113,16 @@ it("完全未知的总量不显示零，真实零用量保持零", () => {
     summarizeAiCalls([{ kind: "CHAT", status: "SUCCEEDED", totalTokens: 0 }]),
   ).toMatchObject({ totalTokens: 0, unknownTotalAttempts: 0 });
 });
+it("缺失明细区分失败、处理中和成功未报告，向量的缓存与输出不算缺失", () => {
+  const summary = summarizeAiCalls([
+    { kind: "CHAT", status: "FAILED", inputTokens: null },
+    { kind: "CHAT", status: "RUNNING", inputTokens: null },
+    { kind: "CHAT", status: "SUCCEEDED", inputTokens: 10, outputTokens: 2, totalTokens: 12, cachedInputTokens: null },
+    { kind: "EMBEDDING", status: "SUCCEEDED", inputTokens: 5, totalTokens: 5, outputTokens: null, cachedInputTokens: null },
+    { kind: "TOOL", status: "FAILED" },
+  ]);
+  expect(summary).toMatchObject({ incompleteUsageFailedCalls: 1, incompleteUsageRunningCalls: 1, incompleteUsageSucceededCalls: 1, totalTokens: 17 });
+});
 it("配置快照不包含密钥或URL里的凭据和查询，版本显式保存", () => {
   const snapshot = modelSnapshot({
     baseUrl: "https://alice:secret@models.example/v1?key=hidden",
