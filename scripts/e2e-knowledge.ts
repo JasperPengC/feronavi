@@ -61,6 +61,18 @@ try {
   const kw = await knowledge.searchKnowledge(admin, pid, "反向代理");
   ok("**无 key 时检索仍可用**（退化为关键词）", kw.mode === "keyword" && kw.hits.length >= 1, JSON.stringify(kw).slice(0, 90));
   ok("检索提示写明退化原因", /未配置 AI/.test(kw.note ?? ""), String(kw.note));
+  const longBody = "# 客户端验收\n" + "背景说明。".repeat(40) + "\n明确结论：Claude Desktop 客户端验收通过。";
+  const longPage = await wiki.createPage(admin, pid, { title: "完整问答正文", content: longBody });
+  await knowledge.reindexPage(admin, longPage!.id);
+  const longHit = (await knowledge.searchKnowledge(admin, pid, "Desktop")).hits.find(hit => hit.pageId === longPage!.id)!;
+  ok("搜索仍返回短展示摘录，长正文结论不假装已在摘录中", !!longHit && !longHit.snippet.includes("明确结论"));
+  const fullSource = await knowledge.loadKnowledgeAnswerSources(admin, [longHit]);
+  ok("问答来源取得命中片段完整正文并保留原引用身份", fullSource[0]?.chunkId === longHit.chunkId && fullSource[0]?.snippet.includes("明确结论：Claude Desktop 客户端验收通过。") === true);
+  const longCurrent = await wiki.getPage(admin, longPage!.id);
+  await wiki.updatePage(admin, longPage!.id, { expectedRevisionId: longCurrent.currentRevisionId!, content: "# 新正文\n旧结论已撤回", changeSummary: "验证旧命中失效" });
+  let staleSourceRejected = false;
+  try { await knowledge.loadKnowledgeAnswerSources(admin, [longHit]); } catch (error) { staleSourceRejected = (error as { code: string }).code === "NOT_FOUND"; }
+  ok("正文改版后旧命中不可继续成为问答来源", staleSourceRejected);
 
   await settingService.putSettings({ "ai.limitTokensPerMonth": 0 });
   const quotaSafe = await knowledge.reindexPage(admin, pg!.id, "FULL", { skipEmbedding: true, activate: false });
@@ -101,6 +113,10 @@ try {
   const insiderHit = await knowledge.searchKnowledge(insider, pid, "反向代理");
   ok("**受限页不从未授权者的知识检索泄露**", !insiderHit.hits.some((h) => h.pageId === secret!.id),
     JSON.stringify(insiderHit.hits.map((h) => h.title)));
+  let hiddenAnswerRejected = false;
+  try { await knowledge.loadKnowledgeAnswerSources(insider, [adminHit.hits.find(hit => hit.pageId === secret!.id)!]); }
+  catch (error) { hiddenAnswerRejected = (error as { code: string }).code === "FORBIDDEN"; }
+  ok("完整问答片段不能越过页面ACL，即使提供管理员取得的chunkId", hiddenAnswerRejected);
 
   // ── 页面任务/切片预览沿用 Wiki 项目范围与 ACL ──
   const loginInsider = await fetch(`${BASE}/api/v1/auth/login`, {
@@ -134,10 +150,16 @@ try {
   const staleRevision = (await db.insert(pageRevision).values({
     pageId: secret!.id, revisionNo: 99, content: "旧版本内容", changeSummary: "测试旧版本", authorId: a.id,
   }).returning({ id: pageRevision.id }))[0]!;
-  await db.insert(pageChunk).values([
+  const staleChunks = await db.insert(pageChunk).values([
     { pageId: secret!.id, revisionId: secretIndex.jobId ? (await wiki.getPage(admin, secret!.id))!.currentRevisionId! : "", headingPath: null, content: "旧代内容", tokenCount: 3, contentHash: "old-generation-test", generation: secretIndex.generation - 1 },
     { pageId: secret!.id, revisionId: staleRevision.id, headingPath: null, content: "旧版本内容", tokenCount: 3, contentHash: "old-revision-test", generation: secretIndex.generation },
-  ]);
+  ]).returning({ id: pageChunk.id });
+  for (const [index, stale] of staleChunks.entries()) {
+    let rejected = false;
+    try { await knowledge.loadKnowledgeAnswerSources(admin, [{ ...adminHit.hits.find(hit => hit.pageId === secret!.id)!, chunkId: stale.id }]); }
+    catch (error) { rejected = (error as { code: string }).code === "NOT_FOUND"; }
+    ok(index === 0 ? "问答来源排除旧生效代切片" : "问答来源排除旧版本切片", rejected);
+  }
   const filteredChunks = await fetch(`${BASE}/api/v1/pages/${secret!.id}/chunks`, { headers: { cookie } });
   const filteredBody = (await filteredChunks.json()) as { chunks: { content: string }[] };
   ok("切片预览排除非当前版本与非当前生效代", filteredBody.chunks.length === 1 && filteredBody.chunks[0]!.content.includes("内部反向代理口令"));

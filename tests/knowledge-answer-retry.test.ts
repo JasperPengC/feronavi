@@ -2,8 +2,8 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Actor } from "../src/server/permission/actor.ts";
 import { DomainError } from "../src/shared/errors.ts";
-const state = vi.hoisted(() => ({ fetch: vi.fn(), usage: vi.fn(), actor: vi.fn(), page: vi.fn(), ledger: [] as Record<string,unknown>[] }));
-vi.mock("../src/db/index.ts", () => ({ db: {} }));
+const state = vi.hoisted(() => ({ fetch: vi.fn(), usage: vi.fn(), actor: vi.fn(), page: vi.fn(), chunks: [] as { content: string }[], ledger: [] as Record<string,unknown>[] }));
+vi.mock("../src/db/index.ts", () => ({ db: { select: () => ({ from: () => ({ innerJoin: () => ({ where: () => ({ limit: async () => state.chunks }) }) }) }) } }));
 vi.mock("../src/server/lib/safe-fetch.ts", () => ({ safeOutboundFetch: state.fetch }));
 vi.mock("../src/server/services/setting.service.ts", () => ({ getSettingRaw: async (key: string) => ({ "ai.chatBaseUrl": "https://model.example/v1", "ai.chatModel": "test-model" })[key] }));
 vi.mock("../src/server/services/ai-config.service.ts", () => ({ addUsage: state.usage }));
@@ -11,15 +11,48 @@ vi.mock("../src/server/services/ai-effective-config.service.ts",()=>({readEffect
 vi.mock("../src/server/services/ai-usage.service.ts",()=>({beginAiCall:async()=>"id",settleAiCall:async(_id:string,outcome:Record<string,unknown>)=>{state.ledger.push(outcome);}}));
 vi.mock("../src/server/auth/actor-loader.ts", () => ({ loadActor: state.actor }));
 vi.mock("../src/server/services/wiki.service.ts", () => ({ getPage: state.page }));
-import { generateKnowledgeAnswer } from "../src/server/services/knowledge.service.ts";
+import { chunkMarkdown, generateKnowledgeAnswer } from "../src/server/services/knowledge.service.ts";
 const actor = { memberId: "member" } as Actor;
 const hits = [{ chunkId: "chunk", pageId: "page", projectId: "project", title: "月结规则", snippet: "第六个工作日", headingPath: null, score: 1, mode: "keyword" as const }];
 beforeEach(() => {
   vi.useFakeTimers(); state.ledger=[]; state.fetch.mockReset(); state.usage.mockReset(); state.actor.mockReset(); state.page.mockReset();
-  state.actor.mockResolvedValue(actor); state.page.mockResolvedValue({ projectId: "project",kind:"DOCUMENT",isArchived:false });
+  state.actor.mockResolvedValue(actor); state.page.mockResolvedValue({ id:"page",projectId: "project",currentRevisionId:"revision",kind:"DOCUMENT",isArchived:false });
+  state.chunks=[{content:"第六个工作日"}];
 });
 afterEach(() => vi.useRealTimers());
 const success = () => new Response(JSON.stringify({ choices: [{ message: { content: "第六个工作日 [1]" } }], usage: { total_tokens: 32 } }));
+
+it("问答使用检索命中的完整正文，160字展示摘录之外的事实不会丢失", async () => {
+  const content="背景说明。".repeat(40)+"\n明确结论：Claude Desktop客户端验收通过。";
+  state.chunks=[{content}];
+  state.fetch.mockImplementation(async (_url, init) => {
+    const request=JSON.parse(init.body);
+    const context=request.messages.find((message: {role:string})=>message.role==="user").content;
+    return new Response(JSON.stringify({choices:[{message:{content:context.includes("明确结论：Claude Desktop客户端验收通过。")?"客户端验收通过 [1]":"资料不足"}}]}));
+  });
+  await expect(generateKnowledgeAnswer(actor,"客户端通过了吗？",[{...hits[0]!,snippet:content.slice(0,160)}])).resolves.toMatchObject({ok:true,answer:"客户端验收通过 [1]"});
+});
+it("检索命中失去当前版本或有效索引后拒绝问答，不回退到旧摘录", async () => {
+  state.chunks=[];state.fetch.mockImplementation(success);
+  await expect(generateKnowledgeAnswer(actor,"截止日？",hits)).rejects.toMatchObject({code:"NOT_FOUND"});
+  expect(state.fetch).not.toHaveBeenCalled();
+});
+it("只有标题的长文档也切为有界片段，正文内容不丢失", () => {
+  const chunks=chunkMarkdown("# 背景\n".repeat(30000));
+  expect(chunks.every(chunk=>chunk.content.length<=1200)).toBe(true);
+  expect(chunks.map(chunk=>chunk.content).join("")).toBe("# 背景\n".repeat(30000).trim());
+});
+it("遗留超大切片拒绝外发并要求重建，不静默截断正文", async () => {
+  state.chunks=[{content:"x".repeat(1201)}];state.fetch.mockImplementation(success);
+  await expect(generateKnowledgeAnswer(actor,"截止日？",hits)).rejects.toMatchObject({code:"VALIDATION"});
+  expect(state.fetch).not.toHaveBeenCalled();expect(state.ledger).toEqual([]);
+});
+it("完整正文和标题元数据共同受总上下文上限约束", async () => {
+  state.chunks=[{content:"x".repeat(1200)}];state.fetch.mockImplementation(success);
+  const large=Array.from({length:20},()=>({...hits[0]!,headingPath:"h".repeat(1200)}));
+  await expect(generateKnowledgeAnswer(actor,"截止日？",large)).rejects.toMatchObject({code:"VALIDATION"});
+  expect(state.fetch).not.toHaveBeenCalled();expect(state.ledger).toEqual([]);
+});
 
 it("首次超时后自动恢复，失败未知与成功用量分别保留", async () => {
   state.fetch.mockRejectedValueOnce(new DOMException("timeout", "TimeoutError")).mockImplementation(success);
@@ -62,7 +95,7 @@ it("取消检查在后续尝试前执行，不继续调用供应商", async () =
 });
 it("后续尝试重验来源权限，失权不再外发摘录", async () => {
   state.fetch.mockRejectedValue(new DOMException("timeout", "TimeoutError"));
-  state.page.mockResolvedValueOnce({projectId:"project",kind:"DOCUMENT",isArchived:false}).mockRejectedValue(new DomainError("FORBIDDEN", "无权读取"));
+  state.page.mockResolvedValueOnce({id:"page",projectId:"project",currentRevisionId:"revision",kind:"DOCUMENT",isArchived:false}).mockRejectedValue(new DomainError("FORBIDDEN", "无权读取"));
   const observed = generateKnowledgeAnswer(actor, "截止日？", hits).catch(error => error);
   await vi.runAllTimersAsync();
   expect(await observed).toMatchObject({ code: "FORBIDDEN" }); expect(state.fetch).toHaveBeenCalledTimes(1);

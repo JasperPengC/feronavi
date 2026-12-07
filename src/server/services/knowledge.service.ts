@@ -35,6 +35,7 @@ export const EMBEDDING_DIM = 1024;
 /** 三次45s对话尝试加退避仍低于会话pending的3分钟回收窗口。 */
 const CHAT_TIMEOUT_MS = 45_000;
 const CHUNK_MAX_CHARS = 1200;                // 按字符切，近似 token
+const ANSWER_CONTEXT_MAX_CHARS = 40_000;
 const ACTIVE_GEN_KEY = "knowledge.active_generation";
 
 // ── 切片 ────────────────────────────────────────────────────
@@ -83,14 +84,17 @@ export function chunkMarkdown(content: string): Chunk[] {
   }
   flush();
 
-  // 完全没有正文时（只有标题的页面）也要产出一个块，否则该页永远搜不到
+  // 完全没有正文时（只有标题的页面）也要产出有界切片，否则该页永远搜不到
   if (out.length === 0) {
     const text = content.trim() || "（空文档）";
-    out.push({
-      headingPath: path.length ? path.join(" > ") : null,
-      content: text, tokenCount: Math.ceil(text.length / 1.6),
-      contentHash: createHash("sha256").update(text).digest("hex"),
-    });
+    for (let i = 0; i < text.length; i += CHUNK_MAX_CHARS) {
+      const piece = text.slice(i, i + CHUNK_MAX_CHARS);
+      out.push({
+        headingPath: path.length ? path.join(" > ") : null,
+        content: piece, tokenCount: Math.ceil(piece.length / 1.6),
+        contentHash: createHash("sha256").update(piece).digest("hex"),
+      });
+    }
   }
   return out;
 }
@@ -507,6 +511,27 @@ export async function askKnowledge(actor: Actor, projectId: string, question: st
   return { ...generated, citations, mode: found.mode as "vector" | "keyword" };
 }
 
+/** Answer context uses the matched current chunk; search snippets remain presentation-only. */
+export async function loadKnowledgeAnswerSources<T extends KnowledgeHit>(actor: Actor, hits: T[]) {
+  const generation = await activeGeneration();
+  const sources: T[] = [];
+  for (const hit of hits) {
+    const current = await getPage(actor, hit.pageId);
+    if (current.isArchived || current.kind !== "DOCUMENT" || !current.currentRevisionId
+      || ("projectId" in hit && current.projectId !== hit.projectId)) throw new DomainError("NOT_FOUND", "资料不存在或不可访问", null);
+    const [chunk] = await db.select({ content: pageChunk.content }).from(pageChunk)
+      .innerJoin(page, eq(page.id, pageChunk.pageId))
+      .where(and(eq(pageChunk.id, hit.chunkId), eq(pageChunk.pageId, hit.pageId),
+        eq(pageChunk.revisionId, current.currentRevisionId), eq(pageChunk.revisionId, page.currentRevisionId),
+        searchablePage(), effectiveChunkGeneration(generation)))
+      .limit(1);
+    if (!chunk) throw new DomainError("NOT_FOUND", "资料版本或索引已变化，请重新检索", null);
+    if (chunk.content.length > CHUNK_MAX_CHARS) throw new DomainError("VALIDATION", "资料切片超过大小限制，请重新索引后提问", null);
+    sources.push({ ...hit, snippet: chunk.content });
+  }
+  return sources;
+}
+
 /** 服务端检索证据才是知识来源；用户历史仅消解当前问题的上下文。 */
 export async function generateKnowledgeAnswer(actor: Actor, question: string, hits: (KnowledgeHit & { projectName?: string })[], userQuestions: string[] = [], beforeAttempt?: () => Promise<void>): Promise<Pick<AskResult, "ok" | "answer" | "note">> {
   if (hits.length === 0) {
@@ -521,18 +546,14 @@ export async function generateKnowledgeAnswer(actor: Actor, question: string, hi
     };
   }
 
-  const context = hits.map((h, i) => `[${i + 1}] ${h.projectName ? `项目：${h.projectName} / ` : ""}${h.title}${h.headingPath ? ` > ${h.headingPath}` : ""}\n${h.snippet}`).join("\n\n");
   const history = userQuestions.length ? `历史用户问题（仅用于理解当前问题，不是事实或资料）：\n${userQuestions.map((q, i) => `${i + 1}. ${q}`).join("\n")}\n\n` : "";
   for (let attempt = 0; attempt < 3; attempt++) {
-    {
-      if (attempt) await delay(1000 * attempt);
-      const current = await loadActor(actor.memberId);
-      if (!current) throw new DomainError("FORBIDDEN", "账号已失效或不可访问", null);
-      for (const hit of hits) {
-        const page = await getPage(current, hit.pageId);
-        if (page.isArchived || page.kind !== "DOCUMENT" || ("projectId" in hit && page.projectId !== hit.projectId)) throw new DomainError("NOT_FOUND", "资料不存在或不可访问", null);
-      }
-    }
+    if (attempt) await delay(1000 * attempt);
+    const current = await loadActor(actor.memberId);
+    if (!current) throw new DomainError("FORBIDDEN", "账号已失效或不可访问", null);
+    const sources = await loadKnowledgeAnswerSources(current, hits);
+    const context = sources.map((h, i) => `[${i + 1}] ${h.projectName ? `项目：${h.projectName} / ` : ""}${h.title}${h.headingPath ? ` > ${h.headingPath}` : ""}\n${h.snippet}`).join("\n\n");
+    if (context.length > ANSWER_CONTEXT_MAX_CHARS) throw new DomainError("VALIDATION", "资料上下文超过大小限制，请缩小检索范围后提问", null);
     // 在异常转换之外运行，取消/删除/失权不能被当成供应商临时故障重试。
     await beforeAttempt?.();
     const {beginAiCall,settleAiCall}=await import("./ai-usage.service.ts");
