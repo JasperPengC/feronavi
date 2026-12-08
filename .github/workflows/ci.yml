@@ -179,7 +179,15 @@ jobs:
       - name: 读取候选版本
         id: candidate_meta
         run: |
-          node -e 'require("node:fs").appendFileSync(process.env.GITHUB_OUTPUT, "version=" + require("./package.json").version + "\n")'
+          node --input-type=module <<'NODE'
+          import { appendFileSync, readFileSync } from 'node:fs';
+          const compose = readFileSync('compose.yaml', 'utf8');
+          const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
+          const db = /FERONAVI_DB_VERSION:-([^}]+)/u.exec(compose)?.[1];
+          const cache = /FERONAVI_CACHE_VERSION:-([^}]+)/u.exec(compose)?.[1];
+          if (![version, db, cache].every(value => /^(?:\d+-)?\d+\.\d+\.\d+$/u.test(value ?? ''))) throw new Error('缺少组件版本');
+          appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\ndb=${db}\ncache=${cache}\n`);
+          NODE
       - uses: docker/setup-buildx-action@v3
       - name: 构建数据库镜像（带层缓存）
         uses: docker/build-push-action@v6
@@ -190,6 +198,9 @@ jobs:
           platforms: linux/${{ matrix.arch }}
           load: true
           tags: feronavi-db:ci
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.candidate_meta.outputs.db }}
           cache-from: type=gha,scope=db-${{ matrix.arch }}
           cache-to: type=gha,scope=db-${{ matrix.arch }},mode=max
       - name: 启动数据库并等待就绪
@@ -261,6 +272,9 @@ jobs:
           platforms: linux/${{ matrix.arch }}
           load: true
           tags: feronavi-cache:ci
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.candidate_meta.outputs.cache }}
           cache-from: type=gha,scope=cache-${{ matrix.arch }}
           cache-to: type=gha,scope=cache-${{ matrix.arch }},mode=max
       - name: 导出本次应用、数据库和缓存镜像供OS扫描
