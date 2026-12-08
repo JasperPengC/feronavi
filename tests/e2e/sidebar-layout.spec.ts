@@ -2,8 +2,6 @@ import { expect, test } from "@playwright/test";
 import { createIsolatedDatabase } from "../support/isolated-database.ts";
 import { startIsolatedApp } from "../support/isolated-app.ts";
 
-test.use({ channel: "chrome" });
-
 test("侧栏随桌面折叠宽度收进导航列，手机保留独立菜单宽度", async ({ page }, testInfo) => {
   const database = await createIsolatedDatabase();
   let app: Awaited<ReturnType<typeof startIsolatedApp>> | undefined;
