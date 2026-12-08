@@ -369,7 +369,9 @@ jobs:
       - name: 失败时留日志
         if: failure()
         run: |
-          docker logs db
+          if docker container inspect db >/dev/null 2>&1; then
+            docker logs db
+          fi
           docker compose -p feronavi-ci -f compose.yaml -f compose.ci.yaml logs --no-color --tail=100
       - name: 清理数据库容器
         if: always()
