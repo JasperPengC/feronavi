@@ -2,12 +2,11 @@ import { pathToFileURL } from "node:url";
 import { makeContext, requireRelease } from "./context.mjs";
 
 const commands = {
-  preflight: async ctx => (await import("./publication.mjs")).preflight(ctx),
+  preflight: async ctx => (await import("./publication.mjs")).preflight(ctx, { anonymous: true }),
   export: async ctx => (await import("./candidates.mjs")).exportArchives(ctx),
-  "push-arch": async ctx => (await import("./candidates.mjs")).pushArchitecture(ctx),
-  "merge-candidates": async ctx => (await import("./candidates.mjs")).mergeCandidates(ctx),
+  "await-candidates": async ctx => (await import("./candidates.mjs")).awaitCandidates(ctx),
   "public-acceptance": async ctx => (await import("./acceptance.mjs")).publicAcceptance(ctx),
-  publish: async ctx => (await import("./publication.mjs")).publish(ctx),
+  "prepare-assets": async ctx => (await import("./publication.mjs")).prepareAssetHandoff(ctx),
 };
 
 export async function runReleaseCommand(command, options) {

@@ -53,7 +53,18 @@ async function fixture() {
   // Dynamic import allows observing the test failure before the new entry point exists.
   const modulePath = "../scripts/release/pipeline.mjs";
   const { runReleaseCommand } = await import(modulePath);
-  return { root, output, input, env, run, http, execute: (command: string) => runReleaseCommand(command, { root, env, run, http }) };
+  const modules = await Promise.all(["context", "candidates", "publication"]
+    .map(name => import("../scripts/release/" + name + ".mjs")));
+  const [releaseContext, candidates, publication] = modules;
+  const execute = async (command: string) => {
+    const options = { root, env, run, http };
+    if (!["push-arch", "merge-candidates", "publish"].includes(command)) return runReleaseCommand(command, options);
+    const ctx = await releaseContext.makeContext(options);
+    if (command === "push-arch") return candidates.pushArchitecture(ctx);
+    if (command === "merge-candidates") return candidates.mergeCandidates(ctx);
+    return publication.publish(ctx);
+  };
+  return { root, output, input, env, run, http, execute };
 }
 
 describe("Actions 发布门禁", () => {
@@ -125,6 +136,14 @@ describe("Actions 发布门禁", () => {
       return new Response(raw, { headers: { "docker-content-digest": digest(raw), "content-type": manifestType } });
     });
     await expect(context.execute("preflight")).rejects.toThrow(/标签已存在/);
+    expect(context.run).not.toHaveBeenCalled();
+  });
+
+  it("Actions 入口禁止调用本机 GHCR 写入命令", async () => {
+    const context = await fixture();
+    const modulePath = "../scripts/release/pipeline.mjs";
+    const { runReleaseCommand } = await import(modulePath);
+    await expect(runReleaseCommand("push-arch", context)).rejects.toThrow(/未知发布命令/);
     expect(context.run).not.toHaveBeenCalled();
   });
 
@@ -353,7 +372,14 @@ async function publicationFixture(problem?: "missing" | "hash" | "image") {
     }
     throw new Error("意外发布请求");
   });
-  return { ...context, state, writes, uploaded };
+  const modulePath = "../scripts/release/pipeline.mjs";
+  const { runReleaseCommand } = await import(modulePath);
+  const prepare = async () => {
+    const assetOutput = join(context.input, "release-assets");
+    await runReleaseCommand("prepare-assets", { ...context, env: { ...context.env, RELEASE_DIR: assetOutput } });
+    context.run.mockClear();
+  };
+  return { ...context, state, writes, uploaded, prepare };
 }
 
 describe("公开发布顺序", () => {
@@ -366,6 +392,7 @@ describe("公开发布顺序", () => {
 
   it("先验证每个公开附件字节，再切换镜像和 Release 的 latest", async () => {
     const context = await publicationFixture();
+    await context.prepare();
     await context.execute("publish");
     const publication = JSON.parse(await readFile(join(context.output, "publication.json"), "utf8"));
     expect(context.writes.slice(0, 4)).toEqual([
@@ -376,6 +403,7 @@ describe("公开发布顺序", () => {
     expect(context.writes.slice(-2)).toEqual(["ghcr.io/feronavi/feronavi-app:latest", "release latest"]);
     expect(publication.latest.digest).toBe(publication.images.application.digest);
     expect(publication.release.tag).toBe("v0.5.0");
+    expect(context.run.mock.calls.some(([, args]) => (args as string[]).some(arg => arg.includes("package-source.mjs") || arg.includes("package-installer.mjs")))).toBe(false);
     expect(context.uploaded.has("feronavi-source-0.5.0.tar.gz.manifest.json")).toBe(true);
     const manifest = JSON.parse(context.uploaded.get("RELEASE_MANIFEST.json")!.data.toString());
     for (const arch of archs) {
@@ -386,8 +414,18 @@ describe("公开发布顺序", () => {
     }
   });
 
+  it("拒绝被篡改的 Actions 附件且不重新打包", async () => {
+    const context = await publicationFixture();
+    await context.prepare();
+    await writeFile(join(context.input, "release-assets", "assets", "CHANGELOG.md"), "altered");
+    await expect(context.execute("publish")).rejects.toThrow(/附件.*(SHA256|大小)/);
+    expect(context.run).not.toHaveBeenCalled();
+    expect(context.http).not.toHaveBeenCalled();
+  });
+
   it("公开附件下载的字节有误时保留之前的 latest", async () => {
     const context = await publicationFixture();
+    await context.prepare();
     context.state.badPublicAsset = true;
     await expect(context.execute("publish")).rejects.toThrow(/匿名下载.*SHA256/);
     expect(context.writes).not.toContain("ghcr.io/feronavi/feronavi-app:latest");
@@ -396,6 +434,7 @@ describe("公开发布顺序", () => {
 
   it("单次附件上传返回 502 后保留草稿，不再发送写操作", async () => {
     const context = await publicationFixture();
+    await context.prepare();
     context.state.badUpload = true;
     await expect(context.execute("publish")).rejects.toThrow(/HTTP 502/);
     expect(context.writes.filter(action => action.startsWith("upload "))).toHaveLength(1);
@@ -429,4 +468,74 @@ it("保留失败诊断中已净化的 OS 报告并省略原始环境字段", asy
     { path: "database.json", message: "扫描报告格式无效" },
     { path: "cache.json", message: "扫描报告缺失" },
   ] });
+});
+
+async function candidateFixture() {
+  const context = await fixture();
+  const records = new Map<string, Response>();
+  for (const arch of archs) {
+    const directory = join(context.input, "verified-record-" + arch);
+    await mkdir(directory);
+    const images = forImages((component, name, imageVersion) => ({
+      localTag: name + ":ci", imageId: imageId(component, arch), architecture: arch, version: imageVersion,
+      archive: component + ".tar.gz", sha256: digest(component).slice(7),
+    }));
+    const security = { images: forImages(component => ({ imageId: imageId(component, arch), sha256: digest(component + arch).slice(7) })),
+      summary: { sha256: digest("summary-" + arch).slice(7) } };
+    await writeFile(join(directory, "manifest.json"), JSON.stringify({ ...identity, arch, images, security }));
+  }
+  for (const [component, [name, imageVersion]] of Object.entries(components)) {
+    const manifests = [];
+    for (const arch of archs) {
+      const raw = JSON.stringify({ schemaVersion: 2, mediaType: manifestType, config: { digest: imageId(component, arch) }, layers: [] });
+      const child = digest(raw);
+      records.set(name + "/" + child, registryDescriptor(raw, manifestType));
+      manifests.push({ digest: child, mediaType: manifestType, platform: { os: "linux", architecture: arch } });
+    }
+    const raw = JSON.stringify({ schemaVersion: 2, mediaType: indexType, manifests });
+    records.set(name + "/rc-" + imageVersion + "-1234-1", registryDescriptor(raw, indexType));
+  }
+  let sleeping = false;
+  context.http.mockImplementation(async input => {
+    const url = new URL(String(input));
+    if (url.pathname === "/token") return Response.json({ token: "anonymous" });
+    const parts = url.pathname.split("/");
+    if (!sleeping && parts[5].startsWith("rc-")) {
+      return Response.json({ errors: [{ code: "MANIFEST_UNKNOWN" }] }, { status: 404 });
+    }
+    return records.get(parts[3] + "/" + parts[5])!.clone();
+  });
+  const sleep = vi.fn(async (_delay: number) => { sleeping = true; });
+  const modulePath = "../scripts/release/candidates.mjs";
+  const contextPath = "../scripts/release/context.mjs";
+  const { awaitCandidates } = await import(modulePath);
+  const { makeContext } = await import(contextPath);
+  return { ...context, sleep, records, ready: () => { sleeping = true; }, async awaitCandidates() {
+    return awaitCandidates(await makeContext(context), { sleep });
+  } };
+}
+
+describe("Actions 等待匿名候选交接", () => {
+  it("只在候选标签缺失时按 60 秒间隔等待，并保留原镜像 ID 和扫描证据", async () => {
+    const context = await candidateFixture();
+    await context.awaitCandidates();
+    expect(context.sleep).toHaveBeenCalledExactlyOnceWith(60_000);
+    const result = JSON.parse(await readFile(join(context.output, "candidates.json"), "utf8"));
+    expect(result).toMatchObject(identity);
+    for (const arch of archs) {
+      expect(result.images.application.imageIds[arch]).toBe(imageId("application", arch));
+      expect(result.security[arch].images.application.imageId).toBe(imageId("application", arch));
+    }
+  });
+
+  it("候选镜像存在但平台摘要错误时立即拒绝", async () => {
+    const context = await candidateFixture();
+    context.ready();
+    const tag = "feronavi-app/rc-0.5.0-1234-1";
+    const old = await context.records.get(tag)!.clone().json();
+    [old.manifests[0].digest, old.manifests[1].digest] = [old.manifests[1].digest, old.manifests[0].digest];
+    context.records.set(tag, registryDescriptor(JSON.stringify(old), indexType));
+    await expect(context.awaitCandidates()).rejects.toThrow(/镜像 ID 不一致/);
+    expect(context.sleep).not.toHaveBeenCalled();
+  });
 });

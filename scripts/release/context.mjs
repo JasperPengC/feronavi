@@ -99,26 +99,36 @@ async function sourceVersions(root) {
   return { version, images, packages };
 }
 
-export async function makeContext({ root = process.cwd(), env = process.env, run, http } = {}) {
-  root = resolve(root);
-  const source = await sourceVersions(root);
-  const identity = { schema: 1, commitSha: env.GITHUB_SHA, version: source.version, runId: env.GITHUB_RUN_ID, attempt: 1 };
+export async function makeContext(options = {}) {
+  const { env = process.env } = options;
+  const ctx = await createReleaseContext({ ...options, commitSha: env.GITHUB_SHA, runId: env.GITHUB_RUN_ID });
   requireRelease(env.GITHUB_ACTIONS === "true" && env.GITHUB_REPOSITORY === repository,
     `发布脚本只能在 ${repository} 的 GitHub Actions 运行`);
-  requireRelease(env.GITHUB_EVENT_NAME === "push" && env.GITHUB_REF_TYPE === "tag" && env.GITHUB_REF === `refs/tags/v${source.version}`,
-    `此命令需要推送精确版本标签 refs/tags/v${source.version}`);
+  requireRelease(env.GITHUB_EVENT_NAME === "push" && env.GITHUB_REF_TYPE === "tag" && env.GITHUB_REF === `refs/tags/v${ctx.version}`,
+    `此命令需要推送精确版本标签 refs/tags/v${ctx.version}`);
   requireRelease(env.GITHUB_RUN_ATTEMPT === "1", "GITHUB_RUN_ATTEMPT 必须为 1");
+  return ctx;
+}
+
+export async function createReleaseContext({ root = process.cwd(), env = process.env, commitSha, runId, run, http } = {}) {
+  root = resolve(root);
+  const source = await sourceVersions(root);
+  const identity = { schema: 1, commitSha, version: source.version, runId, attempt: 1 };
   requireRelease(typeof identity.commitSha === "string" && /^[a-f0-9]{40}$/u.test(identity.commitSha) &&
     typeof identity.runId === "string" && /^[1-9][0-9]*$/u.test(identity.runId), "Actions 提交 SHA 或运行 ID 无效");
 
   const publicEnv = Object.fromEntries(Object.entries(env).filter(([key]) => !releaseSecrets.includes(key)));
   if (!run) run = async (program, args, options = {}) => {
     try {
-      const { stdout } = await exec(program, args, {
+      const pending = exec(program, args, {
         cwd: root, env: { ...publicEnv, ...options.env }, timeout: options.timeout ?? 300_000,
         maxBuffer: options.maxBuffer ?? 16 * 1024 * 1024, encoding: options.encoding ?? "utf8",
       });
-      return stdout;
+      if (options.stdin !== undefined) {
+        pending.child.stdin.on("error", () => {});
+        pending.child.stdin.end(options.stdin);
+      }
+      return (await pending).stdout;
     } catch (error) {
       if (options.diagnostics) {
         const raw = String(error.stderr ?? "").trim().split("\n").slice(-8).join("\n");

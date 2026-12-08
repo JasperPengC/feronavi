@@ -2,6 +2,7 @@ import { createReadStream, createWriteStream } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { pipeline } from "node:stream/promises";
+import { setTimeout as delay } from "node:timers/promises";
 import { createGzip } from "node:zlib";
 import {
   architectures, candidateTag, checkIdentity, digestPattern, exactlyKeys, fileHash, filesNamed, hashBytes, ordinaryFile,
@@ -67,9 +68,8 @@ export async function exportArchives(ctx) {
   await writeJson(join(ctx.dir, "manifest.json"), { ...ctx.identity, arch, images, security });
 }
 
-export async function pushArchitecture(ctx) {
-  const arch = requireArchitecture(ctx);
-  const artifact = await readJson(join(ctx.dir, "manifest.json"));
+export async function readArchitectureManifest(ctx, directory, arch, { archives = false } = {}) {
+  const artifact = await readJson(join(directory, "manifest.json"));
   checkIdentity(artifact, ctx, arch);
   exactlyKeys(artifact.images, Object.keys(ctx.images), "单架构归档的镜像");
   for (const [component, image] of Object.entries(ctx.images)) {
@@ -77,21 +77,26 @@ export async function pushArchitecture(ctx) {
     requireRelease(claim?.architecture === arch && claim.localTag === image.localTag &&
       claim.version === image.version && claim.archive === `${component}.tar.gz` && digestPattern.test(claim.imageId),
     `${component} 归档身份无效`);
-    requireRelease(sha256.test(claim.sha256) && await fileHash(join(ctx.dir, claim.archive)) === claim.sha256,
+    requireRelease(sha256.test(claim.sha256) && (!archives || await fileHash(join(directory, claim.archive)) === claim.sha256),
       `${component} 归档 SHA256 与产物清单不一致`);
   }
   const imageIds = Object.fromEntries(Object.entries(artifact.images).map(([component, image]) => [component, image.imageId]));
   const security = checkScanClaims(artifact.security, imageIds, arch);
+  return { images: artifact.images, security };
+}
+
+export async function pushArchitecture(ctx, arch = requireArchitecture(ctx), artifactDirectory = ctx.dir, validatedArtifact) {
+  const { images: claims, security } = validatedArtifact ?? await readArchitectureManifest(ctx, artifactDirectory, arch, { archives: true });
   const remote = registry(ctx);
   for (const image of Object.values(ctx.images)) await remote.requireMissing(image, candidateTag(ctx, image, arch));
   const images = {};
   for (const [component, image] of Object.entries(ctx.images)) {
-    const claim = artifact.images[component];
-    await ctx.run("docker", ["load", "--input", join(ctx.dir, claim.archive)]);
+    const claim = claims[component];
+    await ctx.run("docker", ["load", "--input", join(artifactDirectory, claim.archive)]);
     await inspectImage(ctx, image.localTag, arch, component, claim.imageId);
   }
   for (const [component, image] of Object.entries(ctx.images)) {
-    const claim = artifact.images[component];
+    const claim = claims[component];
     const tag = candidateTag(ctx, image, arch);
     const ref = `${image.name}:${tag}`;
     await ctx.run("docker", ["tag", claim.imageId, ref]);
@@ -182,4 +187,43 @@ export async function readCandidates(ctx) {
     };
   }
   return { ...ctx.identity, images, security: record.security };
+}
+
+export async function awaitCandidates(ctx, { sleep = delay, now = Date.now } = {}) {
+  const originals = {};
+  for (const arch of architectures) {
+    originals[arch] = await readArchitectureManifest(ctx, join(ctx.input, `verified-record-${arch}`), arch);
+  }
+  const remote = registry(ctx, { anonymous: true });
+  const deadline = now() + 120 * 60_000;
+  const images = {};
+  const security = Object.fromEntries(architectures.map(arch => [arch, originals[arch].security]));
+  for (;;) {
+    for (const [component, image] of Object.entries(ctx.images)) {
+      const candidate = await remote.readManifest(image, candidateTag(ctx, image), { allowMissing: true });
+      if (!candidate) {
+        requireRelease(!images[component], `${component} 等待期间候选镜像消失`);
+        continue;
+      }
+      const children = candidate.manifest.manifests;
+      const platforms = Object.fromEntries((Array.isArray(children) ? children : []).map(child => [child.platform?.architecture, child.digest]));
+      requireRelease(architectures.every(arch => digestPattern.test(platforms[arch])) && platforms.amd64 !== platforms.arm64,
+        `${component} 候选镜像平台或摘要无效`);
+      verifyPlatforms(candidate, platforms);
+      const imageIds = Object.fromEntries(architectures.map(arch => [arch, originals[arch].images[component].imageId]));
+      requireRelease(imageIds.amd64 !== imageIds.arm64, `${component} 已验收的平台镜像 ID 重复`);
+      for (const arch of architectures) {
+        verifyChild(await remote.readManifest(image, platforms[arch]), imageIds[arch]);
+      }
+      const previous = images[component];
+      requireRelease(!previous || previous.digest === candidate.digest, `${component} 等待期间候选镜像摘要改变`);
+      images[component] = { ref: mergeRef(ctx, image), digest: candidate.digest, platforms, imageIds };
+    }
+    const remaining = deadline - now();
+    requireRelease(remaining > 0, "等待本机候选镜像超过 120 分钟");
+    if (Object.keys(images).length === Object.keys(ctx.images).length) break;
+    await sleep(Math.min(60_000, remaining));
+  }
+  await mkdir(ctx.dir, { recursive: true });
+  await writeJson(join(ctx.dir, "candidates.json"), { ...ctx.identity, images, security });
 }

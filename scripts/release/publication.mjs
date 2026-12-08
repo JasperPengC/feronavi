@@ -1,9 +1,10 @@
 import { createReadStream } from "node:fs";
-import { copyFile, mkdir, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { copyFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import {
-  architectures, exactlyKeys, fileHash, filesNamed, measureResponse, ordinaryFile,
-  repository, requireRelease, writeJson,
+  architectures, checkIdentity, exactlyKeys, fileHash, measureResponse, ordinaryFile,
+  readJson, repository, requireRelease, sha256, writeJson,
 } from "./context.mjs";
 import { checkPackageEvidence, checkPackageFile, checkReportChecks } from "./acceptance.mjs";
 import { platformArtifacts, readCandidates } from "./candidates.mjs";
@@ -21,18 +22,19 @@ const docs = {
   "env.example": ".env.example",
 };
 
-async function githubResponse(ctx, url, options = {}) {
-  requireRelease(ctx.env.GH_TOKEN, "缺少 Release 的 GH_TOKEN");
+async function githubResponse(ctx, url, options = {}, anonymous = false) {
+  requireRelease(anonymous || ctx.env.GH_TOKEN, "缺少 Release 授权");
+  const auth = anonymous ? {} : { authorization: `Bearer ${ctx.env.GH_TOKEN}` };
   return ctx.request(url, { ...options, headers: {
     accept: "application/vnd.github+json",
-    authorization: `Bearer ${ctx.env.GH_TOKEN}`,
+    ...auth,
     ...options.headers,
   } });
 }
 
-async function getRelease(ctx, tag = ctx.tag, { allowMissing = false } = {}) {
+async function getRelease(ctx, tag = ctx.tag, { allowMissing = false, anonymous = false } = {}) {
   const path = tag === "latest" ? "latest" : `tags/${tag}`;
-  const response = await githubResponse(ctx, `${releasesUrl}/${path}`);
+  const response = await githubResponse(ctx, `${releasesUrl}/${path}`, {}, anonymous);
   if (response.status === 404 && allowMissing) return null;
   requireRelease(response.ok, `GitHub Release ${tag} 读取失败（HTTP ${response.status}）`);
   return response.json();
@@ -57,11 +59,16 @@ async function requireUnpublished(ctx) {
     `GitHub Release 已存在（含草稿）：${ctx.tag}`);
 }
 
-export async function preflight(ctx) {
-  await requireUnpublished(ctx);
-  const remote = registry(ctx);
+export async function preflight(ctx, { anonymous = false } = {}) {
+  if (anonymous) {
+    requireRelease(await getRelease(ctx, ctx.tag, { allowMissing: true, anonymous: true }) === null,
+      `GitHub Release 已存在：${ctx.tag}`);
+  } else {
+    await requireUnpublished(ctx);
+  }
+  const remote = registry(ctx, { anonymous });
   for (const image of Object.values(ctx.images)) {
-    await remote.requirePush(image);
+    if (!anonymous) await remote.requirePush(image);
     await remote.requireMissing(image, image.version);
   }
 }
@@ -89,9 +96,7 @@ async function acceptanceEvidence(ctx, candidates) {
     const first = acceptance[0].packages[spec.name];
     const second = acceptance[1].packages[spec.name];
     requireRelease(first.sha256 === second.sha256 && first.integrity === second.integrity, `${spec.name} 双架构验收的 npm 归档不一致`);
-    const paths = await filesNamed(ctx.input, [spec.archive]);
-    requireRelease(paths.length === architectures.length && new Set(paths.map(dirname)).size === architectures.length,
-      `${spec.name} 缺少双架构验收的公开 npm 归档`);
+    const paths = architectures.map(arch => join(ctx.input, `accepted-${arch}`, "public-packages", spec.archive));
     for (const path of paths) await checkPackageFile(path, first);
     packages.push({ ...first, path: paths[0] });
   }
@@ -153,7 +158,7 @@ export async function prepareAssets(ctx, releaseManifest, packages, scans = []) 
     return { name, path, bytes: (await ordinaryFile(path)).size, sha256: await fileHash(path) };
   };
   const assets = await Promise.all(names.sort().map(measureAsset));
-  await writeFile(join(stage, "SHA256SUMS"), assets.map(asset => `${asset.sha256}  ${asset.name}\n`).join(""), { flag: "wx" });
+  await writeFile(join(stage, "SHA256SUMS"), assetChecksums(assets), { flag: "wx" });
   assets.push(await measureAsset("SHA256SUMS"));
   return assets;
 }
@@ -222,14 +227,74 @@ function publicReleaseManifest(ctx, candidates, acceptance, security) {
   return { ...ctx.identity, tag: ctx.tag, repository, images, acceptance, security };
 }
 
-export async function publish(ctx) {
+function publicAsset({ name, bytes, sha256 }) {
+  return { name, bytes, sha256 };
+}
+
+function assetChecksums(assets) {
+  return assets.filter(asset => asset.name !== "SHA256SUMS")
+    .map(asset => `${asset.sha256}  ${asset.name}\n`).join("");
+}
+
+async function releaseEvidence(ctx) {
   const candidates = await readCandidates(ctx);
   const { acceptance, packages } = await acceptanceEvidence(ctx, candidates);
   const scans = await publishedScans(ctx, candidates);
   const manifest = publicReleaseManifest(ctx, candidates, acceptance, scans.security);
+  return { candidates, packages, scans, manifest };
+}
+
+export async function prepareAssetHandoff(ctx) {
+  const { manifest, packages, scans } = await releaseEvidence(ctx);
+  const assets = await prepareAssets(ctx, manifest, packages, scans.assets);
+  await writeJson(join(ctx.dir, "asset-receipt.json"), { ...ctx.identity, assets: assets.map(publicAsset) });
+}
+
+async function checkPreparedAssets(ctx, { manifest, packages, scans }) {
+  const directory = join(ctx.input, "release-assets");
+  const stage = join(directory, "assets");
+  const receipt = await readJson(join(directory, "asset-receipt.json"));
+  checkIdentity(receipt, ctx);
+  const source = `feronavi-source-${ctx.version}.tar.gz`;
+  const installer = `feronavi-installer-${ctx.version}.tar.gz`;
+  const names = [
+    ...Object.keys(docs), source, source + ".manifest.json", installer, installer + ".sha256",
+    ...packages.map(pkg => pkg.archive), ...scans.assets.map(asset => asset.name), "RELEASE_MANIFEST.json", "SHA256SUMS",
+  ].sort();
+  requireRelease(Array.isArray(receipt.assets) && isDeepStrictEqual(receipt.assets.map(asset => asset.name).sort(), names) &&
+    isDeepStrictEqual((await readdir(stage)).sort(), names), "Actions 公开附件与白名单不一致");
+  const assets = [];
+  for (const name of names) {
+    const claim = receipt.assets.find(asset => asset.name === name);
+    exactlyKeys(claim, ["name", "bytes", "sha256"], `${name} 附件回执`);
+    const path = join(stage, name);
+    requireRelease(Number.isSafeInteger(claim.bytes) && claim.bytes > 0 && claim.bytes === (await ordinaryFile(path)).size &&
+      typeof claim.sha256 === "string" && sha256.test(claim.sha256) && claim.sha256 === await fileHash(path),
+    `Actions 附件 ${name} 大小或 SHA256 不一致`);
+    assets.push({ ...claim, path });
+  }
+  requireRelease(isDeepStrictEqual(await readJson(join(stage, "RELEASE_MANIFEST.json")), manifest), "Actions 发布清单与验收记录不一致");
+  requireRelease(await readFile(join(stage, "SHA256SUMS"), "utf8") === assetChecksums(assets), "Actions 附件 SHA256SUMS 不一致");
+  for (const evidence of [...packages.map(pkg => ({ ...pkg, name: pkg.archive })), ...scans.assets]) {
+    requireRelease(assets.find(asset => asset.name === evidence.name).sha256 === evidence.sha256,
+      `Actions 附件 ${evidence.name} 与验收证据 SHA256 不一致`);
+  }
+  return assets;
+}
+
+export async function publish(ctx) {
+  const evidence = await releaseEvidence(ctx);
+  const { candidates, manifest } = evidence;
+  const assets = await checkPreparedAssets(ctx, evidence);
+  await ctx.beforePublication?.();
+  const publishPrepared = authenticated => publishVerified(authenticated, candidates, manifest, assets);
+  if (ctx.withRegistryLogin) return ctx.withRegistryLogin(publishPrepared);
+  return publishPrepared(ctx);
+}
+
+async function publishVerified(ctx, candidates, manifest, assets) {
   const notes = join(ctx.root, "scripts", "release", "notes.md");
   requireRelease((await ordinaryFile(notes)).size > 0, "GitHub Release 说明为空");
-  const assets = await prepareAssets(ctx, manifest, packages, scans.assets);
   const remote = registry(ctx);
   await requireUnpublished(ctx);
   for (const image of Object.values(ctx.images)) await remote.requireMissing(image, image.version);
