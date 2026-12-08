@@ -317,14 +317,17 @@ jobs:
         with:
           path: ${{ runner.temp }}/trivy-cache
           key: ${{ steps.trivy_cache.outputs.cache-primary-key }}
-      - name: OS漏洞发布门禁（全部HIGH/CRITICAL阻断，含未修复项）
+      - name: 净化 OS 漏洞报告并执行发布门禁
         if: ${{ !cancelled() && steps.container_os_inputs.outcome == 'success' }}
-        run: |
-          node scripts/check-container-vulnerabilities.mjs \
-            container-vulnerability-reports/database.json \
-            container-vulnerability-reports/application.json \
-            container-vulnerability-reports/cache.json \
-            > container-vulnerability-reports/summary.json
+        run: node scripts/release/scan-evidence.mjs container-vulnerability-reports "$RUNNER_TEMP/container-os-evidence"
+      - name: 留存净化后的完整或部分 OS 扫描证据
+        if: ${{ !cancelled() && steps.container_os_inputs.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: container-os-vulnerabilities-${{ matrix.arch }}
+          path: ${{ runner.temp }}/container-os-evidence/
+          if-no-files-found: error
+          retention-days: 14
       - name: 验证镜像中的运行入口与静态文件
         run: docker run --rm --entrypoint node feronavi-app:ci -e "const fs = require('node:fs'); for (const path of ['dist-server/server/server.js', 'dist-server/server/worker.js', 'dist-server/db/seed-data.json', 'dist/index.html', 'drizzle/meta/_journal.json']) fs.accessSync(path)"
       - name: 原生Linux宿主机引导安装与四服务诊断

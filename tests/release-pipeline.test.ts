@@ -180,7 +180,7 @@ describe("Actions 发布门禁", () => {
     const assets = await prepareAssets({
       root: context.root, dir: context.output, version, run: context.run,
     }, { ...identity, images: {}, acceptance: [] }, packages.map(pkg => ({ ...pkg, path: join(packageDir, pkg.archive) })));
-    const names = ["CHANGELOG.md", "CLI.en.md", "CLI.md", "CODE_MODE.md", "UPGRADING.md", "compose.yaml", "env.example",
+    const names = ["feronavi-source-0.5.0.tar.gz.manifest.json", "CHANGELOG.md", "CLI.en.md", "CLI.md", "CODE_MODE.md", "UPGRADING.md", "compose.yaml", "env.example",
       "feronavi-source-0.5.0.tar.gz", "feronavi-installer-0.5.0.tar.gz", "feronavi-installer-0.5.0.tar.gz.sha256",
       ...packages.map(pkg => pkg.archive), "RELEASE_MANIFEST.json", "SHA256SUMS"];
     expect(assets.map((asset: { name: string }) => asset.name).sort()).toEqual(names.sort());
@@ -196,7 +196,7 @@ function registryDescriptor(raw: string, mediaType: string) {
   return new Response(raw, { headers: { "docker-content-digest": digest(raw), "content-type": mediaType } });
 }
 
-async function publicationFixture() {
+async function publicationFixture(problem?: "missing" | "hash" | "image") {
   const context = await fixture();
   const checks = [
     "Docker 应用镜像使用非 root 用户", "Docker 初始化完成", "本轮 Docker 容器已清理",
@@ -224,7 +224,37 @@ async function publicationFixture() {
     registryImages.set(name + "/" + digest(raw), { raw, mediaType: indexType });
     images[component] = { ref: "ghcr.io/feronavi/" + name + ":rc-" + tag + "-1234-1", digest: digest(raw), platforms, imageIds };
   }
-  await writeFile(join(context.input, "candidates.json"), JSON.stringify({ ...identity, images }));
+  const security = {};
+  for (const arch of archs) {
+    const directory = join(context.input, "container-os-vulnerabilities-" + arch);
+    await mkdir(directory);
+    const reports: Record<string, { imageId: string; sha256: string }> = {};
+    const summaryReports = [];
+    for (const [component, candidate] of Object.entries(images)) {
+      const id = problem === "image" && arch === "amd64" && component === "application"
+        ? digest("wrong image") : candidate.imageIds[arch];
+      const os = { Family: "alpine", Name: "3.24" };
+      const value = JSON.stringify({
+        SchemaVersion: 2, ArtifactType: "container_image", ArtifactName: component + ".tar",
+        Metadata: { ImageID: id, OS: os },
+        Results: [{ Target: component + ".tar", Class: "os-pkgs", Type: "alpine" }],
+      });
+      const filename = join(directory, component + ".json");
+      if (!(problem === "missing" && arch === "amd64" && component === "application")) {
+        await writeFile(filename, value + (problem === "hash" && arch === "amd64" && component === "application" ? " " : ""));
+      }
+      reports[component] = { imageId: id, sha256: digest(value).slice(7) };
+      summaryReports.push({ path: component + ".json", image: component + ".tar", os, total: 0,
+        bySeverity: { UNKNOWN: 0, LOW: 0, MEDIUM: 0, HIGH: 0, CRITICAL: 0 },
+        unfixed: 0, unfixedHighCritical: 0, blocking: 0, blockingVulnerabilities: [] });
+    }
+    const summary = JSON.stringify({ policy: "all-high-critical", total: 0, blocking: 0,
+      unfixed: 0, unfixedHighCritical: 0, reports: summaryReports, errors: [],
+      conclusion: "允许：未发现HIGH/CRITICAL；报告仍可能包含其他级别漏洞。" });
+    await writeFile(join(directory, "summary.json"), summary);
+    Object.assign(security, { [arch]: { images: reports, summary: { sha256: digest(summary).slice(7) } } });
+  }
+  await writeFile(join(context.input, "candidates.json"), JSON.stringify({ ...identity, images, security }));
   for (const arch of archs) {
     const path = join(context.input, "accepted-" + arch);
     await mkdir(join(path, "public-packages"), { recursive: true });
@@ -277,6 +307,7 @@ async function publicationFixture() {
       }
     } else if (args[0].endsWith("package-source.mjs")) {
       await writeFile(args[1], "source");
+      await writeFile(args[1] + ".manifest.json", "{}");
     } else if (args[0].endsWith("package-installer.mjs")) {
       const dir = args[args.indexOf("--output") + 1];
       const archive = join(dir, "feronavi-installer-0.5.0.tar.gz");
@@ -326,6 +357,13 @@ async function publicationFixture() {
 }
 
 describe("公开发布顺序", () => {
+  it.each(["missing", "hash", "image"] as const)("拒绝有误的 OS 扫描交接 %s", async problem => {
+    const context = await publicationFixture(problem);
+    await expect(context.execute("publish")).rejects.toThrow(/OS 扫描/);
+    expect(context.run).not.toHaveBeenCalled();
+    expect(context.http).not.toHaveBeenCalled();
+  });
+
   it("先验证每个公开附件字节，再切换镜像和 Release 的 latest", async () => {
     const context = await publicationFixture();
     await context.execute("publish");
@@ -338,6 +376,14 @@ describe("公开发布顺序", () => {
     expect(context.writes.slice(-2)).toEqual(["ghcr.io/feronavi/feronavi-app:latest", "release latest"]);
     expect(publication.latest.digest).toBe(publication.images.application.digest);
     expect(publication.release.tag).toBe("v0.5.0");
+    expect(context.uploaded.has("feronavi-source-0.5.0.tar.gz.manifest.json")).toBe(true);
+    const manifest = JSON.parse(context.uploaded.get("RELEASE_MANIFEST.json")!.data.toString());
+    for (const arch of archs) {
+      const entry = manifest.security[arch].images.application;
+      const asset = context.uploaded.get(entry.asset)!;
+      expect(entry.imageId).toBe(manifest.images.application.imageIds[arch]);
+      expect(entry.sha256).toBe(asset.digest.slice(7));
+    }
   });
 
   it("公开附件下载的字节有误时保留之前的 latest", async () => {
@@ -355,4 +401,32 @@ describe("公开发布顺序", () => {
     expect(context.writes.filter(action => action.startsWith("upload "))).toHaveLength(1);
     expect(context.writes).not.toContain("release");
   });
+});
+
+it("保留失败诊断中已净化的 OS 报告并省略原始环境字段", async () => {
+  const root = await mkdtemp(join(tmpdir(), "feronavi-scan-"));
+  roots.push(root);
+  const input = join(root, "raw");
+  const output = join(root, "clean");
+  await mkdir(input);
+  const marker = "PRIVATE_SCAN_MARKER";
+  await writeFile(join(input, "application.json"), JSON.stringify({
+    SchemaVersion: 2, ArtifactType: "container_image", ArtifactName: marker,
+    Metadata: { ImageID: digest("app"), OS: { Family: "alpine", Name: "3.24", Env: marker },
+      ImageConfig: { Config: { Env: [marker] } } },
+    Results: [{ Target: marker, Class: "os-pkgs", Type: "alpine", Packages: [{ Secret: marker }],
+      Vulnerabilities: [{ VulnerabilityID: "CVE-2020-1234", PkgName: "package", InstalledVersion: "1.0",
+        Severity: "HIGH", Custom: { Secret: marker } }] }],
+  }));
+  await writeFile(join(input, "database.json"), marker);
+  const modulePath = "../scripts/release/scan-evidence.mjs";
+  const { sanitizeScans } = await import(modulePath);
+  expect(await sanitizeScans(input, output)).toBe(false);
+  const report = await readFile(join(output, "application.json"), "utf8");
+  const summary = await readFile(join(output, "summary.json"), "utf8");
+  expect(report + summary).not.toContain(marker);
+  expect(JSON.parse(summary)).toMatchObject({ blocking: 1, errors: [
+    { path: "database.json", message: "扫描报告格式无效" },
+    { path: "cache.json", message: "扫描报告缺失" },
+  ] });
 });

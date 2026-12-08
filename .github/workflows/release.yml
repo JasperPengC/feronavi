@@ -159,6 +159,11 @@ jobs:
           pattern: accepted-*
           path: ${{ env.RELEASE_INPUT_DIR }}
           merge-multiple: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: container-os-vulnerabilities-*
+          path: ${{ env.RELEASE_INPUT_DIR }}
+          merge-multiple: false
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io

@@ -8,6 +8,7 @@ import {
 import { checkPackageEvidence, checkPackageFile, checkReportChecks } from "./acceptance.mjs";
 import { platformArtifacts, readCandidates } from "./candidates.mjs";
 import { checkRegistryCandidates, createManifest, registry, verifyPlatforms } from "./registry.mjs";
+import { publishedScans } from "./scan-evidence.mjs";
 
 const releasesUrl = `https://api.github.com/repos/${repository}/releases`;
 const docs = {
@@ -102,7 +103,7 @@ async function copyOrdinary(source, destination) {
   await copyFile(source, destination);
 }
 
-export async function prepareAssets(ctx, releaseManifest, packages) {
+export async function prepareAssets(ctx, releaseManifest, packages, scans = []) {
   await mkdir(ctx.dir, { recursive: true });
   const stage = join(ctx.dir, "assets");
   await mkdir(stage);
@@ -117,8 +118,10 @@ export async function prepareAssets(ctx, releaseManifest, packages) {
   const sourcePath = join(work, sourceName);
   await ctx.run(process.execPath, [join(ctx.root, "scripts", "package-source.mjs"), sourcePath],
     { operation: "打包审核过的源码", diagnostics: true });
-  await copyOrdinary(sourcePath, join(stage, sourceName));
-  names.push(sourceName);
+  for (const name of [sourceName, sourceName + ".manifest.json"]) {
+    await copyOrdinary(join(work, name), join(stage, name));
+    names.push(name);
+  }
   const installerDir = join(work, "installer");
   await ctx.run(process.execPath, [join(ctx.root, "scripts", "package-installer.mjs"), "--source-directory", ctx.root,
     "--output", installerDir, "--version", ctx.version], { operation: "打包固定版本安装器", diagnostics: true });
@@ -133,6 +136,14 @@ export async function prepareAssets(ctx, releaseManifest, packages) {
     await copyOrdinary(pkg.path, path);
     await checkPackageFile(path, pkg);
     names.push(pkg.archive);
+  }
+
+  for (const { name, path, sha256 } of scans) {
+    requireRelease(/^container-os-(amd64|arm64)-(application|database|cache|summary)\.json$/u.test(name), "OS 扫描附件名称无效");
+    const target = join(stage, name);
+    await copyOrdinary(path, target);
+    requireRelease(await fileHash(target) === sha256, `OS 扫描附件 ${name} 复制后的 SHA256 不一致`);
+    names.push(name);
   }
 
   await writeJson(join(stage, "RELEASE_MANIFEST.json"), releaseManifest);
@@ -201,23 +212,24 @@ async function verifyPublicAsset(ctx, asset) {
     `匿名下载 ${asset.name} 的大小或 SHA256 不一致`);
 }
 
-function publicReleaseManifest(ctx, candidates, acceptance) {
+function publicReleaseManifest(ctx, candidates, acceptance, security) {
   const images = Object.fromEntries(Object.entries(ctx.images).map(([component, image]) => [component, {
     ref: `${image.name}:${image.version}`,
     digest: candidates.images[component].digest,
     platforms: candidates.images[component].platforms,
     imageIds: candidates.images[component].imageIds,
   }]));
-  return { ...ctx.identity, tag: ctx.tag, repository, images, acceptance };
+  return { ...ctx.identity, tag: ctx.tag, repository, images, acceptance, security };
 }
 
 export async function publish(ctx) {
   const candidates = await readCandidates(ctx);
   const { acceptance, packages } = await acceptanceEvidence(ctx, candidates);
-  const manifest = publicReleaseManifest(ctx, candidates, acceptance);
+  const scans = await publishedScans(ctx, candidates);
+  const manifest = publicReleaseManifest(ctx, candidates, acceptance, scans.security);
   const notes = join(ctx.root, "scripts", "release", "notes.md");
   requireRelease((await ordinaryFile(notes)).size > 0, "GitHub Release 说明为空");
-  const assets = await prepareAssets(ctx, manifest, packages);
+  const assets = await prepareAssets(ctx, manifest, packages, scans.assets);
   const remote = registry(ctx);
   await requireUnpublished(ctx);
   for (const image of Object.values(ctx.images)) await remote.requireMissing(image, image.version);

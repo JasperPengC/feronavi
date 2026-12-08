@@ -8,6 +8,7 @@ import {
   readJson, repository, requireArchitecture, requireRelease, sha256, writeJson,
 } from "./context.mjs";
 import { createManifest, mergeRef, registry, verifyChild, verifyPlatforms } from "./registry.mjs";
+import { checkScanClaims, reviewScanFiles } from "./scan-evidence.mjs";
 
 export async function inspectImage(ctx, ref, arch, component, expectedImageId) {
   const [{ Id, Architecture, Os, Config }] = JSON.parse(await ctx.run("docker", ["image", "inspect", ref]));
@@ -26,18 +27,6 @@ async function checkSavedImage(ctx, path, { localTag }, imageId) {
     /^(?:blobs\/sha256\/)?[a-f0-9]{64}(?:\.json)?$/u.test(manifest.Config), `${localTag} Docker 归档清单无效`);
   const config = await ctx.run("tar", ["-xOf", path, manifest.Config], { encoding: "buffer" });
   requireRelease(`sha256:${hashBytes(config)}` === imageId, `${localTag} 归档镜像与已验容器 ID 不一致`);
-}
-
-function safeReport(report, component, imageId) {
-  requireRelease(report.Metadata?.ImageID === imageId, `${component} Trivy 报告未绑定待发布镜像`);
-  const { Family, Name, EOSL } = report.Metadata.OS;
-  return {
-    SchemaVersion: report.SchemaVersion, ArtifactType: report.ArtifactType, ArtifactName: `${component}.tar`,
-    Metadata: { ImageID: imageId, OS: { Family, Name, EOSL } },
-    Results: report.Results.map(({ Target, Class, Type, Vulnerabilities }) => ({
-      Target, Class, Type, Vulnerabilities,
-    })),
-  };
 }
 
 export async function exportArchives(ctx) {
@@ -64,33 +53,9 @@ export async function exportArchives(ctx) {
     inspected[component] = { input, imageId };
   }
 
-  const reports = join(ctx.root, "container-vulnerability-reports");
-  const summary = await readJson(join(reports, "summary.json"));
-  requireRelease(summary.policy === "all-high-critical" && summary.blocking === 0 && summary.errors?.length === 0 &&
-    summary.reports?.length === Object.keys(ctx.images).length, "OS 扫描摘要未通过发布门禁");
-  const projected = {};
-  for (const component of Object.keys(ctx.images)) {
-    projected[component] = safeReport(await readJson(join(reports, `${component}.json`)), component, inspected[component].imageId);
-  }
-
+  const imageIds = Object.fromEntries(Object.entries(inspected).map(([component, { imageId }]) => [component, imageId]));
+  const security = await reviewScanFiles(join(temp, "container-os-evidence"), imageIds);
   await mkdir(ctx.dir, { recursive: true });
-  const evidenceDir = join(ctx.dir, "container-vulnerability-reports");
-  await mkdir(evidenceDir);
-  const reportPaths = [];
-  for (const [component, report] of Object.entries(projected)) {
-    const path = join(evidenceDir, `${component}.json`);
-    await writeJson(path, report);
-    reportPaths.push(`container-vulnerability-reports/${component}.json`);
-  }
-  // Run the repository policy again against only what the artifact will contain.
-  const output = await ctx.run(process.execPath, [
-    join(ctx.root, "scripts", "check-container-vulnerabilities.mjs"),
-    ...reportPaths.map(path => join(ctx.dir, path)),
-  ], { operation: "复验发布产物中的 OS 漏洞报告" });
-  const cleanSummary = JSON.parse(output);
-  for (const [index, report] of cleanSummary.reports.entries()) report.path = reportPaths[index];
-  await writeJson(join(evidenceDir, "summary.json"), cleanSummary);
-
   const images = {};
   for (const [component, { localTag, version }] of Object.entries(ctx.images)) {
     const { input, imageId } = inspected[component];
@@ -99,7 +64,7 @@ export async function exportArchives(ctx) {
     await pipeline(createReadStream(input), createGzip({ level: 1 }), createWriteStream(destination, { flags: "wx" }));
     images[component] = { localTag, imageId, architecture: arch, version, archive, sha256: await fileHash(destination) };
   }
-  await writeJson(join(ctx.dir, "manifest.json"), { ...ctx.identity, arch, images });
+  await writeJson(join(ctx.dir, "manifest.json"), { ...ctx.identity, arch, images, security });
 }
 
 export async function pushArchitecture(ctx) {
@@ -115,6 +80,8 @@ export async function pushArchitecture(ctx) {
     requireRelease(sha256.test(claim.sha256) && await fileHash(join(ctx.dir, claim.archive)) === claim.sha256,
       `${component} 归档 SHA256 与产物清单不一致`);
   }
+  const imageIds = Object.fromEntries(Object.entries(artifact.images).map(([component, image]) => [component, image.imageId]));
+  const security = checkScanClaims(artifact.security, imageIds, arch);
   const remote = registry(ctx);
   for (const image of Object.values(ctx.images)) await remote.requireMissing(image, candidateTag(ctx, image, arch));
   const images = {};
@@ -133,7 +100,7 @@ export async function pushArchitecture(ctx) {
     verifyChild(pushed, claim.imageId);
     images[component] = { name: image.name, ref, digest: pushed.digest, imageId: claim.imageId, architecture: arch };
   }
-  await writeJson(join(ctx.dir, `pushed-${arch}.json`), { ...ctx.identity, arch, images });
+  await writeJson(join(ctx.dir, `pushed-${arch}.json`), { ...ctx.identity, arch, images, security });
 }
 
 export async function platformArtifacts(ctx, stem) {
@@ -152,6 +119,7 @@ export async function platformArtifacts(ctx, stem) {
 
 export async function mergeCandidates(ctx) {
   const byArch = await platformArtifacts(ctx, "pushed");
+  const security = {};
   for (const arch of architectures) {
     exactlyKeys(byArch[arch].images, Object.keys(ctx.images), `${arch} 推送回执的镜像`);
     for (const [component, image] of Object.entries(ctx.images)) {
@@ -160,6 +128,8 @@ export async function mergeCandidates(ctx) {
         push.architecture === arch && digestPattern.test(push.digest) && digestPattern.test(push.imageId),
       `${component} ${arch} 单架构推送回执无效`);
     }
+    const imageIds = Object.fromEntries(Object.entries(byArch[arch].images).map(([component, image]) => [component, image.imageId]));
+    security[arch] = checkScanClaims(byArch[arch].security, imageIds, arch);
   }
 
   const remote = registry(ctx);
@@ -184,7 +154,7 @@ export async function mergeCandidates(ctx) {
     images[component] = { ref, digest: result.digest, platforms, imageIds };
   }
   await mkdir(ctx.dir, { recursive: true });
-  await writeJson(join(ctx.dir, "candidates.json"), { ...ctx.identity, images });
+  await writeJson(join(ctx.dir, "candidates.json"), { ...ctx.identity, images, security });
 }
 
 export async function readCandidates(ctx) {
@@ -211,5 +181,5 @@ export async function readCandidates(ctx) {
       imageIds: Object.fromEntries(architectures.map(arch => [arch, evidence.imageIds[arch]])),
     };
   }
-  return { ...ctx.identity, images };
+  return { ...ctx.identity, images, security: record.security };
 }
