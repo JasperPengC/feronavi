@@ -187,6 +187,8 @@ jobs:
           # 上下文是仓库根：Dockerfile 要 COPY 根目录的 LICENSE
           context: .
           file: docker/db/Dockerfile
+          build-args: |
+            POSTGRES_IMAGE=postgres:16-alpine3.24@sha256:6d14bd89e560af73e76c1ce98b4f1a655b54df8799135d84e857d2b5e9607da8
           platforms: linux/${{ matrix.arch }}
           load: true
           tags: feronavi-db:ci

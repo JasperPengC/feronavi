@@ -39,7 +39,7 @@ if (names.includes('src/server/app.ts')) {
     'src/server/application/capabilities/tools.ts', 'src/server/services/assistant-tools.ts',
     'src/server/services/collab-document.service.ts', 'src/server/services/system-backup/registry.ts',
     'src/server/routes/system-backups.ts', 'drizzle/meta/_journal.json',
-    'docker/db/Dockerfile', 'docker/db/NOTICE.alpine', 'docker/db/libxml2/alpine-package.json',
+    'docker/db/Dockerfile', 'docker/db/llvm-library.sh', 'docker/db/NOTICE.alpine', 'docker/db/libxml2/alpine-package.json',
     'docker/db/licenses/libxml2-Copyright', 'CODE_MODE.md', 'patches/postgres@3.4.9.patch',
     'public/THIRD_PARTY_NOTICES.txt', 'public/licenses/shadcn-ui-LICENSE.txt',
     'src/db/migrate-cli.ts', 'scripts/build-tools/mermaid-parser-grammars.ts',

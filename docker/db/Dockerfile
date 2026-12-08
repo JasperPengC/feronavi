@@ -2,9 +2,11 @@
 # PostgreSQL 16 + pgvector/zhparser; security-patched XML ABI shared with LLVM.
 ARG PG_MAJOR=16
 ARG ALPINE_VERSION=3.24
+ARG POSTGRES_IMAGE=postgres:${PG_MAJOR}-alpine${ALPINE_VERSION}
+FROM ${POSTGRES_IMAGE} AS postgres-base
 
 # Install and retain the official signed Alpine APK instead of maintaining a fork.
-FROM postgres:${PG_MAJOR}-alpine${ALPINE_VERSION} AS xml-package
+FROM postgres-base AS xml-package
 RUN set -eux; \
     apk add --no-cache 'libxml2>=2.13.9-r5'; \
     mkdir -p /out/apks; \
@@ -16,8 +18,11 @@ RUN set -eux; \
     sha256sum /out/apks/libxml2-*.apk > /out/libxml2-apk.sha256; \
     printf '%s\n' "$xml_version" > /out/libxml2-version
 
-FROM postgres:${PG_MAJOR}-alpine${ALPINE_VERSION} AS extension-toolchain
-RUN apk upgrade --no-cache && apk add --no-cache build-base curl ca-certificates bzip2 clang21 llvm21-dev
+FROM postgres-base AS extension-toolchain
+RUN set -efux; \
+    : "${DOCKER_PG_LLVM_DEPS:?PostgreSQL base does not declare PGXS LLVM dependencies}"; \
+    apk upgrade --no-cache; \
+    apk add --no-cache build-base curl ca-certificates bzip2 $DOCKER_PG_LLVM_DEPS
 FROM extension-toolchain AS builder
 COPY --from=xml-package /out/apks/ /tmp/xml-apks/
 RUN set -eux; \
@@ -45,7 +50,7 @@ RUN set -eux; \
     tar xzf /tmp/zhparser.tar.gz -C /tmp; \
     cd "/tmp/zhparser-${ZHPARSER_VER#v}"; make -j4; make install
 
-FROM postgres:${PG_MAJOR}-alpine${ALPINE_VERSION} AS runtime
+FROM postgres-base AS runtime
 COPY --from=xml-package /out/apks/ /tmp/xml-apks/
 RUN set -eux; apk upgrade --no-cache; apk add --no-cache 'libcrypto3>=3.5.9-r1' 'libssl3>=3.5.9-r1' /tmp/xml-apks/libxml2-*.apk; rm -rf /tmp/xml-apks
 COPY --from=builder /usr/local/lib/postgresql/vector.so /usr/local/lib/postgresql/zhparser.so /usr/local/lib/postgresql/
@@ -64,7 +69,8 @@ COPY docker/db/licenses/ /usr/share/doc/feronavi/licenses/
 COPY docker/db/libxml2/alpine-package.json /usr/share/doc/feronavi/security/libxml2-alpine-package.json
 COPY --from=xml-package /out/libxml2-from-apk.sha256 /out/libxml2-apk.sha256 /out/libxml2-version /usr/share/doc/feronavi/security/
 COPY docker/db/initdb.d/ /docker-entrypoint-initdb.d/
-RUN set -eux; \
+RUN --mount=type=bind,source=docker/db/llvm-library.sh,target=/tmp/feronavi-llvm-library \
+    set -eux; \
     test -s /usr/local/lib/postgresql/vector.so; test -s /usr/local/lib/postgresql/zhparser.so; \
     test -s /usr/local/share/postgresql/tsearch_data/dict.utf8.xdb; test -s /usr/local/etc/rules.utf8.ini; \
     test -s /usr/share/doc/feronavi/licenses/pgvector-LICENSE; test -s /usr/share/doc/feronavi/licenses/zhparser-COPYRIGHT; \
@@ -76,6 +82,7 @@ RUN set -eux; \
     expected_xml_sha="$(cut -d ' ' -f1 /usr/share/doc/feronavi/security/libxml2-from-apk.sha256)"; \
     echo "$expected_xml_sha  /usr/lib/libxml2.so.2" | sha256sum -c -; \
     sha256sum /usr/lib/libxml2.so.2 > /usr/share/doc/feronavi/security/libxml2-binary.sha256; \
-    scanelf -n /usr/local/bin/postgres /usr/local/lib/postgresql/vector.so /usr/local/lib/postgresql/zhparser.so /usr/lib/libLLVM.so.21.1 /usr/lib/libxslt.so.1; \
+    llvm_library="$(sh /tmp/feronavi-llvm-library)"; \
+    scanelf -n /usr/local/bin/postgres /usr/local/lib/postgresql/vector.so /usr/local/lib/postgresql/zhparser.so "$llvm_library" /usr/lib/libxslt.so.1; \
     chmod 0644 /docker-entrypoint-initdb.d/*.sql
 ENV POSTGRES_INITDB_ARGS="--encoding=UTF8 --locale=C.UTF-8"

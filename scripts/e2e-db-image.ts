@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import postgres from "postgres";
 import { assertIsolatedTestEnvironment } from "./test-environment.mjs";
 
@@ -85,7 +86,11 @@ try {
     const owner = execFileSync("docker", ["exec", container!, "apk", "info", "-W", "/usr/lib/libxml2.so.2"], { encoding: "utf8" });
     assert.ok(owner.includes(`libxml2-${xmlVersion}`), "运行库由记录的官方APK管理");
     const bindir = execFileSync("docker", ["exec", container!, "pg_config", "--bindir"], { encoding: "utf8" }).trim();
-    for (const consumer of [`${bindir}/postgres`, "/usr/lib/libxslt.so.1", "/usr/lib/libLLVM.so.21.1"]) {
+    const llvmLibrary = execFileSync("docker", ["exec", "-i", container!, "sh", "-s"], {
+      input: readFileSync(new URL("../docker/db/llvm-library.sh", import.meta.url)),
+      encoding: "utf8",
+    }).trim();
+    for (const consumer of [`${bindir}/postgres`, "/usr/lib/libxslt.so.1", llvmLibrary]) {
       const linkage = execFileSync("docker", ["exec", container!, "ldd", consumer], { encoding: "utf8" });
       assert.match(linkage, /libxml2\.so\.2 => \/usr\/lib\/libxml2\.so\.2/u, `实际消费者 ${consumer}`);
     }

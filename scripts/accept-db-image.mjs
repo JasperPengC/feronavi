@@ -99,7 +99,34 @@ try {
     }
   }
 
-  const inventory = execFileSync("docker", ["exec", target.id, "sh", "-c", `cat /etc/os-release; echo '--- package inventory ---'; if [ -e /etc/alpine-release ]; then apk info -v; echo '--- XML consumers ---'; apk info -r libxml2; ldd /usr/lib/libxslt.so.1; ldd /usr/lib/libLLVM.so.21.1; echo '--- installed XML ownership/hash ---'; apk info -W /usr/lib/libxml2.so.2; cat /usr/share/doc/feronavi/security/libxml2-binary.sha256; else dpkg-query -W -f='\${Package}\t\${Version}\n' | grep -E '^(apt|libapt-pkg[0-9.]+|libssl3(t64)?|openssl|libsqlite3-0|libxml2|zlib1g|postgresql-16)[[:space:]]'; echo '--- library reverse dependencies ---'; dpkg-query -W -f='\${Package}\t\${Depends}\n' | grep -E 'libsqlite3-0|libxml2|zlib1g'; fi; echo '--- PostgreSQL dynamic libraries ---'; ldd "$(pg_config --bindir)/postgres"`], { encoding: "utf8", maxBuffer: 2 * 1024 * 1024 });
+  const inventoryProbe = `
+    cat /etc/os-release
+    echo '--- package inventory ---'
+    if [ -e /etc/alpine-release ]; then
+      apk info -v
+      echo '--- XML consumers ---'
+      apk info -r libxml2
+      ldd /usr/lib/libxslt.so.1
+      llvm_library="$(resolve_postgres_llvm)"
+      printf 'PostgreSQL llvmjit.so links to %s\\n' "$llvm_library"
+      ldd "$llvm_library"
+      echo '--- installed XML ownership/hash ---'
+      apk info -W /usr/lib/libxml2.so.2
+      cat /usr/share/doc/feronavi/security/libxml2-binary.sha256
+    else
+      dpkg-query -W -f='\${Package}\\t\${Version}\\n' | grep -E '^(apt|libapt-pkg[0-9.]+|libssl3(t64)?|openssl|libsqlite3-0|libxml2|zlib1g|postgresql-16)[[:space:]]'
+      echo '--- library reverse dependencies ---'
+      dpkg-query -W -f='\${Package}\\t\${Depends}\\n' | grep -E 'libsqlite3-0|libxml2|zlib1g'
+    fi
+    echo '--- PostgreSQL dynamic libraries ---'
+    ldd "$(pg_config --bindir)/postgres"
+  `;
+  const llvmProbe = fs.readFileSync(new URL("../docker/db/llvm-library.sh", import.meta.url), "utf8");
+  const inventory = execFileSync("docker", ["exec", "-i", target.id, "sh", "-es"], {
+    input: `resolve_postgres_llvm() (\n${llvmProbe}\n)\n${inventoryProbe}`,
+    encoding: "utf8",
+    maxBuffer: 2 * 1024 * 1024,
+  });
   fs.writeFileSync(`${evidence}/logs/os-db-runtime-inventory.log`, inventory, { mode: 0o600 });
   const image = JSON.parse(execFileSync("docker", ["image", "inspect", imageTag], { encoding: "utf8" }))[0];
   fs.writeFileSync(`${evidence}/os-db-runtime-acceptance.json`, JSON.stringify({ image: image.Id, architecture: image.Architecture, container: target.name, storage: "own tmpfs, removed in finally", results }, null, 2));
