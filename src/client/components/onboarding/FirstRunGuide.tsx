@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { apiGet, ApiError } from "../../lib/api.ts";
@@ -18,6 +18,7 @@ interface Props {
   failed: boolean;
   canCreate: boolean;
   onCreate?: () => void;
+  renderHeader: (reopen: ReactNode) => ReactNode;
 }
 function preference(accountId: string, name: string) { return `feronavi.onboarding.${accountId}.${name}`; }
 function readPreference(key: string) { try { return localStorage.getItem(key); } catch { return null; } }
@@ -27,9 +28,15 @@ export function FirstRunGuide(props: Props) {
   return <AccountGuide key={props.accountId} {...props} />;
 }
 
-function AccountGuide({ accountId, projects, total, loaded, failed, canCreate, onCreate }: Props) {
+function AccountGuide({ accountId, projects, total, loaded, failed, canCreate, onCreate, renderHeader }: Props) {
   useLocale();
   const [hidden, setHidden] = useState(() => readPreference(preference(accountId, "hidden")) === "1");
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const focusAfterToggle = useRef(false);
+  useLayoutEffect(() => {
+    if (focusAfterToggle.current) toggleRef.current?.focus();
+    focusAfterToggle.current = false;
+  }, [hidden]);
   const [mode, setMode] = useState<GuideMode>(() => readPreference(preference(accountId, "mode")) === "team" ? "team" : "personal");
   const [selectedId, setSelectedId] = useState("");
   const selected = !failed && loaded ? projects.find(project => project.id === selectedId) : undefined;
@@ -53,12 +60,15 @@ function AccountGuide({ accountId, projects, total, loaded, failed, canCreate, o
     workItemCount: members.data ? Math.max(0, members.data.members.length - 1) : undefined,
   });
   function setVisible(visible: boolean) {
+    focusAfterToggle.current = true;
     setHidden(!visible); savePreference(preference(accountId, "hidden"), visible ? "0" : "1");
   }
   const stateLabel = (state: GuideState) => <span className="guide-state" data-state={state}>{t(`onboarding.${state}`)}</span>;
-  if (hidden) return <Button variant="ghost" className="first-run-reopen" onClick={() => setVisible(true)}>{t("onboarding.reopen")}</Button>;
-  return <Panel className="first-run-guide" role="region" aria-label={t("onboarding.title")}
-    title={t("onboarding.title")} actions={<Button variant="ghost" onClick={() => setVisible(false)}>{t("onboarding.hide")}</Button>}>
+  const header = renderHeader(hidden ? <Button ref={toggleRef} variant="ghost" aria-label={t("onboarding.reopen")}
+    onClick={() => setVisible(true)}>{t("onboarding.title")}</Button> : null);
+  if (hidden) return header;
+  return <>{header}<Panel className="first-run-guide" role="region" aria-label={t("onboarding.title")}
+    title={t("onboarding.title")} actions={<Button ref={toggleRef} variant="ghost" onClick={() => setVisible(false)}>{t("onboarding.hide")}</Button>}>
     <div className="first-run-mode ui-segmented" role="group" aria-label={t("onboarding.mode")}>
       {(["personal", "team"] as const).map(value => <button type="button" key={value}
         className="ui-segmented-item" aria-pressed={mode === value} onClick={() => {
@@ -88,5 +98,5 @@ function AccountGuide({ accountId, projects, total, loaded, failed, canCreate, o
       {selected && <Link to="/assistant" search={{project:selected.id}}>{t("nav.assistant")}</Link>}
     </div>}
     <p className="muted first-run-optional">{t("onboarding.optional")}</p>
-  </Panel>;
+  </Panel></>;
 }

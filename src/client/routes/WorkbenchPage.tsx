@@ -105,9 +105,10 @@ export function WorkbenchPage() {
 
   return (
     <div className="page workbench-page">
-      <PageHead title={tr("workbench.title")} sub={new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric", weekday: "long" })} />
       <FirstRunGuide accountId={actor.memberId} projects={projectsQ.data?.items ?? []} total={projectsQ.data?.total} loaded={projectsQ.isSuccess}
-        failed={projectsQ.isError} canCreate={canCreateProject} />
+        failed={projectsQ.isError} canCreate={canCreateProject}
+        renderHeader={reopen => <PageHead title={tr("workbench.title")}
+          sub={new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric", weekday: "long" })} actions={reopen} />} />
       {isError && <StateBlock kind="error" title={tr("common.loadFailedShort")} description={loadError instanceof ApiError ? loadError.message : undefined}
         action={() => void refetch()} actionLabel={tr("common.reload")} />}
 

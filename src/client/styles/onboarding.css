@@ -34,4 +34,3 @@
 .guide-state[data-state="done"] { color: var(--success); }
 .first-run-project { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
 .first-run-project .ui-select { min-width: min(100%, 240px); }
-.first-run-reopen { margin-block-end: var(--space-3); }

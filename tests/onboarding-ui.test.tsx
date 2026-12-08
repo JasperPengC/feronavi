@@ -12,13 +12,15 @@ const project = { id: "05000000-0000-4000-8000-000000000003", key: "DEMO", name:
   description: null, lead: null, status: null, archivedAt: null, createdAt: null, updatedAt: null };
 beforeEach(() => { setLocale("zh-CN"); localStorage.clear(); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
-function setup({ failed = false, hasProject = false, workItemCount = 2, total = hasProject ? 1 : 0, memberCount = 0 } = {}) {
+function setup({ failed = false, hasProject = false, workItemCount = 2, total = hasProject ? 1 : 0, memberCount = 0, path = "/projects" } = {}) {
   let currentMemberCount = memberCount;
   vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
     const path = new URL(String(input)).pathname;
     const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
     if (path === "/api/v1/auth/me") return json(actor);
     if (path === "/api/v1/setup/state") return json({ initialized: true });
+    if (path === "/api/v1/workbench") return json({ groups: [], total: 0 });
+    if (path === "/api/v1/todos") return json([]);
     if (path.endsWith("/members")) return json({ members: Array.from({ length: currentMemberCount }, (_, i) => ({ id: "member-" + i })) });
     if (path === "/api/v1/projects") return failed ? json({ code: "INTERNAL", message: "项目读取失败" }, 500)
       : json({ items: hasProject ? [{ ...project, workItemCount }] : [], total });
@@ -26,13 +28,30 @@ function setup({ failed = false, hasProject = false, workItemCount = 2, total = 
     if (path === "/api/v1/presence") return json({ online: [], count: 0 });
     return json({}, 404);
   });
-  const router = makeRouter(createMemoryHistory({ initialEntries: ["/projects"] }));
+  const router = makeRouter(createMemoryHistory({ initialEntries: [path] }));
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(<QueryClientProvider client={qc}>{/* @ts-expect-error 测试用 */}<RouterProvider router={router} /></QueryClientProvider>);
   return Object.assign(qc, { setMemberCount: (value: number) => { currentMemberCount = value; } });
 }
 
 describe("首次使用实际数据引导", () => {
+  it.each(["/projects", "/workbench"])("%s 收起后从页头重开，刷新保留隐藏状态并归还键盘焦点", async (path) => {
+    const qc = setup({ path });
+    const guide = await screen.findByRole("region", { name: "首次使用" });
+    fireEvent.click(within(guide).getByRole("button", { name: "暂时隐藏" }));
+    expect(screen.queryByRole("region", { name: "首次使用" })).toBeNull();
+    const reopen = screen.getByRole("button", { name: "重新显示首次使用" });
+    expect(reopen.closest("header")).not.toBeNull();
+    expect(document.activeElement).toBe(reopen);
+    cleanup(); qc.clear();
+    setup({ path });
+    const restored = await screen.findByRole("button", { name: "重新显示首次使用" });
+    expect(screen.queryByRole("region", { name: "首次使用" })).toBeNull();
+    fireEvent.click(restored);
+    const reopened = await screen.findByRole("region", { name: "首次使用" });
+    expect(document.activeElement).toBe(within(reopened).getByRole("button", { name: "暂时隐藏" }));
+  });
+
   it("个人模式不要求成员或模型；可隐藏重开，隐藏偏好按账号隔离", async () => {
     const qc = setup();
     const guide = await screen.findByRole("region", { name: "首次使用" });

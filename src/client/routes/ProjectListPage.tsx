@@ -171,14 +171,12 @@ function ProjectListWorkspace() {
 
   return (
     <div className={`page project-list-page${view === "table" ? " data-page" : ""}`}>
-      <PageHead
-        title={t("projects.title")}
-        actions={canCreate && (
-          <Button variant="primary" onClick={() => setOpen(true)}><Icon name="plus" size={14} />{t("projects.new")}</Button>
-        )}
-      />
       <FirstRunGuide accountId={actor.memberId} projects={items} total={data?.total} loaded={!!data} failed={isError}
-        canCreate={canCreate} onCreate={() => setOpen(true)} />
+        canCreate={canCreate} onCreate={() => setOpen(true)}
+        renderHeader={reopen => <PageHead title={t("projects.title")}
+          actions={(reopen || canCreate) && <>{reopen}{canCreate && (
+            <Button variant="primary" onClick={() => setOpen(true)}><Icon name="plus" size={14} />{t("projects.new")}</Button>
+          )}</>} />} />
       {isLoading && <LoadingBlock />}
       {isError && <StateBlock kind="error" title={t("common.loadFailedShort")} description={loadError instanceof ApiError ? loadError.message : undefined}
         action={() => void refetch()} actionLabel={t("common.reload")} />}
