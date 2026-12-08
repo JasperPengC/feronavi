@@ -1,0 +1,109 @@
+---
+title: Production deployment
+description: Configure the server, HTTPS reverse proxy, and persistent storage for team access.
+locale: en
+order: 3
+group: start
+---
+
+## Host requirements
+
+This guide deploys v0.5.0 on Linux amd64 or arm64, excluding 32-bit ARM. See the release manifest for platform image digests and verification records. Allocate disk space for the database, attachments, logs, and backups. Size CPU and memory for your team, document volume, and background workload.
+
+Get this release's Compose file from the [quick start](/en/docs/quick-start/). It pins the app to `0.5.0`, database to `16-0.2.2`, and cache to `feronavi-cache:8-0.1.1`, with no build required on the host. Use these matching fixed version tags and avoid mixing historical single-platform images.
+
+When upgrading, retain the deployment directory, Compose project name, and existing volumes. Read [backups and upgrades](/en/docs/operations/) before proceeding; do not create a separate empty instance.
+
+## Build from source
+
+To change the product source, clone this release into a separate directory and build from the repository root:
+
+```bash
+git clone --branch v0.5.0 --depth 1 https://github.com/JasperPengC/feronavi.git feronavi-source
+cd feronavi-source
+(umask 077; test -e .env || echo "DB_PASSWORD=$(openssl rand -hex 24)" > .env)
+docker compose -f compose.yaml -f compose.source.yaml up -d --build --wait
+```
+
+The first build downloads dependencies and base images and compiles database extensions. These commands create a new instance; plan backups and migration before changing an existing deployment.
+
+## Ports and access
+
+The default application binds to `127.0.0.1:3000`. Expose HTTPS through a reverse proxy rather than opening the application port directly to the internet.
+
+Replace the sample domain `pm.example.com` with your domain and point its DNS to the server.
+
+## HTTPS with Caddy
+
+When Caddy runs directly on the same host as Feronavi, use:
+
+```text
+pm.example.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:3000 {
+        flush_interval -1
+    }
+    request_body {
+        max_size 30MB
+    }
+}
+```
+
+For eligible public domains, Caddy can issue and renew certificates automatically. `flush_interval -1` forwards streaming responses promptly. If the proxy runs in a container or on another host, configure the upstream address and trusted proxy ranges for that network.
+
+### Using nginx
+
+Reuse your existing TLS configuration. Preserve the host and forwarded protocol, disable response buffering, and allow a longer read timeout for the event stream.
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_buffering off;
+    proxy_read_timeout 300s;
+}
+
+location /api/v1/events {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header Connection '';
+    proxy_buffering off;
+    proxy_read_timeout 3600s;
+}
+```
+
+## Configure services
+
+| Setting | Purpose |
+| --- | --- |
+| `DB_PASSWORD` | Database password, required by Compose |
+| `FERONAVI_VERSION` | App and worker image version; `0.5.0` for this release |
+| `FERONAVI_DB_VERSION` | Database image version; `16-0.2.2` for this release |
+| `FERONAVI_CACHE_VERSION` | Feronavi cache image version; `8-0.1.1` for this release |
+| `APP_PORT` | Local application port, 3000 by default |
+| `TRUSTED_PROXY_CIDRS` | Address ranges trusted as reverse proxies |
+| `VALKEY_MAXMEMORY` | Cache memory limit, sized for the host |
+
+Compose substitutes values from `.env`. To add a new application environment variable, also include it in the relevant service’s `environment` section. Adding it only to `.env` does not pass it into the container.
+
+Configure SMTP, models, and third-party integrations in the administration interface. Persist database and application volumes. The application and worker use the same version and persistent data directory; the official Compose file shares `/data`. Keep its `ai-usage-pending` directory in full-volume backups: it holds usage awaiting settlement and must not be cleared as cache.
+
+## Public URL and credentials
+
+An administrator must save the full externally accessible URL after the reverse proxy as `mcp.publicUrl` in MCP integration settings. Email password recovery requires both mail configuration and a valid public URL. Recovery emails use that URL’s origin, not request Host or forwarded headers. Without a valid public URL, the sign-in page does not offer email recovery.
+
+From 0.4.1, changing an AI provider’s service URL requires its API key to be supplied again. The old key is not automatically sent to a new address.
+
+## Verify before inviting your team
+
+1. Sign in over HTTPS and complete a status transition.
+2. Edit one document with two accounts, then save and reopen it. Check task changes across tabs, notifications, and assistant streaming.
+3. Upload and download an attachment to verify proxy size limits.
+4. Confirm audit records identify the real client IP.
+5. Create and validate a full backup. See [backups and upgrades](/en/docs/operations/).

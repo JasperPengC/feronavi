@@ -1,0 +1,545 @@
+{
+  "version": "0.5.0",
+  "components": [
+    "0.5.0",
+    "16-0.2.2",
+    "8-0.1.1"
+  ],
+  "sites": {
+    "website": {
+      "repository": "JasperPengC/feronavi-website",
+      "branch": "main",
+      "base": "e71822e7f9f73d2896c5853aea4f8d5577754a17",
+      "tree": "57462755b27d0e60ee8e055c828e9b19f5e756b5",
+      "files": [
+        {
+          "path": ".env.example",
+          "sha256": "6f7abcb11a2874f453544995473c17ed391a9a32d3f5b75e2b51db08b2c8d7ad",
+          "overlay": false
+        },
+        {
+          "path": ".gitignore",
+          "sha256": "3d93f1ac8a8c1536c5111e7bdfa75e6bbfe2b267bab4786aecf7d3be4be56795",
+          "overlay": true
+        },
+        {
+          "path": "README.md",
+          "sha256": "b159de311de208d680f8ead5928f53e99d826a232f5749a727e305d33fa2c4d0",
+          "overlay": true
+        },
+        {
+          "path": "astro.config.mjs",
+          "sha256": "2746c9b9001c57f3778ef7ade0f51bbc137085267aa3298bec983456ea480039",
+          "overlay": false
+        },
+        {
+          "path": "package-lock.json",
+          "sha256": "506a2d2f1379483584f70887429ae1a42adcd353780d40a8c80f18e405adc6f4",
+          "overlay": false
+        },
+        {
+          "path": "package.json",
+          "sha256": "d612d4425e31118baec61ec5007293ccbcd8f9a43f4057992cf97ed33f3809e8",
+          "overlay": true
+        },
+        {
+          "path": "playwright.config.ts",
+          "sha256": "0f9fa36c87364e7957f096cac82dbb07bbcaa876988abcc54cadb0a90f6aa36d",
+          "overlay": false
+        },
+        {
+          "path": "public/apple-touch-icon.png",
+          "sha256": "ed58dcad85bf35cea9b7318f32b1da377031b24a20bea714849319fcbea5f671",
+          "overlay": false
+        },
+        {
+          "path": "public/brand/feronavi-logo-light.svg",
+          "sha256": "136435c5d814cdddc639881cf113f2a9cc12173bacc664b004633847dd688ac4",
+          "overlay": false
+        },
+        {
+          "path": "public/brand/feronavi-logo.svg",
+          "sha256": "edf6de8cd723d1bced96acda4e00ba1202208e9bddda074443f96be2465f65db",
+          "overlay": false
+        },
+        {
+          "path": "public/brand/feronavi-mark.svg",
+          "sha256": "fea1d2407ac3126cbb21dc1484a03fae3a66a12cf15160ba750c6d6aa9db1762",
+          "overlay": false
+        },
+        {
+          "path": "public/favicon.svg",
+          "sha256": "77404cbdb4f4e6e24a3a8d62e20e409b16571311155c69e41f0cd7c6d31a9fb1",
+          "overlay": false
+        },
+        {
+          "path": "public/fonts/OFL-Manrope.txt",
+          "sha256": "58172e0c0fac2cda8a37b348164bb55e44b0e69051e557e92b1d3f6910141f7b",
+          "overlay": false
+        },
+        {
+          "path": "public/fonts/manrope-latin.woff2",
+          "sha256": "8bd97e6bbbc1f602a8f791530eed1064c9a357d5731bbc76e3fc587fb068728f",
+          "overlay": false
+        },
+        {
+          "path": "public/screenshots/assistant-dark.webp",
+          "sha256": "c70ca33067bad5b2cdc2aa22f0e0f8780dea2c0e311aeecd8482931651342354",
+          "overlay": false
+        },
+        {
+          "path": "public/screenshots/assistant-light.webp",
+          "sha256": "46fba976f232d261f71b896b03d03bf4f4cb7be83e52bbeaa39bca510a6913c0",
+          "overlay": false
+        },
+        {
+          "path": "public/screenshots/assistant.webp",
+          "sha256": "f8df32c97114e661d3b2a8bbdf8fede7a395316d8c7e3dca7248a0a1ffcd2b09",
+          "overlay": false
+        },
+        {
+          "path": "public/screenshots/board-dark.webp",
+          "sha256": "32703c3ad85fdb5a040bd4ad96aad503a683b94da327dc9cd6e931f28c953e1d",
+          "overlay": false
+        },
+        {
+          "path": "public/screenshots/board-light.webp",
+          "sha256": "2b4f5e513d2077ca4ffd28e7bdcab369779c57278457aca0637177ef44122bf0",
+          "overlay": false
+        },
+        {
+          "path": "public/screenshots/board.webp",
+          "sha256": "0de3273f7bca042c1a4989db0e58eafeb6772c1354af932e01b4e7ad775b9f45",
+          "overlay": false
+        },
+        {
+          "path": "public/screenshots/timeline-dark.webp",
+          "sha256": "03a5d53113e11ecb543538bf54d2510c67346c276355597975508d303eafcc2a",
+          "overlay": false
+        },
+        {
+          "path": "public/screenshots/timeline-light.webp",
+          "sha256": "7812b52a407f51a2b6b646446712f90a559dbc885ad8bb0faa420eaccd7c1dcd",
+          "overlay": false
+        },
+        {
+          "path": "public/screenshots/timeline.webp",
+          "sha256": "a62c253fc3cf84fece21a66afbbfd122d3f5a784b37ba94b97d0062601fd1e89",
+          "overlay": false
+        },
+        {
+          "path": "public/screenshots/wiki-dark.webp",
+          "sha256": "ef171a603b2e6a6b7fa48cca202fadc9e3bc0e5e4cf5b9ed3eb950bfdc8da1ce",
+          "overlay": false
+        },
+        {
+          "path": "public/screenshots/wiki-light.webp",
+          "sha256": "f04337254b9baa10639b5dc40e096ae64ccef4d8ed9814670415701e8816b827",
+          "overlay": false
+        },
+        {
+          "path": "public/screenshots/workbench-dark.webp",
+          "sha256": "257bb41af08a9464f4a948781eecede8693c7a48973a1006abdc128316d16cc2",
+          "overlay": false
+        },
+        {
+          "path": "public/screenshots/workbench-light.webp",
+          "sha256": "99d377f5845aa620d5ada2aeaae1ce4e2315ccd383b5daaf04fbf7c370cd60c9",
+          "overlay": false
+        },
+        {
+          "path": "scripts/capture-website.mjs",
+          "sha256": "eecb5d808151d77142a6667ee07d77a4a28b9af0512cd63f74150195507bb3e6",
+          "overlay": false
+        },
+        {
+          "path": "scripts/check-public-docs.mjs",
+          "sha256": "e26eee00b56e0f1d3ecc1288ef66d1dc4fc5f1eb46713dcd7f245be35a67dc42",
+          "overlay": true
+        },
+        {
+          "path": "scripts/prepare-product-screenshots.mjs",
+          "sha256": "a8ee0e1cc7a1eb46129ab387b5fd8b94c7a1165d5391a3ca31ada500623c7525",
+          "overlay": false
+        },
+        {
+          "path": "src/components/AgentWorkflow.astro",
+          "sha256": "62c30bf6e1126077a3899bca0f4baefba64538a11938abd91ca1247c4a00948a",
+          "overlay": false
+        },
+        {
+          "path": "src/components/Footer.astro",
+          "sha256": "a9f451b1c9ebe5bc11079d2b9c3c377bf75da055a95b9d59d69ba282f56d1cc3",
+          "overlay": false
+        },
+        {
+          "path": "src/components/Header.astro",
+          "sha256": "97c51068339d4161a36eeb1847238c6f458c15c073ef11e03eaf485a31c62c57",
+          "overlay": false
+        },
+        {
+          "path": "src/components/HomePage.astro",
+          "sha256": "d7de9dd32ebd1f482a231adf31e3c9820cf7403190931ab10a910158dec7282f",
+          "overlay": true
+        },
+        {
+          "path": "src/components/Icon.astro",
+          "sha256": "0120f4ced16ad39c0dc8e8b0a91947c74ad2a973e8e42a3c97a575fa811883ae",
+          "overlay": false
+        },
+        {
+          "path": "src/components/ProductShot.astro",
+          "sha256": "4a6cb141adaba2de9d8da63ef99e851e3b6eec89dbf4ea7895a0104bf6e2b669",
+          "overlay": false
+        },
+        {
+          "path": "src/components/Search.astro",
+          "sha256": "7f5e65dce96fdb075ae92d360b51cb0f108c6d0818f07c8f2c2ccf3eb78c64ad",
+          "overlay": false
+        },
+        {
+          "path": "src/content.config.ts",
+          "sha256": "bb6a972b3b3b6c0a6b0efa74b5bd818603271e85f88d0cf4a24a2f96cc8382dc",
+          "overlay": false
+        },
+        {
+          "path": "src/content/docs/en/ai-usage.mdx",
+          "sha256": "0491ee57a34a59a2a2d0e26566816d4bc9ea1a7ad1dcdb5fd6b658598e62927c",
+          "overlay": false
+        },
+        {
+          "path": "src/content/docs/en/assistant.mdx",
+          "sha256": "58d460064fa28f03e8b5a4e5b4dcdf044c9f63f54ba9a56d97f187cbc514a802",
+          "overlay": false
+        },
+        {
+          "path": "src/content/docs/en/cli.mdx",
+          "sha256": "b813df80f3cc6d48cfa52d603c11c7580973f04a2b2dfcc985f4b1830944ad55",
+          "overlay": false
+        },
+        {
+          "path": "src/content/docs/en/code-mode.mdx",
+          "sha256": "7b9c0ee47905af85f858aac6cab357737a8c28e05569b31fe8d8a703be753fd2",
+          "overlay": false
+        },
+        {
+          "path": "src/content/docs/en/delivery.mdx",
+          "sha256": "de392694d5ecc848c8606473a44c5d592ffbfbec9156967a3c72b4ce87913e6c",
+          "overlay": false
+        },
+        {
+          "path": "src/content/docs/en/deployment.mdx",
+          "sha256": "a6183371ff356605c006aa3c115bc8a988564cb9ae4660054dc54a2e00176499",
+          "overlay": true
+        },
+        {
+          "path": "src/content/docs/en/documents.mdx",
+          "sha256": "573f828fdcf56058697f425945b66fbc31b4d716bed16c0060733c79e060805c",
+          "overlay": false
+        },
+        {
+          "path": "src/content/docs/en/faq.mdx",
+          "sha256": "bef16590d1d1eac993cdbd00ab6d458af2d6415192457851cbe97706f00aa9fd",
+          "overlay": true
+        },
+        {
+          "path": "src/content/docs/en/first-use.mdx",
+          "sha256": "21e1067dfee13ae01d4fbc48e863fa60e1013ecfc0acc01ac72ef58295911802",
+          "overlay": true
+        },
+        {
+          "path": "src/content/docs/en/import-export.mdx",
+          "sha256": "f65253b525f4e18308287c578ecbb2ebd4b86196d91a0e66bf933700c353db81",
+          "overlay": true
+        },
+        {
+          "path": "src/content/docs/en/mcp.mdx",
+          "sha256": "acd0bc44f51a8813d1b890a045ce39cece999ce2b434e5a47356e5c072accd29",
+          "overlay": true
+        },
+        {
+          "path": "src/content/docs/en/operations.mdx",
+          "sha256": "59f933249a730101f263591d4d7a3013b2147134f5284e54ab1724c15f4ef3ac",
+          "overlay": true
+        },
+        {
+          "path": "src/content/docs/en/overview.mdx",
+          "sha256": "3e9c0db644d9b4df826eb0c22315a705516c27ef3a8448104648a66648979add",
+          "overlay": true
+        },
+        {
+          "path": "src/content/docs/en/permissions.mdx",
+          "sha256": "c2aa9bc03ba42f9630d0c45297a93c6860657d5f7a2b6518a580546adb4e1e5f",
+          "overlay": false
+        },
+        {
+          "path": "src/content/docs/en/projects.mdx",
+          "sha256": "731fcc0fe6afb23f64d8e250f69bf1e61b344db5e0999c56b0b4e11dc932bc25",
+          "overlay": false
+        },
+        {
+          "path": "src/content/docs/en/quick-start.mdx",
+          "sha256": "8f2f12ec552f49559f56dbef20670374b5b1f8d2f002348db0ce5c5da2d27616",
+          "overlay": true
+        },
+        {
+          "path": "src/content/docs/en/releases.mdx",
+          "sha256": "931a206ff46feed10ea8a7737525113f439ed75b9a4e383145d7403e9f4b11c0",
+          "overlay": true
+        },
+        {
+          "path": "src/content/docs/en/testing.mdx",
+          "sha256": "765f32fa9d0950f4a8790f47e8983cb4a18b907f83cc27ab2d25db989b128496",
+          "overlay": false
+        },
+        {
+          "path": "src/content/docs/en/work-items.mdx",
+          "sha256": "7121cc2cbe3416bdb7c81e8556a20a0ef32e97025c4cbc10b05fe7bebf052d66",
+          "overlay": false
+        },
+        {
+          "path": "src/content/docs/zh/ai-usage.mdx",
+          "sha256": "e8ef350629778588fef98b53864151f163e264503d33244b8e85862ccd8d10c1",
+          "overlay": false
+        },
+        {
+          "path": "src/content/docs/zh/assistant.mdx",
+          "sha256": "e1f308a45471dd6496cd0618f85e4977e53e9083b189ae34d3bb05c5b88fc853",
+          "overlay": false
+        },
+        {
+          "path": "src/content/docs/zh/cli.mdx",
+          "sha256": "ace58d2c79aab30dc1acffbd052f9154b511c4ce7b2de2f03644c71bab3cd085",
+          "overlay": false
+        },
+        {
+          "path": "src/content/docs/zh/code-mode.mdx",
+          "sha256": "5c46822fb2fd6aa44b317ecb19801916025489bc65daf41d3af77359f91a5139",
+          "overlay": false
+        },
+        {
+          "path": "src/content/docs/zh/delivery.mdx",
+          "sha256": "274eb53079614f9878a462be2ee7f90080f813fc05a0773a68d5a3648f6464c2",
+          "overlay": false
+        },
+        {
+          "path": "src/content/docs/zh/deployment.mdx",
+          "sha256": "a33692a4853b742e9241c297006131ad2e31717d2b56daec143c7e6fb48d2cd8",
+          "overlay": true
+        },
+        {
+          "path": "src/content/docs/zh/documents.mdx",
+          "sha256": "5717f74165a80db8a2c1529e0079abf97ff485561f1bc5402545255fb2240f34",
+          "overlay": false
+        },
+        {
+          "path": "src/content/docs/zh/faq.mdx",
+          "sha256": "375cc207691cd040af044b4b0012ee9a173199166f0fd21998920958f17f234a",
+          "overlay": true
+        },
+        {
+          "path": "src/content/docs/zh/first-use.mdx",
+          "sha256": "3cda882a78b51fcf96d0969f87e5c398841df7e19174084ea77609efaac3e7ce",
+          "overlay": true
+        },
+        {
+          "path": "src/content/docs/zh/import-export.mdx",
+          "sha256": "79e6043655d9c88b546309391a32babc7c031600a007e276b51011496286e2bf",
+          "overlay": true
+        },
+        {
+          "path": "src/content/docs/zh/mcp.mdx",
+          "sha256": "a8135ec64efb1799be6d0f3ece4ce65d117619aacea1515552c42cf950d07532",
+          "overlay": true
+        },
+        {
+          "path": "src/content/docs/zh/operations.mdx",
+          "sha256": "da8d5f07f7939f2f0b3994864709c37fafa98db548d339d721e4a90e0992d753",
+          "overlay": true
+        },
+        {
+          "path": "src/content/docs/zh/overview.mdx",
+          "sha256": "17922377d48d78216d11a6148c3ba2973d20fec6553ec5d3440ff700a25dd0a6",
+          "overlay": true
+        },
+        {
+          "path": "src/content/docs/zh/permissions.mdx",
+          "sha256": "bae596874538ad26c0e0b25746ab1379b97cf139fa72ae665d82a75af4b32311",
+          "overlay": false
+        },
+        {
+          "path": "src/content/docs/zh/projects.mdx",
+          "sha256": "ca3c4c93c304d150ec04068dd2c8795c13a93aa85d32d4d4453f0f816651f2ce",
+          "overlay": false
+        },
+        {
+          "path": "src/content/docs/zh/quick-start.mdx",
+          "sha256": "73cc289f733712239efa56d575e6d9a823636f29e9771e65734da0ff8d4044c1",
+          "overlay": true
+        },
+        {
+          "path": "src/content/docs/zh/releases.mdx",
+          "sha256": "2eb8c32624427936f5d48a44b99c5d09be381641f234490f5bc8f9683e1c2c01",
+          "overlay": true
+        },
+        {
+          "path": "src/content/docs/zh/testing.mdx",
+          "sha256": "d633137151adf3e407e127b9a1e032baa08b3a3b6a39f0c4ad535da5ff05d56a",
+          "overlay": false
+        },
+        {
+          "path": "src/content/docs/zh/work-items.mdx",
+          "sha256": "df2b64994309e0e0da89564e2fbb17fedcf874ae4d7be37f77037a224e576abf",
+          "overlay": false
+        },
+        {
+          "path": "src/data/demos.ts",
+          "sha256": "100ed2de3a52c0887bdff2039d7de058d01957ff801863180b2973337be43025",
+          "overlay": false
+        },
+        {
+          "path": "src/data/home.ts",
+          "sha256": "48daf016d465521e50668c5399d219b0f45f42c37143a45bd72d9795897541cc",
+          "overlay": true
+        },
+        {
+          "path": "src/layouts/BaseLayout.astro",
+          "sha256": "b2ad82dd704f7f6a41005803fef0ffc45830e96f21b6f4422695e97b76b403c5",
+          "overlay": false
+        },
+        {
+          "path": "src/layouts/DocsLayout.astro",
+          "sha256": "313b30b26ea06fa6874c2505f087c1184a5377124c70fd84adad00a685e47884",
+          "overlay": false
+        },
+        {
+          "path": "src/lib/i18n.ts",
+          "sha256": "c5cf64a2f6d7fbe14b1a5aaf175696275b864a67b1b62342e7456fee87a056cc",
+          "overlay": false
+        },
+        {
+          "path": "src/lib/site.ts",
+          "sha256": "84b64f2119aa791ca0a5e0b9e324da1d4f7399e9bf40fd98861b1b4896256e20",
+          "overlay": false
+        },
+        {
+          "path": "src/pages/404.astro",
+          "sha256": "3968eacc45f496c6ba7254aa568ca603cb08d6c1dde98b0db344034e07c0244f",
+          "overlay": false
+        },
+        {
+          "path": "src/pages/[lang]/docs/[...slug].astro",
+          "sha256": "9b06c5454cce37c1e299c5695c91911a26f3feb70f165af96a44221afd97a383",
+          "overlay": false
+        },
+        {
+          "path": "src/pages/[lang]/docs/index.astro",
+          "sha256": "23656001a4fb2b7bb78297f53ebc4a078fdd5d0849bb1e09b3f46aaa6c09ca21",
+          "overlay": false
+        },
+        {
+          "path": "src/pages/[lang]/index.astro",
+          "sha256": "352a0c9689c1aaa75027f1effe992836cade3fd5d9a7f70040708aa9ca880540",
+          "overlay": false
+        },
+        {
+          "path": "src/pages/index.astro",
+          "sha256": "17bb6091061bd89eb3c7a83f864c0ff7a8231fff5b8215c2dfad35fbaed35eb3",
+          "overlay": false
+        },
+        {
+          "path": "src/scripts/home-motion.ts",
+          "sha256": "a80d298ea1f6e26dc405067a798e0f78a5ac2232812970ea892bdf55d33a7cd3",
+          "overlay": false
+        },
+        {
+          "path": "src/scripts/home.ts",
+          "sha256": "b3fe2b7318076bd575a596b3c4f955e1a816681e050d2ae84585ba9b3af0d791",
+          "overlay": false
+        },
+        {
+          "path": "src/scripts/site.ts",
+          "sha256": "9fc7d442970d0136c0337d64ad6c3d3ce4ba16291bf89be8aec64a95995d54b5",
+          "overlay": false
+        },
+        {
+          "path": "src/styles/docs.css",
+          "sha256": "0ce669c8d794769b3bedc051353226e5a97878167ce4c85e1882c7d7b0e7767c",
+          "overlay": true
+        },
+        {
+          "path": "src/styles/global.css",
+          "sha256": "5b639791dd4d991b3eba909d66124cb7bcd4dd10fac0b709c1719dfbfcd243a4",
+          "overlay": false
+        },
+        {
+          "path": "src/styles/home.css",
+          "sha256": "cea5edaa355e21c4c6639c4c24ece35d1faf23fbe39432765f3469d230fd2a04",
+          "overlay": false
+        },
+        {
+          "path": "tests/browser/composition.spec.ts",
+          "sha256": "cf034c65a02e7cad140a0ca72ecf8ebced00f4e3c8dcf4cd69dab58b19e83b93",
+          "overlay": false
+        },
+        {
+          "path": "tests/browser/home-motion.spec.ts",
+          "sha256": "399d68a66d24082074776c69c65754d2205a03473cf742a81e5412d8d56c030f",
+          "overlay": false
+        },
+        {
+          "path": "tests/browser/theme.spec.ts",
+          "sha256": "5eaeee1fbf3ec36ff1942e6de9c89726cbcca9baff84f6af247ceaf2d38c52c3",
+          "overlay": false
+        },
+        {
+          "path": "tests/browser/website.spec.ts",
+          "sha256": "46754a9557f1762b6c07d2f20fb696669c3e852d6cb6148f446ba7d18dc9a87d",
+          "overlay": true
+        },
+        {
+          "path": "tests/i18n.test.ts",
+          "sha256": "e64713afc0ca56130230ef0c7f9e5235b8dac5013ac511cb9d696fba22de89eb",
+          "overlay": false
+        },
+        {
+          "path": "tests/public-boundary.test.ts",
+          "sha256": "c9a3547c7d61ec8806b16641a5cd2b6e18f77e82dbbddab3dfe8352848dc25f2",
+          "overlay": true
+        },
+        {
+          "path": "tests/site-config.test.ts",
+          "sha256": "7aebca39e8284ae097da695a21c0d58cdca65a404ee1ec3d637ec63b290969d7",
+          "overlay": false
+        },
+        {
+          "path": "tsconfig.json",
+          "sha256": "dc9ab377cf2b9561b35f615a8fc674d7bf5fd4d6781a90d09e169344a501641e",
+          "overlay": false
+        },
+        {
+          "path": "vercel.json",
+          "sha256": "e0d84d780510cabb5fed95c256491ba41ab174c4d9bcc8f36ba258e6d7255122",
+          "overlay": false
+        }
+      ],
+      "liveMarkers": {
+        "zh": "0.5.0 已发布",
+        "en": "Version 0.5.0 is available"
+      }
+    },
+    "profile": {
+      "repository": "feronavi/.github",
+      "branch": "main",
+      "base": "6672c7664ece7a097f90fe3b62d2b277d92e6235",
+      "tree": "a0119e2eb71c32969ce5be9c01f877922753a48e",
+      "files": [
+        {
+          "path": "profile/README.md",
+          "sha256": "c41e453bda0f38fb56ce949ebb31e69bc60b07405b0e939c19a91c4c0b43c06f",
+          "overlay": true
+        }
+      ]
+    }
+  }
+}

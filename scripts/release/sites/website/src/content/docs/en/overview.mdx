@@ -1,0 +1,42 @@
+---
+title: Meet Feronavi
+description: Learn about project management, documents, the knowledge assistant, MCP integration, and the CLI in Feronavi.
+locale: en
+order: 1
+group: start
+---
+
+import ProductShot from '../../../components/ProductShot.astro';
+
+## What is Feronavi?
+
+Feronavi is an open-source project management tool for requirements, tasks, documents, iterations, and releases. Team members work in the web interface. Agents can query and update projects through MCP, and the built-in assistant searches documents and project information.
+
+Use project management on its own, or connect models and agents when you need them. Core project management does not depend on an AI provider.
+
+<ProductShot name="workbench" alt="Feronavi workspace, shown in Chinese" />
+
+## Main features
+
+- **Project management**: record requirements, assign tasks, plan iterations, and track progress in boards, tables, calendars, and timelines.
+- **Requirement changes**: retain body revisions and diffs, then review impact on tasks, plans, and cases.
+- **Testing and defects**: execute pinned case revisions, link failures to defects, and retest new builds.
+- **Delivery and releases**: verify PRs, CI, builds, deployments, and matching test reports; missing evidence blocks completion.
+- **Live collaboration**: edit documents together with automatic body merging, including recovery after brief disconnections once the document has loaded.
+- **MCP integration**: discover tools, resources, and prompts; read project context, act within permissions, and verify the result.
+- **Code Mode**: combine reads on the server, prepare a full write plan, then execute after confirmation and verify receipts.
+- **CLI**: query your tasks, export iteration reports, and inspect release checks from a terminal. Creates and updates prepare plans for a user to confirm.
+- **AI calls and usage**: filter and export tokens, duration, trends, and failures by the model and configuration revision used for each call.
+- **Knowledge assistant**: search documents and project information, then open the sources cited in an answer.
+
+## Choose your starting point
+
+For a first installation, follow the [quick start](/en/docs/quick-start/). Before inviting a team, read [production deployment](/en/docs/deployment/) and [permissions and identity](/en/docs/permissions/).
+
+Existing members can start with [projects and planning](/en/docs/projects/) or [work items and views](/en/docs/work-items/). To connect an AI client, see [MCP integration](/en/docs/mcp/) and [Code Mode](/en/docs/code-mode/). For terminals and scripts, see the [CLI guide](/en/docs/cli/). To review model usage, see [AI calls and usage](/en/docs/ai-usage/).
+
+## Hosting and licensing
+
+Feronavi is self-hosted and licensed under **AGPL-3.0-only**, with [source code on GitHub](https://github.com/JasperPengC/feronavi). Your team manages the database, attachments, and service configuration. When you enable an external model, relevant questions and retrieved content are sent to that provider according to the features in use.
+
+Feronavi runs with Docker Compose and includes the application, database, cache, and persistent storage. This guide targets v0.5.0. Confirm its official artifacts are published before installing Linux amd64 / arm64 images from GHCR: app `0.5.0`, database `16-0.2.2`, and cache `feronavi-cache:8-0.1.1`. See the [release notes](/en/docs/releases/) for changes and upgrade requirements. Version `0.2.0` of the [`feronavi-mcp`](https://www.npmjs.com/package/feronavi-mcp) stdio bridge is published on npm and can be run with `npx` from MCP-compatible clients. The standalone CLI is `feronavi-cli@0.1.0` and requires Node.js 20 or later. Platform, bridge, and CLI versions are independent.

@@ -3,7 +3,7 @@
 #
 # 四道关：工具链门禁 → 静态检查 → 隔离数据库集成 → 浏览器关键路径
 #
-# 说明：本工作流只校验本仓库内的代码与配置。
+# 正式标签在两架构验收后调用 release.yml；手工运行仅验证。
 # ─────────────────────────────────────────────────────────────
 name: ci
 run-name: ${{ github.ref_type == 'tag' && github.ref_name || format('CI · {0}', github.ref_name) }}
@@ -14,15 +14,41 @@ on:
     tags: ['v*']
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.ref_type == 'tag' && 'feronavi-release' || format('ci-{0}', github.ref) }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 env:
   NODE_VERSION: "24"
+  DOCKER_BUILD_RECORD_UPLOAD: "false"
 
 jobs:
+  release_preflight:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: 正式发版前检查版本、固定标签与临时授权
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GHCR_RELEASE_TOKEN: ${{ secrets.GHCR_RELEASE_TOKEN }}
+          GHCR_RELEASE_USERNAME: ${{ github.repository_owner }}
+          WEBSITE_RELEASE_TOKEN: ${{ secrets.WEBSITE_RELEASE_TOKEN }}
+          PROFILE_RELEASE_TOKEN: ${{ secrets.PROFILE_RELEASE_TOKEN }}
+        run: |
+          node scripts/release/pipeline.mjs preflight
+          node scripts/release/sync-sites.mjs preflight
+
   # ── ① 工具链门禁：Node / pnpm 大版本不符即失败（避免"我这里能跑"）──
   toolchain:
+    needs: release_preflight
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -309,6 +335,20 @@ jobs:
           docker compose -p feronavi-ci -f compose.yaml -f compose.ci.yaml ps --status running --services | grep -qx worker
       - name: 保存同一提交的实际候选部署回执
         run: node scripts/record-ci-deployment.mjs
+      - name: 导出已验收镜像与公开元数据
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        env:
+          RELEASE_DIR: ${{ runner.temp }}/release
+        run: node scripts/release/pipeline.mjs export
+      - name: 交接已验收的原始产物
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-images-${{ matrix.arch }}
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
       - name: 失败时留日志
         if: failure()
         run: |
@@ -319,3 +359,11 @@ jobs:
         run: |
           docker rm -f db
           docker compose -p feronavi-ci -f compose.yaml -f compose.ci.yaml down --volumes
+
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [integration]
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    secrets: inherit

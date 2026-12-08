@@ -1,0 +1,107 @@
+---
+title: Troubleshooting
+description: Resolve common installation, access, MCP connection, and knowledge retrieval issues.
+locale: en
+order: 17
+group: admin
+---
+
+## Works locally, but teammates cannot connect
+
+The default application binds to `127.0.0.1:3000`. Remote users should use your HTTPS reverse proxy. Check DNS, TLS, the proxy upstream, and firewall rules. See [production deployment](/en/docs/deployment/).
+
+## Compose reports a missing database password
+
+Run commands from the directory containing `compose.yaml` and check that `.env` contains a nonempty `DB_PASSWORD`. An `export` in another terminal does not persist configuration for a new session.
+
+## The first image pull is slow
+
+Initial deployment downloads app, database, and cache images. Use `docker compose pull` to check progress and confirm network access and disk space. The v0.5.0 images do not require a local build; only the source-build path downloads compilation dependencies.
+
+## New features are missing after an update
+
+Check actual tags: app `0.5.0`, database `16-0.2.1`, and cache `feronavi-cache:8-0.1.0`. Confirm app and worker restarted. Existing `.env` values may override defaults, and the old Compose cache image must also be updated. See [backups and upgrades](/en/docs/operations/).
+
+## Image architecture does not match an ARM64 host
+
+The 0.5.0 application, database, and cache images support Linux amd64 and arm64. Use all three fixed versions from this release’s Compose file; 32-bit ARM is not supported. If the error persists, check for historical single-platform images or stale local tags instead of forcing a different platform.
+
+## Recover document changes after a disconnection
+
+Open the document online first. Once its body is loaded, editing can continue through a brief disconnection and sync on reconnect. Recovery after closing the page depends on storage in the same browser. Clearing site data, changing devices, or unavailable storage prevents reliable recovery. See [project documentation](/en/docs/documents/).
+
+## The body synced, but the assistant cannot find it
+
+Select “Save changes” to publish the document, then check that indexing has completed. Syncing a draft does not update retrieval immediately. If saving succeeds but indexing fails, check background jobs and the embedding provider instead of repeatedly overwriting the body.
+
+## MCP connects, but projects are missing
+
+Check project membership for the token’s account, its project allowlist, access level, IP restrictions, and expiration. List accessible projects before reading a specific target.
+
+## An agent write has an unclear outcome
+
+Read the actual work item, document, or plan again. A network timeout does not prove the write failed. Avoid blindly repeating creates or updates; inspect current data and audit records before deciding to retry.
+
+## The assistant cannot find a document
+
+Confirm that your account can open the document directly and that the conversation uses the correct project scope. Check the embedding provider, retrieval status, and model configuration. If search returns nothing, open the document directly to check its contents.
+
+## Notifications or streamed answers arrive late
+
+Check proxy response buffering and short timeouts on event streams. With Caddy, use `flush_interval -1`; with nginx, disable buffering for the relevant responses.
+
+## Attachment uploads fail
+
+Check the application’s attachment limit, proxy request size limit, data volume capacity, and write permissions. Leave room in the proxy limit for request overhead.
+
+## Change language or appearance
+
+Open personal preferences in Feronavi to switch between Chinese and English or change the color theme.
+
+## MCP connects, but new tools are missing
+
+Code Mode lists only `code.search`, `code.execute`, and `code.commit`; search discovers business capabilities. This is expected. Choose Tools for the traditional catalog. Check the server version and reconnect; updating the npm bridge does not upgrade the server. See [MCP integration](/en/docs/mcp/).
+
+## Tests passed, but the release cannot complete
+
+Check that the plan is complete, every case's latest result passes, and the actual build and environment match the candidate. Passing records from old or mixed builds do not satisfy it. Then review trusted CI, PR merges, deployment evidence, and scope states. See [delivery and releases](/en/docs/delivery/).
+
+## An archived document disappears from retrieval
+
+Archived pages and folder subtrees leave active knowledge retrieval while retaining content and history. Restoring a parent does not restore independently archived children. Check archive state, permissions, and indexing. See [project documentation](/en/docs/documents/).
+
+## The new MCP bridge reports an incompatible handshake
+
+`feronavi-mcp@0.2.0` defaults to Code Mode, requiring a 0.4.0 or newer server with v1 support. For an older server, explicitly set `--mode tools` or `FERONAVI_MODE=tools`. A complete `--endpoint` pointing to `/api/v1/mcp` also requires Tools mode. The bridge does not fall back automatically.
+
+## A Code plan times out or completes only some steps
+
+Read request state and full plan receipts, then inspect actual business objects. Successful steps remain; cancellation stops only steps that have not started. Do not create a new request to replay the entire plan. See [Code Mode](/en/docs/code-mode/).
+
+## Token usage is unknown
+
+Providers may omit a usage category, and failed or cancelled requests may already have incurred usage. Unknown is not zero. Older historical summaries also lack per-call model attribution. See [AI calls and usage](/en/docs/ai-usage/).
+
+## An embedding change still shows the old configuration
+
+Configuration switches only after a successful background rebuild. Check the change preview, confirmation, and job status. Failure retains the old configuration and index. Review the impact again before retrying.
+
+## CLI login fails, or my tasks cannot be queried
+
+Run `feronavi auth status --json` and check the instance URL, token expiry, project allowlist, and account permissions. Platform 0.4.0 has an identity revalidation defect for project-allowlisted tokens. Upgrade to 0.4.1 or a patched instance while retaining the original scope. The CLI requires Code Mode v1 and does not fall back to Tools. See the [CLI guide](/en/docs/cli/).
+
+## CLI creation succeeded, but no task appeared
+
+`work-item create/update` only prepares a plan. Review all steps with `plan show`, then have a person run `plan commit` in an interactive terminal and enter `yes`. Both stdin and stderr must be terminals; there is no `--yes` flag. Check receipts and read the actual object after committing. Successful preparation is not a successful write.
+
+## A CLI report exits 5 but still contains results
+
+Incomplete iteration reports, blocked release gates, and commits that are not fully successful exit 5. Actual data is retained. Inspect `data.complete`, `fetched/total`, or the release check’s `passed` and check details. The existence of a JSON file does not prove success.
+
+## Email password recovery is missing from sign-in
+
+An administrator must configure mail and save a valid `mcp.publicUrl` in MCP integration settings. Recovery emails use that public URL’s origin. SMTP configuration or forwarded Host headers alone do not enable the entry. See [production deployment](/en/docs/deployment/).
+
+## A changed model service URL requires the key again
+
+Version 0.4.1 binds AI keys to service URLs, so an old key is not automatically sent to a new address. Supply the API key for the new address, save it, and verify the connection.

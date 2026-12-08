@@ -1,0 +1,163 @@
+---
+title: MCP 接入
+description: 配置 MCP 连接，让 Codex、Claude Desktop、Cursor 等客户端访问项目。
+locale: zh
+order: 10
+group: agents
+---
+
+## 连接前的准备
+
+准备一个可以通过 HTTPS 访问的 Feronavi 实例，以及该实例签发的 API 令牌。在产品的 **API 令牌**页面创建令牌，先选择只读档位，验证读取后再按任务需求开放写入。
+
+令牌所属账号、项目范围、IP 限制、到期时间和撤销状态都会影响可用能力。示例中的 `https://feronavi.example.com` 和 `fero_xxx` 都需要替换。
+
+## 选择连接方式
+
+MCP 是 Agent 接入 Feronavi 的协议。Feronavi 提供 **Tools** 和 **Code** 两种调用模式：Tools 逐项调用业务工具；Code 用受限脚本聚合读取、准备完整写入计划，确认后提交。两种模式共用业务权限，均通过 MCP 接入。详见 [Code Mode](/zh/docs/code-mode/)。
+
+Feronavi 从 0.4.0 起提供的 Code Mode 端点为 `/api/v1/mcp/code`，传统 Tools 端点为 `/api/v1/mcp`，均支持 Streamable HTTP。支持远程 MCP 的客户端可以直接配置完整 URL 和 Bearer 认证。
+
+需要本地 stdio 的客户端可使用 `feronavi-mcp` 桥。运行桥接包的机器需安装 Node.js 20 或更新版本，以及 npm；不需要下载 Feronavi 源码。桥只负责协议转发，工具说明来自服务端，不缓存业务数据。
+
+```bash
+npx -y feronavi-mcp@0.2.0 --url https://feronavi.example.com --token fero_xxx
+```
+
+`feronavi-mcp` 已发布到 npm。当前版本为 [`0.2.0`](https://www.npmjs.com/package/feronavi-mcp)，也可以在终端直接验证命令：
+
+```bash
+npx -y feronavi-mcp@0.2.0 --help
+```
+
+配置客户端时固定版本，便于控制升级时间。`0.2.0` 默认使用 Code Mode，要求服务端支持 v1 握手；连接 0.3.0 等旧平台时显式设置 `--mode tools` 或 `FERONAVI_MODE=tools`。握手失败不会自动回退。旧 `0.1.1` 桥接包继续使用 Tools，不能提供 Code Mode。
+
+## 在终端使用 CLI
+
+开发者、脚本和 Agent 也可以使用独立 `feronavi-cli@0.1.0`，命令名为 `feronavi`。它是终端客户端，内部通过 MCP 的 Code 模式连接实例；不是第三种调用模式，也不提供 Tools 回退。
+
+CLI 负责命令、JSON 输出与终端确认，`feronavi-mcp@0.2.0` 负责 stdio 桥接。二者按使用入口选择，版本独立。安装、令牌兼容性和写入确认见 [CLI 指南](/zh/docs/cli/)。
+
+## Claude Desktop 与 Cursor
+
+Claude Desktop 配置文件和 Cursor 的 `.cursor/mcp.json` 使用以下 `mcpServers` 结构。令牌只保存在本地配置或受保护的环境变量中。
+
+```json
+{
+  "mcpServers": {
+    "feronavi": {
+      "command": "npx",
+      "args": ["-y", "feronavi-mcp@0.2.0"],
+      "env": {
+        "FERONAVI_URL": "https://feronavi.example.com",
+        "FERONAVI_MODE": "code",
+        "FERONAVI_TOKEN": "fero_xxx"
+      }
+    }
+  }
+}
+```
+
+## VS Code
+
+在 `.vscode/mcp.json` 中使用 `servers` 结构：
+
+```json
+{
+  "servers": {
+    "feronavi": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "feronavi-mcp@0.2.0"],
+      "env": {
+        "FERONAVI_URL": "https://feronavi.example.com",
+        "FERONAVI_MODE": "code",
+        "FERONAVI_TOKEN": "fero_xxx"
+      }
+    }
+  }
+}
+```
+
+## Codex 与其他客户端
+
+在 `~/.codex/config.toml` 中添加以下配置，然后在 Codex 中重新连接 MCP：
+
+```toml
+[mcp_servers.feronavi]
+command = "npx"
+args = ["-y", "feronavi-mcp@0.2.0"]
+
+[mcp_servers.feronavi.env]
+FERONAVI_URL = "https://feronavi.example.com"
+FERONAVI_MODE = "code"
+FERONAVI_TOKEN = "fero_xxx"
+```
+
+把示例地址和令牌替换为自己的实例信息。其他客户端可按其当前版本的 MCP 配置入口添加远程服务器，或将桥接命令作为 stdio 服务；不同客户端的外层配置字段不同，不要直接复制另一客户端的配置。
+
+连接后先让 Agent 发现工具、列出可访问项目，再读取一个明确项目的工作项，确认实例、身份和范围正确。
+
+## 发现工具、资源和提示词
+
+Tools 入口提供下列三类 MCP 能力。实际可执行操作仍由账号、令牌范围和工具策略决定；能够发现工具不代表能够调用它。
+
+| 类型 | 内容与用途 |
+| --- | --- |
+| 工具 | 查询、创建和更新项目业务；使用 `tools/list` 获取当前实例的工具契约 |
+| 资源 | `feronavi://guide/business-workflows` 提供操作与确认规则；`feronavi://catalog/tools` 提供工具目录 |
+| 提示词 | `analyze-project` 分析项目；`deliver-work-item` 规划并交付工作项；`knowledge-grounded-answer` 依据知识库回答 |
+
+资源通过 `resources/list`、`resources/read` 发现和读取；提示词通过 `prompts/list`、`prompts/get` 获取。客户端是否提供对应入口取决于它对 MCP 的支持情况。服务端升级后重新连接并发现能力，不要依赖旧的工具列表。
+
+Code Mode 的工具列表只有 `code.search`、`code.execute`、`code.commit`；通过搜索发现实际业务能力，通过计划和请求资源查看确认内容与回执。看到三个工具是正常行为，使用流程见 [Code Mode](/zh/docs/code-mode/)。
+
+## 桥接配置与超时
+
+产品 v0.5.0 继续使用 `feronavi-mcp@0.2.0`；服务端升级后重新连接并发现能力。两者版本号独立。这是 npm stdio 桥接包，不是客户端市场插件。
+
+`--url` 是实例根地址，可保留反代路径前缀并按模式追加 MCP 路径；`--endpoint` 是完整入口，原样使用。同一配置来源不能同时设置两者，命令行优先于环境变量。完整入口指向传统 `/api/v1/mcp` 时，同时指定 `--mode tools`。
+
+桥接支持生成客户端配置模板：
+
+```bash
+npx -y feronavi-mcp@0.2.0 --print-config --client codex \
+  --mode code --url https://feronavi.example.com --token fero_xxx
+```
+
+`--client` 可使用 `codex`、`claude`、`cursor`、`vscode`、`windsurf`、`cline` 或 `generic`。输出可能包含令牌，请只保存在受保护的本地配置中。
+
+每个 JSON-RPC 请求通过无状态 POST 转发到实例；默认请求超时为 120 秒，可用环境变量 `FERONAVI_REQUEST_TIMEOUT_MS` 设置为 1–600000 毫秒。桥接不会自动重放写操作。写入超时意味着结果待核实。Code Mode 先读 `feronavi://code/requests/{requestId}` 和完整计划回执，再核验业务状态；Tools 模式先重新读取目标和审计记录。不要盲目重放写入。
+
+## 查询和修改项目
+
+可以从这样的请求开始：
+
+> 检查本次迭代的未完成事项，按负责人梳理风险。先给出建议，经过我确认再修改状态和指派，完成后重新读取并核对。
+
+Agent 使用平台业务服务，遵循同一套权限规则。Code Mode 写入前必须向用户展示完整计划并获得确认，再提交绑定的计划版本与哈希；外部客户端负责确认交互。内置知识助手通过建议或完整计划确认卡执行。
+
+## 可用的业务能力
+
+连接后先读取身份、项目和任务，确认令牌范围符合预期。需要写入时，使用客户端当前的审批设置确认一次操作，再读取评论和任务核对结果。Tools 与 Code 模式分别检查；切换客户端或权限配置后重新核验。配置示例不能代替实际连接、确认和回读。
+
+| 业务 | 可发现的能力 |
+| --- | --- |
+| 需求与产品 | 产品归属、需求变更提案、评审、应用及影响确认 |
+| 正式测试 | 用例与套件、固定版本计划、逐步执行、失败缺陷及复测报告 |
+| 交付与发布 | 工作项证据、可信来源、发布候选、门禁核验和交付反馈 |
+| 项目文档 | 多层目录、移动、归档、正文发布与按权限检索 |
+
+新增工具与权限来自服务端，更新 npm 桥不会单独增加业务权限。先读取上下文与版本，再明确确认写入；成功后回读核验，冲突后重新读取并确认，不确定结果先查实际对象。
+
+测试与手工交付证据属于自行报告，不能冒充可信 CI 或部署证明。Code Mode 已在 0.4.0 提供，执行与历史读取继续遵循当前权限。具体步骤见[测试与缺陷](/zh/docs/testing/)和[交付与发布](/zh/docs/delivery/)。
+
+## 排查连接失败
+
+- 检查客户端所在机器是否能访问与模式对应的 HTTPS 端点。
+- 新桥接包连接旧平台时，设置 `--mode tools`；不要把 Tools 完整入口与 Code 模式混用。
+- 检查令牌是否有效、已到期、被撤销或受到 IP 限制。
+- 检查令牌档位与项目白名单是否允许当前任务。
+- 对写入结果不明确的请求，先查询当前数据，再决定是否重试。
+
+个人任务、团队交接和知识查证三条使用路线见[完成首项工作](/zh/docs/first-use/)。按所用客户端的配置和权限完成连接检查后，再处理实际项目工作。

@@ -98,6 +98,29 @@ try {
   credentials = [await json("/tokens", post({ name: "发布 npx 读写 Key", tier: "READ_WRITE", projectWhitelist: [projectRow.id] })), await json("/tokens", post({ name: "发布 npx 只读 Key", tier: "READ_ONLY", projectWhitelist: [projectRow.id] }))];
   check("Docker 初始化后生成 API Key", credentials.every(credential => credential.token?.startsWith("fero_")));
 
+  // 发布流水线显式开启 CLI 验收，复用同一临时实例与项目范围令牌。
+  if (process.env.CLI_PACKAGE_SPEC) {
+    assert.match(process.env.CLI_PACKAGE_SPEC, /^feronavi-cli@[0-9]+\.[0-9]+\.[0-9]+$/u);
+    async function cli(args) {
+      const result = await exec('npx', ['--yes', '--package', process.env.CLI_PACKAGE_SPEC, 'feronavi', ...args, '--json'], {
+        cwd: temp, env: { PATH: process.env.PATH, HOME: temp, npm_config_cache: join(temp, 'npm-cache'),
+          FERONAVI_URL: base, FERONAVI_TOKEN: credentials[0].token, FERONAVI_CONFIG: join(temp, 'cli-config.json') },
+        timeout: 90000, maxBuffer: 2 * 1024 * 1024,
+      });
+      assert.ok(!result.stdout.includes(credentials[0].token) && !result.stderr.includes(credentials[0].token));
+      return JSON.parse(result.stdout);
+    }
+    const identity = await cli(['auth', 'status']);
+    check('CLI 公开包连接候选镜像并复核身份', identity.data.member.username === 'npx-admin');
+    const projects = await cli(['project', 'list']);
+    check('CLI 项目白名单仅返回本次项目', projects.data.items.length === 1 && projects.data.items[0].id === projectRow.id);
+    const before = await cli(['work-item', 'list', '--project', projectRow.id]);
+    const plan = await cli(['work-item', 'create', '--project', projectRow.id, '--title', 'CLI发布包计划验收', '--assignee', 'me']);
+    check('CLI 准备完整写入计划', Boolean(plan.plan?.planId && plan.plan?.hash));
+    const after = await cli(['work-item', 'list', '--project', projectRow.id]);
+    check('CLI 准备计划不提前写入业务数据', JSON.stringify(before.data) === JSON.stringify(after.data));
+  }
+
   async function connect(token, mode = "tools") {
     const transport = new StdioClientTransport({ command: "npx", args: ["--yes", ...(localPackage ? ["--offline"] : []), "--package", packageSpec, "feronavi-mcp", ...(mode ? ["--mode", mode] : [])], cwd: temp, stderr: "pipe", env: { PATH: process.env.PATH, HOME: temp, FERONAVI_URL: base, FERONAVI_TOKEN: token } });
     const client = new Client({ name: "published-npx-docker-acceptance", version: "1.0.0" });

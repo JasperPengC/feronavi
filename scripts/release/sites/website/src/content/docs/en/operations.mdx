@@ -1,0 +1,147 @@
+---
+title: Backups and upgrades
+description: Back up the database, files, and configuration, upgrade Feronavi, and restore data when needed.
+locale: en
+order: 16
+group: admin
+---
+
+## Back up the whole instance
+
+A recoverable backup includes the database, attachments and keys in application data volumes, and Compose and environment configuration. A database-only backup cannot restore attachments.
+
+Backups can contain sensitive information and should be stored in controlled locations. If attachments use external storage, include that service’s data and configuration in your recovery plan.
+
+## Create a migration backup in the interface
+
+An authorized administrator opens **System check → Data → System data backup & restore**.
+
+1. Select **Safe migration** or **Encrypted full migration** and review the included and excluded data shown on the page.
+2. Set and confirm a separate migration password. Full migration includes sensitive credentials and requires an additional acknowledgement.
+3. Verify the administrator's identity as prompted and submit the backup job.
+4. Wait for completion, download the `.fnbak` file before it expires, and keep the migration password separately.
+
+On a target instance that has not been initialized, use the setup wizard's restore option to import the package. Check projects, attachments, and accounts afterward, and review index rebuilding under **System check → Data**.
+
+The preflight list defines the package's scope. Server disaster recovery still needs the database, data volumes, keys, and deployment configuration; an unverified download alone is not enough.
+
+## Inspect the current instance
+
+Record the current app image tag and service configuration, then check health:
+
+```bash
+docker compose ps
+docker compose logs --tail=100 app worker
+```
+
+Use the backup utilities included in the product source after checking instructions and output locations for your version. Validate a restoration in a separate environment; check that both records and files can be recovered.
+
+## Upgrade to v0.5.0
+
+Use `0.5.0` for the app and worker, database `16-0.2.2`, cache `feronavi-cache:8-0.1.1`, and use MCP bridge `feronavi-mcp@0.2.0`. Target image platforms are Linux amd64 / arm64, excluding 32-bit ARM; see the official release notes for completed acceptance.
+
+Install the standalone `feronavi-cli@0.1.0` on client machines; see the [CLI guide](/en/docs/cli/).
+
+### Upgrade from v0.4.0
+
+Keep the existing database, cache, and MCP bridge versions; update the app and worker to 0.5.0. Follow the write freeze, complete backup, configuration comparison, and restoration checks below.
+
+Check three changes: email recovery requires mail configuration and a valid administrator-saved `mcp.publicUrl`; changing a model service URL requires its API key again; project-allowlisted CLI identity queries are fixed, so retain the original token scope.
+
+### Upgrade from v0.2.1 or v0.3.0
+
+The first startup applies database migrations automatically. When upgrading from 0.2.1, requirements without revision history receive a `BASELINE` of their current body; earlier history is not fabricated. Upgrades from 0.3.0 preserve existing revisions, authors, and bodies. Migrations also create Code Mode tables and history policies; old conversations retain Tools mode.
+
+The default requirement workflow's verified state becomes a completion category and can satisfy release scope checks. The migration matches only the unmodified default workflow and preserves custom states, transitions, and approvals. For a custom workflow, check the acceptance endpoint's category in project workflow settings.
+
+### Pause writes, back up, and start
+
+Use these steps when upgrading from 0.2.1, 0.3.0, 0.4.0, or 0.4.1.
+
+1. Record current image versions and IDs. Retain the deployment directory, Compose project name, configuration, and volumes.
+2. Schedule maintenance, ask members to save and sync documents, and pause writes. Browser-only offline changes are absent from server backups.
+3. Stop app and worker. Back up the database, complete application volume, and deployment configuration, and verify restoration.
+4. Download the 0.5.0 Compose comparison file below and merge app, database, and cache image configuration. Preserve ports, volume names, project name, database password, and custom settings. Adding an environment variable does not replace a Valkey image hardcoded in the old Compose file.
+5. Set the three target versions below in the existing `.env`, pull db, cache, app, and worker images, then start services and wait for migrations and health checks.
+
+A Linux backup example, run from the original Compose directory:
+
+```bash
+umask 077
+backup_dir="$(pwd)/backups/$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$backup_dir"
+chmod 700 "$backup_dir"
+docker compose stop app worker
+cp compose.yaml .env "$backup_dir/"
+docker compose exec -T db sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --format=custom --no-owner --no-privileges' > "$backup_dir/database.dump"
+docker compose run --rm --no-deps --user 0 --volume "$backup_dir:/backup" --entrypoint tar app -czf /backup/data.tar.gz -C /data .
+(cd "$backup_dir" && sha256sum database.dump data.tar.gz > SHA256SUMS && sha256sum -c SHA256SUMS)
+```
+
+Check each command succeeded and the archives are nonempty, then verify restoration independently before upgrading. The complete `/data` volume includes attachments, the master key, setup state, and `ai-usage-pending` journals; it must match the database's backup window. Restrict access and copy backups to independent storage. Back up object storage attachments separately.
+
+After updating the existing `.env`, check target app, database, and cache versions with `docker compose config --images`, then run:
+
+```bash
+docker compose pull db cache app worker
+docker compose up -d --wait
+docker compose ps
+docker compose logs --tail=100 app worker
+```
+
+Do not run `docker compose down --volumes` or reinitialize business data.
+
+### Earlier releases and Compose configuration
+
+The upgrade guide covers `0.2.1`, `0.3.0`, `0.4.0`, and `0.4.1` to `0.5.0`. For earlier instances, read the relevant upgrade notes and validate the path independently before upgrading production.
+
+During the upgrade, download a separate file and compare it with your existing configuration. Preserve ports, proxies, volume names, and custom environment variables:
+
+```bash
+curl -fL https://raw.githubusercontent.com/JasperPengC/feronavi/v0.5.0/compose.yaml -o compose.v0.5.0.yaml
+```
+
+Check the target versions in the existing `.env`:
+
+```dotenv
+FERONAVI_VERSION=0.5.0
+FERONAVI_DB_VERSION=16-0.2.2
+FERONAVI_CACHE_VERSION=8-0.1.1
+```
+
+The cache moves to the Feronavi Valkey 8 image with system security updates, retaining the existing AOF format and cache volume. The app and worker use the same version. The database remains PostgreSQL 16; do not cross major versions by changing an image tag alone. See the [release notes](/en/docs/releases/).
+
+## Verify after upgrading
+
+Check `/health` for `ok: true` and `database: ok`, and confirm the version through `/api/v1/system/status`. Read requirement baselines and check custom workflows, folder operations, test execution, and release gates. Wait for index rebuilding before validating retrieval.
+
+Check sign-in, project reads, work-item changes, attachment downloads, notifications, and knowledge retrieval. Verify members and project roles, templates, custom workflows, historical model configuration, and call statistics. Check that the original key decrypts credentials and attachment bytes match the pre-upgrade backup. Edit one document with two accounts and verify the saved body, version history, and sync after a brief disconnection. For MCP, verify tool, resource, and prompt discovery and the scope of a read-only query.
+
+Check that “View all” in each of the four workspace groups opens a complete list with correct pagination and totals. An expired session should open the sign-in page and return to the original page after sign-in. After switching accounts, lists should show the current account's data.
+
+Check old and new assistant conversation modes, a full-plan confirmation, and receipt reads. Review historical summaries, new calls, and vector rebuild status in AI calls and usage. The new stdio bridge defaults to Code; use explicit `--mode tools` for an old server. See [MCP integration](/en/docs/mcp/).
+
+For the CLI, check `feronavi auth status --json` and `work-item list --assignee me` in a project with the existing allowlisted token. For email recovery, verify the sign-in entry and public domain in the recovery link. Verify new credentials after changing a model service URL.
+
+Review application and worker logs. A queued or running background job still needs its final business result checked.
+
+## Preserve usage journals and plan records
+
+Model usage is saved to `DATA_DIR/ai-usage-pending` before database settlement. App and worker must share the same persistent directory; official Compose shares `/data`. Source deployments without `DATA_DIR` default to `/tmp/feronavi-data`, which is unsuitable for reliable persistence.
+
+After database recovery, workers restore usage and quota accounting without calling the model again. Stopping all workers pauses recovery. Preserve the entire directory during upgrades, backup, and restoration; do not clear it as cache. Damaged records are quarantined. Check database, volume, and journal origins before recovery; do not guess token values. See [AI calls and usage](/en/docs/ai-usage/).
+
+Restoration changes the deployment generation, invalidating old pending Code plans and potentially marking running steps unknown. Inspect actual business state and receipts before proceeding; do not automatically replay historical writes.
+
+## Restore or roll back
+
+Failed migrations prevent readiness; inspect logs and configuration first. After a completed migration, do not connect the old app directly to the new schema.
+
+1. Use a separate directory and new Compose project with the pre-upgrade Compose file, settings, and app version. Start db and cache.
+2. Restore the old database archive into a new database using `pg_restore --single-transaction --exit-on-error --clean --if-exists --no-owner --no-privileges`.
+3. Restore the matching application archive into a new volume, retaining ownership and master key permissions. Preserve the current instance's data.
+4. Start the old app and worker. Verify sign-in, requirements, documents, attachments, tokens, and model settings, then switch the reverse proxy.
+
+Allow only one instance to receive writes or send external notifications during recovery. Manual Compose archives differ from the source tools' backup format; follow the matching instructions.
+
+See the product's [0.5.0 upgrade and recovery notes](https://github.com/JasperPengC/feronavi/blob/v0.5.0/UPGRADING.md).

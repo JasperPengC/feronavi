@@ -1,0 +1,92 @@
+---
+title: Quick start
+description: Start Feronavi with the v0.5.0 images and create your organization and administrator account.
+locale: en
+order: 2
+group: start
+---
+
+## Prepare your environment
+
+Use a Linux x86-64 (amd64) host with Docker 24 or later and Docker Compose v2. Images are pulled from GitHub Container Registry; Node.js, pnpm, and a source build are not required. Allow disk space for the database, attachments, and backups.
+
+This guide installs **v0.5.0**, using `ghcr.io/feronavi/feronavi-app:0.5.0` with database `ghcr.io/feronavi/feronavi-db:16-0.2.1` and cache `ghcr.io/feronavi/feronavi-cache:8-0.1.0`. Use fixed tags to control upgrades and rollback.
+
+Version 0.5.0 supports Linux amd64 and arm64, excluding 32-bit ARM. Application, database, and cache images provide both platforms. See the [release notes](/en/docs/releases/) for changes and version details.
+
+## Release availability and installation choices
+
+This guide installs 0.5.0 using its fixed-version images and installer archive. Guided installation is verified on native Linux amd64 and arm64 runners. Check the release manifest and archive checksums before installing.
+
+Extract the fixed installer archive, run `sha256sum -c SHA256SUMS`, then `bash install.sh check` and `bash install.sh install`. It accepts a new or empty directory, writes protected configuration, and does not install Docker or upgrade an existing instance. On failure it keeps configuration; `bash install.sh diagnose` reads limited status. The manual Compose path follows.
+
+## Get the deployment file
+
+Download [`compose.yaml`](https://github.com/JasperPengC/feronavi/blob/v0.5.0/compose.yaml) from the [product repository](https://github.com/JasperPengC/feronavi) into a dedicated deployment directory, or run:
+
+```bash
+mkdir feronavi-deploy && cd feronavi-deploy && \
+  curl -fL https://raw.githubusercontent.com/JasperPengC/feronavi/v0.5.0/compose.yaml -o compose.yaml
+```
+
+This creates a directory and downloads the deployment configuration pinned to `v0.5.0`. Run the remaining commands from this directory. For an existing deployment, follow [backups and upgrades](/en/docs/operations/) in its original directory and preserve the current configuration.
+
+## Create a database password
+
+Create a local `.env` with a random password. This command preserves an existing `.env` file.
+
+```bash
+(umask 077; test -e .env || echo "DB_PASSWORD=$(openssl rand -hex 24)" > .env)
+```
+
+If `.env` already exists, confirm that it contains a nonempty `DB_PASSWORD`. Keep this file out of version control and public websites.
+
+## Pull and start
+
+Pull the prebuilt images and start the services:
+
+```bash
+docker compose pull
+docker compose up -d --wait
+docker compose ps
+```
+
+The stack includes the application, background worker, PostgreSQL 16, and Valkey. Wait for startup and health checks before continuing. To modify the source, follow [building from source](/en/docs/deployment/#build-from-source); the Compose files alone are not enough to build it.
+
+## Complete setup
+
+On the server itself, open `http://127.0.0.1:3000/setup` and follow the wizard to create your organization and administrator. On first sign-in, change the administrator password when prompted, then sign in again.
+
+The default service binds to the loopback interface. For a remote server, create an SSH tunnel first:
+
+```bash
+ssh -L 3000:127.0.0.1:3000 your-user@your-server
+```
+
+Keep the terminal connected and open `http://127.0.0.1:3000/setup` in your local browser. Replace the sample user and server with your actual SSH details.
+
+## Create your first work item
+
+1. Sign in and create a project with a name and key.
+2. Choose a personal or team starting point. Personal work needs no additional member; teams can add members and confirm project access.
+3. Create a requirement or task with an assignee, priority, and due date.
+4. Split requirements into tasks, update their board states, and publish a project document.
+5. Create cases and plans with [testing and defects](/en/docs/testing/), then verify [delivery and release evidence](/en/docs/delivery/).
+
+Continue with [projects and planning](/en/docs/projects/). Before opening access to your team, configure HTTPS, a reverse proxy, and backups in [production deployment](/en/docs/deployment/).
+
+## Connect a terminal or agent
+
+Once the instance is ready, install `feronavi-cli@0.1.0` to query tasks, export reports, or prepare changes from a terminal. The CLI requires Node.js 20 or later on the client machine; the Docker deployment host still does not need Node.js. Follow the [CLI guide](/en/docs/cli/).
+
+For an MCP-compatible agent client, see [MCP integration](/en/docs/mcp/). The CLI uses MCP’s Code mode; creates and updates require a user to review and confirm the plan.
+
+## Inspect startup logs
+
+```bash
+docker compose logs --tail=100 app worker
+```
+
+For database connection failures, check `.env` and service health first. If an image pull fails, check GitHub Container Registry access and the image tag.
+
+See [your first task](/en/docs/first-use/) and [file import and data exit](/en/docs/import-export/) for the next steps.

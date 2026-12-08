@@ -1,0 +1,219 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { Code } from 'astro:components';
+import Footer from './Footer.astro';
+import Icon from './Icon.astro';
+import ProductShot from './ProductShot.astro';
+import AgentWorkflow from './AgentWorkflow.astro';
+import { home } from '../data/home';
+import { knowledge } from '../data/demos';
+import { ui, type Locale } from '../lib/i18n';
+import '../styles/home.css';
+const { locale } = Astro.props as { locale: Locale };
+const c = home[locale];
+const t = ui[locale];
+const examples = knowledge[locale];
+const quick = `/${locale}/docs/quick-start/`;
+const install = [
+  'sha256sum -c SHA256SUMS',
+  'bash install.sh check',
+  'bash install.sh install',
+].join('\n');
+const cliExample = [
+  'npm install -g feronavi-cli@0.1.0',
+  '',
+  'feronavi work-item list --assignee me --json',
+].join('\n');
+const s = locale === 'zh' ? {
+  hero: ['下一代协作。', '人', 'Agent'],
+  intro: '一个人推进任务，也能与团队和 Agent 共享项目上下文。先完成首项工作，再按需要接入模型与协作工具。',
+  heroProofs: [
+    ['一起推进项目', 'delivery', 'layers'],
+    ['让 Agent 通过 MCP 协作', 'agents', 'terminal'],
+    ['把知识留在组织里', 'knowledge', 'book'],
+  ],
+  ownership: '开源 · 自主部署',
+  teamNode: ['团队', '讨论 · 决策 · 协作'],
+  agentNode: ['Agent', '读取 · 执行 · 核验'],
+  sharedContext: '同一个项目，同一套上下文',
+  relationship: '团队与 Agent 通过项目上下文协作的示意图',
+  controlNotes: ['查看源码，按团队需要修改。', '自行管理数据库、附件与配置。', '连接 Agent 和现有协作工具。'],
+  codeRelease: '个人起步与团队交接',
+  try: '体验 Code 模式',
+  agentTitle: ['通过 MCP 接入，', '按任务选择模式。'],
+  agentBody: 'Feronavi 提供 Tools 与 Code 两种调用模式，共用项目权限。下面体验 Code 模式：聚合关联信息，核对完整计划，再执行与核验。',
+  modes: [['Tools', '逐项调用业务工具'], ['Code', '脚本聚合查询，准备写入计划']],
+  codeLink: '了解 Code 模式',
+  cliLink: '使用 CLI 连接项目',
+  cliIntro: '终端命令和脚本也能接入：CLI 复用 MCP 的 Code 模式。',
+  cliTitle: 'CLI · 在终端查看自己的任务',
+  cliNote: '需要 Node.js 20+。连接实例并设置默认项目后，可查询任务、导出报告和核对发布条件。写入先准备计划，再由你确认。',
+  cliGuide: '安装与认证指南',
+  knowledgeTitle: ['让项目经验，', '成为团队的知识。'],
+  knowledgeBody: '按权限检索项目文档，回答附有来源。独立 AI 统计记录模型调用、Token 和耗时，方便核对实际用量。',
+  knowledgeExample: '回答示例', sources: '参考文档',
+  collabTitle: ['文档一起写，', '项目一起推进。'],
+  collabLink: '了解协作方式',
+  collabPreview: '协作场景预览',
+  collabViews: ['项目文档', '项目进展'],
+  collabCaptions: ['文档工作区 · 产品界面', '交付时间线 · 产品界面'],
+  collabAlt: 'Feronavi 项目文档工作区，包含文档目录、正文与版本历史入口',
+  capabilityGroups: [
+    ['需求与文档，团队一起维护', '需求变更先核对影响。文档多人编辑，短时断网后恢复同步。', 'work-items', '了解需求变更'],
+    ['测试失败，跟进到复测', '固定用例版本逐步执行，失败关联缺陷，新构建复测保留原始记录。', 'testing', '查看测试与缺陷'],
+    ['准备发布，先核对证据', '关联 PR、CI、构建与部署。测试或交付证据不齐，版本无法完成。', 'delivery', '了解交付与发布'],
+  ],
+  deployTitle: ['项目数据，', '留在自己手里。'],
+  deployBody: '数据库、附件和配置由自己管理，也可以接入已有的模型服务与身份系统。',
+  deployCode: '校验并引导安装', closeTitle: ['开始使用', 'Feronavi。'],
+  closeBody: '用四服务 Compose 启动实例，选择个人或团队起点。成员、模型和 Agent 都可以按需要接入。',
+  screens: ['产品界面', 'Agent 协作', '项目知识', '实时协作', '自主部署', '开始使用'],
+} : {
+  hero: ['Your team, expanded.', 'Human', 'Agent'],
+  intro: 'Move your own tasks forward, or share project context with your team and agents. Complete your first task, then connect models and tools when needed.',
+  heroProofs: [
+    ['Move projects together', 'delivery', 'layers'],
+    ['Connect agents through MCP', 'agents', 'terminal'],
+    ['Build shared knowledge', 'knowledge', 'book'],
+  ],
+  ownership: 'Open source · Self-hosted',
+  teamNode: ['People', 'Discuss · Decide · Collaborate'],
+  agentNode: ['Agents', 'Read · Act · Verify'],
+  sharedContext: 'One project. Shared context.',
+  relationship: 'Diagram of people and agents collaborating through shared project context',
+  controlNotes: ['Inspect the source and adapt it to your team.', 'Manage the database, files, and configuration.', 'Connect agents and existing tools.'],
+  codeRelease: 'Start solo or with a team',
+  try: 'Try Code mode',
+  agentTitle: ['Connect through MCP.', 'Choose Tools or Code.'],
+  agentBody: 'Feronavi offers two modes with the same project permissions. Try Code below: combine related information, review the full plan, then execute and verify.',
+  modes: [['Tools', 'Call business tools individually'], ['Code', 'Use scripts to combine reads and prepare writes']],
+  codeLink: 'Explore Code mode',
+  cliLink: 'Connect with the CLI',
+  cliIntro: 'Use terminal commands and scripts too: the CLI uses MCP’s Code mode.',
+  cliTitle: 'CLI · Find your tasks from the terminal',
+  cliNote: 'Requires Node.js 20+. Connect your instance and set a default project to query tasks, export reports, and check releases. Writes prepare a plan for you to confirm.',
+  cliGuide: 'Installation and authentication',
+  knowledgeTitle: ['Project experience.', 'Knowledge for everyone.'],
+  knowledgeBody: 'Search project documents within your permissions and open cited sources. A dedicated AI usage page records model calls, tokens, and duration.',
+  knowledgeExample: 'Sample answer', sources: 'References',
+  collabTitle: ['Write together.', 'Move the project forward.'],
+  collabLink: 'How collaboration works',
+  collabPreview: 'Collaboration previews',
+  collabViews: ['Project documents', 'Project progress'],
+  collabCaptions: ['Document workspace · Product interface', 'Delivery timeline · Product interface'],
+  collabAlt: 'Feronavi document workspace with a document list, content, and version history access',
+  capabilityGroups: [
+    ['Maintain requirements together.', 'Review change impact. Edit documents together and sync after brief disconnections.', 'work-items', 'Explore requirement changes'],
+    ['Follow failures through retesting.', 'Run fixed case revisions, link failures to defects, and retain results when retesting a new build.', 'testing', 'Explore testing and defects'],
+    ['Verify evidence before release.', 'Link PRs, CI, builds, and deployments. Missing test or delivery evidence blocks release completion.', 'delivery', 'Explore delivery and releases'],
+  ],
+  deployTitle: ['Run it on', 'your infrastructure.'],
+  deployBody: 'Manage the database, files, and configuration. Connect your existing model services and identity provider.',
+  deployCode: 'Verify and install', closeTitle: ['Get started', 'with Feronavi.'],
+  closeBody: 'Start the four-service Compose instance and choose a personal or team path. Add members, models, and agents when you need them.',
+  screens: ['Product interface', 'Agent collaboration', 'Project knowledge', 'Live collaboration', 'Self-hosting', 'Get started'],
+};
+const ids = ['product', 'agents', 'knowledge', 'delivery', 'deploy', 'start'];
+---
+<BaseLayout locale={locale} title={c.title} description={c.description} surface="home" footer={false}>
+  <nav class="screen-nav" aria-label={locale === 'zh' ? '页面章节' : 'Page sections'}>{ids.map((id, index) => <a href={`#${id}`} data-screen-link={id} aria-label={s.screens[index]} aria-current={index === 0 ? 'location' : undefined}><span></span></a>)}</nav>
+  <main id="main" class="home-page" data-pagefind-body>
+    <section class="home-screen hero page-pad" id="product">
+      <div class="hero-composition">
+      <div class="hero-heading">
+        <h1><span class="hero-title-primary">{s.hero[0]}</span><span class="hero-title-accent"><span>{s.hero[1]}</span><span class="hero-times" aria-label={locale === 'zh' ? '与' : 'and'}>×</span><span>{s.hero[2]}</span></span></h1>
+        <div class="hero-summary">
+          <a class="hero-release" href={`/${locale}/docs/first-use/`}><span>v0.5.0</span><strong>{s.codeRelease}</strong><Icon name="arrow" size={16}/></a>
+          <p>{s.intro}</p>
+          <div class="button-row"><a class="button" href={quick}>{t.start}<Icon name="arrow" size={17}/></a><a class="hero-explore" href="#agents">{s.try}<Icon name="arrow" size={16}/></a></div>
+          <a class="hero-ownership" href="#deploy"><Icon name="github" size={15}/>{s.ownership}<Icon name="arrow" size={14}/></a>
+        </div>
+      </div>
+      <div class="product-stage" data-preview-gallery>
+        <div class="hero-relationship" role="img" aria-label={s.relationship}>
+          <div class="relationship-node"><Icon name="layers" size={19}/><strong>{s.teamNode[0]}</strong><span>{s.teamNode[1]}</span></div>
+          <div class="relationship-bridge" aria-hidden="true"><span></span><Icon name="link" size={19}/><span></span></div>
+          <div class="relationship-node"><Icon name="terminal" size={19}/><strong>{s.agentNode[0]}</strong><span>{s.agentNode[1]}</span></div>
+          <p class="relationship-context">{s.sharedContext}</p>
+        </div>
+        <div class="device-display"><div class="preview-window">
+          <div role="tabpanel" id="preview-0" aria-labelledby="preview-tab-0" class="preview-panel"><ProductShot name="workbench" alt={c.previewAlts[0]} eager/></div>
+          <div role="tabpanel" id="preview-1" aria-labelledby="preview-tab-1" class="preview-panel" hidden><ProductShot name="board" alt={c.previewAlts[1]}/></div>
+          <div role="tabpanel" id="preview-2" aria-labelledby="preview-tab-2" class="preview-panel" hidden><ProductShot name="assistant" alt={c.previewAlts[2]}/></div>
+        </div></div>
+      <div class="preview-toolbar"><div class="product-switch" role="tablist" aria-label={locale === 'zh' ? '产品界面预览' : 'Product previews'}>{c.previewTabs.map((tab, i) => <button id={`preview-tab-${i}`} class:list={['preview-tab', { active: i === 0 }]} role="tab" aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`preview-${i}`} tabindex={i === 0 ? 0 : -1} data-preview-tab={i}><Icon name={['grid', 'layers', 'spark'][i]} size={16}/>{tab}</button>)}</div></div>
+      </div>
+      <ul class="hero-proofs">{s.heroProofs.map(([label, anchor, icon]) => <li><a href={`#${anchor}`}><Icon name={icon} size={21}/><strong>{label}</strong><Icon name="arrow" size={18}/></a></li>)}</ul>
+      </div>
+      <div class="stage-footnote"><span>{c.real}</span>{c.previewEnglishNote && <span>{c.previewEnglishNote}</span>}<a href={`/${locale}/docs/releases/`}>{c.release}</a></div>
+    </section>
+    <section class="home-screen agent-section page-pad" id="agents">
+      <div class="scene-composition">
+      <header class="section-heading"><h2>{s.agentTitle[0]} <span>{s.agentTitle[1]}</span></h2><div><p>{s.agentBody}</p><dl class="agent-modes">{s.modes.map(([name, description]) => <div><dt>{name}</dt><dd>{description}</dd></div>)}</dl><a class="text-link" href={`/${locale}/docs/code-mode/`}>{s.codeLink}<Icon name="arrow" size={17}/></a></div></header>
+      <AgentWorkflow locale={locale}/>
+      <div class="client-strip"><span>{c.agentClients}</span><div class="client-list"><span>Claude</span><span>Codex</span><span>Cursor</span><span>VS Code</span><span class="client-more">{locale === 'zh' ? '以及其他 MCP 客户端' : 'and more MCP clients'}</span></div><a href={`/${locale}/docs/mcp/`}><span class="protocol-label">MCP</span><span>Streamable HTTP / stdio</span><Icon name="arrow" size={16}/></a></div>
+      <p class="cli-entry"><Icon name="terminal" size={17}/><span>{s.cliIntro}</span><a class="text-link" href={`/${locale}/docs/cli/`}>{s.cliLink}<Icon name="arrow" size={15}/></a></p>
+      </div>
+    </section>
+    <section class="home-screen knowledge-section page-pad" id="knowledge">
+      <div class="scene-composition">
+      <header class="section-heading"><h2>{s.knowledgeTitle[0]} <span>{s.knowledgeTitle[1]}</span></h2><div><p>{s.knowledgeBody}</p><a class="text-link" href={`/${locale}/docs/assistant/`}>{c.knowledgeLink}<Icon name="arrow" size={17}/></a></div></header>
+      <div class="knowledge-content">
+        <div class="knowledge-image"><ProductShot name="assistant" alt={c.previewAlts[2]}/><span class="image-note">{c.real}</span></div>
+        <div class="feature-story">
+          <div class="knowledge-conversation"><div class="knowledge-header"><Icon name="spark" size={19}/><strong>{s.knowledgeExample}</strong></div><div class="knowledge-questions">{examples.map((item, index) => <button type="button" data-knowledge-question={index} aria-pressed={index === 0 ? 'true' : 'false'}>{item.question}<Icon name="arrow" size={15}/></button>)}</div><div class="knowledge-answers" aria-live="polite">{examples.map((item, index) => <div data-knowledge-answer={index} hidden={index !== 0}><p>{item.answer}</p><div class="knowledge-sources"><span>{s.sources}</span>{item.sources.map(([slug, title]) => <a href={`/${locale}/docs/${slug}/`}><Icon name="book" size={15}/>{title}<Icon name="chevron" size={13}/></a>)}</div></div>)}</div></div>
+          <div class="knowledge-facts">{c.knowledgePoints.map(([title]) => <span><Icon name="check" size={14}/>{title}</span>)}</div>
+        </div>
+      </div>
+      </div>
+    </section>
+    <section class="home-screen collab-section page-pad" id="delivery">
+      <div class="scene-composition">
+      <header class="section-heading"><h2>{s.collabTitle[0]} <span>{s.collabTitle[1]}</span></h2><div><a class="text-link" href={`/${locale}/docs/documents/`}>{s.collabLink}<Icon name="arrow" size={17}/></a></div></header>
+      <div class="delivery-content">
+        <div class="capabilities">{s.capabilityGroups.map(([title, body, slug, link], group) => <div class="capability-group"><Icon name={['book', 'replay', 'layers'][group]} size={22}/><div><h3>{title}</h3><p>{body}</p><a class="capability-link" href={`/${locale}/docs/${slug}/`}>{link}<Icon name="arrow" size={14}/></a></div></div>)}</div>
+        <div class="timeline-image collaboration-preview" data-preview-gallery>
+          <div class="preview-panel" role="tabpanel" id="collab-preview-0" aria-labelledby="collab-tab-0">
+            <ProductShot name="wiki" alt={s.collabAlt}/><span class="image-note">{s.collabCaptions[0]}</span>
+          </div>
+          <div class="preview-panel" role="tabpanel" id="collab-preview-1" aria-labelledby="collab-tab-1" hidden>
+            <ProductShot name="timeline" alt={locale === 'zh' ? 'Feronavi 交付时间线，完整 iMac 机框' : 'Feronavi delivery timeline in a complete iMac frame'}/><span class="image-note">{s.collabCaptions[1]}</span>
+          </div>
+          <div class="preview-toolbar"><div class="product-switch" role="tablist" aria-label={s.collabPreview}>{s.collabViews.map((label, index) => <button id={`collab-tab-${index}`} class:list={['preview-tab', { active: index === 0 }]} role="tab" aria-selected={index === 0 ? 'true' : 'false'} aria-controls={`collab-preview-${index}`} tabindex={index === 0 ? 0 : -1} data-preview-tab={index}><Icon name={['book', 'layers'][index]} size={16}/>{label}</button>)}</div></div>
+        </div>
+      </div>
+      </div>
+    </section>
+    <section class="home-screen deployment-section page-pad" id="deploy">
+      <div class="scene-composition">
+      <div class="deployment-content">
+        <div class="deployment-story">
+          <h2>{s.deployTitle[0]}<br/><span>{s.deployTitle[1]}</span></h2>
+          <p class="deployment-intro">{s.deployBody}</p>
+          <div class="button-row"><a class="button" href={`/${locale}/docs/deployment/`}>{t.deploy}<Icon name="arrow" size={17}/></a><a class="text-link" href={quick}>{c.setupLink}<Icon name="arrow" size={17}/></a></div>
+          <dl class="control-values">{c.controlItems.map(([title, desc], index) => <div><dt><Icon name={['github', 'layers', 'link'][index]} size={20}/><strong>{desc}</strong><span>{title}</span></dt><dd>{s.controlNotes[index]}</dd></div>)}</dl>
+        </div>
+        <div class="setup-code">
+          <div class="terminal-titlebar"><div class="terminal-lights" aria-hidden="true"><i></i><i></i><i></i></div><span><Icon name="terminal" size={15}/>feronavi · v0.5.0</span><button class="icon-button" data-copy-install aria-label={t.copy}><Icon name="copy" size={16}/></button></div>
+          <div class="terminal-body">
+            <div class="terminal-location"><span>{s.deployCode}</span><span>~/feronavi</span></div>
+            <Code code={install} lang="bash" theme="github-dark" data-scroll-area/>
+            <p>{c.setupNote}</p>
+            <div class="terminal-cli">
+              <h3>{s.cliTitle}</h3>
+              <Code code={cliExample} lang="bash" theme="github-dark" data-scroll-area/>
+              <p>{s.cliNote}</p>
+              <a class="text-link" href={`/${locale}/docs/cli/`}>{s.cliGuide}<Icon name="arrow" size={15}/></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+    </section>
+    <section class="home-screen close-section page-pad" id="start">
+      <div class="close-content"><div class="final-section"><h2>{s.closeTitle[0]}<br/><span>{s.closeTitle[1]}</span></h2><p>{s.closeBody}</p><div class="button-row"><a class="button" href={quick}>{t.start}<Icon name="arrow" size={18}/></a><a class="text-link" href={`/${locale}/docs/overview/`}>{t.docs}<Icon name="arrow" size={17}/></a></div></div><div class="faq-section"><h3>{c.faqTitle}</h3><div class="faq-list">{c.faqs.map(([q, a]) => <details name="homepage-faq"><summary>{q}<span class="faq-plus" aria-hidden="true"></span></summary><p>{a}</p></details>)}</div></div></div>
+      <Footer locale={locale}/>
+    </section>
+  </main>
+  <script>import '../scripts/home';</script>
+</BaseLayout>

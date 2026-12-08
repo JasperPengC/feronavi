@@ -1,0 +1,42 @@
+---
+title: 认识 Feronavi
+description: 了解 Feronavi 的项目管理、文档、知识助手、MCP 接入和 CLI。
+locale: zh
+order: 1
+group: start
+---
+
+import ProductShot from '../../../components/ProductShot.astro';
+
+## Feronavi 是什么
+
+Feronavi 是开源项目管理工具，支持需求、任务、文档、迭代和版本管理。团队成员可以在网页中协作，也可以通过 MCP 让 Agent 查询和修改项目内容。内置知识助手用于检索项目文档、查询进展。
+
+你可以只使用项目管理，也可以按需接入模型和 Agent。项目管理的基本操作不依赖 AI 服务。
+
+<ProductShot name="workbench" alt="Feronavi 工作台" />
+
+## 主要功能
+
+- **项目管理**：记录需求、拆分任务、安排迭代，通过看板、表格、日历和时间线查看进度。
+- **需求变更**：保留正文版本与差异，评估关联任务、计划和用例的影响。
+- **测试与缺陷**：固定用例版本执行计划，关联失败缺陷，在新构建上复测。
+- **交付与发布**：核对 PR、CI、构建、部署与同构建测试报告，缺证据时阻止完成版本。
+- **实时协作**：多人同时编辑文档，正文自动合并；已加载的正文支持短时离线编辑与恢复同步。
+- **MCP 接入**：提供工具、资源和提示词，让 Agent 读取上下文、按授权执行，再复读核验结果。
+- **Code Mode**：在服务端聚合多步读取，准备完整写入计划，确认后执行并核验回执。
+- **CLI**：从终端查询自己的任务、导出迭代报告和核对发布条件；创建与更新先准备计划，由用户确认提交。
+- **AI 调用统计**：按调用时模型与配置版本查看 Token、耗时、趋势和失败记录，支持筛选与导出。
+- **知识助手**：检索项目文档和实时业务信息，通过回答中的引用打开原文。
+
+## 从哪里开始
+
+第一次安装，先阅读[快速开始](/zh/docs/quick-start/)。准备给团队使用时，继续阅读[生产部署](/zh/docs/deployment/)和[权限与身份](/zh/docs/permissions/)。
+
+已有实例的成员可以从[项目与计划](/zh/docs/projects/)、[工作项与视图](/zh/docs/work-items/)开始。连接 AI 客户端请阅读 [MCP 接入](/zh/docs/mcp/)和 [Code Mode](/zh/docs/code-mode/)。使用终端或脚本请阅读 [CLI 指南](/zh/docs/cli/)。管理模型用量请阅读 [AI 调用与统计](/zh/docs/ai-usage/)。
+
+## 部署与许可证
+
+Feronavi 的[源码公开在 GitHub](https://github.com/JasperPengC/feronavi)，采用 **AGPL-3.0-only** 许可证，以自托管方式运行。数据库、附件和服务配置由部署团队管理。启用外部模型时，相关问题和检索内容会按所用功能发送给模型供应商。
+
+Feronavi 使用 Docker Compose 部署，包含应用、数据库、缓存和持久化存储。本指南对应 v0.5.0；下载前确认正式产物已经发布。Linux amd64 / arm64 的 GHCR 应用镜像版本为 `0.5.0`，数据库为 `16-0.2.2`，缓存为 `feronavi-cache:8-0.1.1`。功能变化和升级条件见[更新说明](/zh/docs/releases/)；MCP stdio 桥 [`feronavi-mcp`](https://www.npmjs.com/package/feronavi-mcp) 已发布 npm 版本 `0.2.0`，可用 `npx` 接入支持 MCP 的客户端。独立 CLI 为 `feronavi-cli@0.1.0`，需要 Node.js 20 或更高版本；平台、桥接包和 CLI 独立编号。

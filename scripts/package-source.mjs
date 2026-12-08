@@ -13,7 +13,7 @@ const publicFiles = new Set([
   'tsconfig.json', 'tsconfig.server.json', 'vite.config.ts', 'vitest.config.ts',
   'vitest.integration.config.ts', 'playwright.config.ts', 'drizzle.config.ts', 'eslint.config.js',
   '.env.example', '.gitignore', '.dockerignore', '.prettierignore', '.prettierrc',
-  '.github/workflows/ci.yml', '.github/ISSUE_TEMPLATE/config.yml',
+  '.github/workflows/ci.yml', '.github/workflows/release.yml', '.github/ISSUE_TEMPLATE/config.yml',
   '.github/ISSUE_TEMPLATE/bug_report.yml', '.github/ISSUE_TEMPLATE/feature_request.yml',
   '.devcontainer/devcontainer.json', '.devcontainer/compose.yaml',
 ]);
@@ -26,7 +26,7 @@ const names = [...new Set(execFileSync('git', ['ls-files', '-c', '-o', '--exclud
     catch (error) { if (error.code === 'ENOENT') return false; throw error; }
   })
   .filter(name => publicFiles.has(name) || sourceDirectory.test(name))
-  .filter(name => !excluded.test(name) || name === '.env.example')
+  .filter(name => !excluded.test(name) || name === '.env.example' || name === 'scripts/release/sites/website/src/data/home.ts')
   .filter(name => !credentialPath.test(name))
   .filter(name => privateDocumentationPaths([name]).length === 0)
   .sort();

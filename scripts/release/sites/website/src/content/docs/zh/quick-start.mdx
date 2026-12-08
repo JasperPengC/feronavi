@@ -1,0 +1,92 @@
+---
+title: 快速开始
+description: 使用 v0.5.0 固定版本镜像启动 Feronavi，创建组织和管理员账号。
+locale: zh
+order: 2
+group: start
+---
+
+## 准备环境
+
+准备 Linux x86-64（amd64）主机、Docker 24 或更新版本，以及 Docker Compose v2。默认从 GitHub Container Registry 拉取镜像，无需安装 Node.js、pnpm 或编译源码。为数据库、附件和备份预留足够磁盘空间。
+
+本指南对应 **v0.5.0**，应用镜像为 `ghcr.io/feronavi/feronavi-app:0.5.0`，数据库为 `ghcr.io/feronavi/feronavi-db:16-0.2.1`，缓存为 `ghcr.io/feronavi/feronavi-cache:8-0.1.0`。使用固定版本标签，便于控制升级与回退。
+
+0.5.0 支持 Linux amd64 与 arm64（不含32位ARM），应用、数据库和缓存镜像均提供对应平台。功能变化和版本对应关系见[更新说明](/zh/docs/releases/)。
+
+## 发布与安装方式
+
+本页使用 0.5.0 的固定版本镜像与安装附件。引导安装已在原生 Linux amd64 和 arm64 runner 上验证；安装前核对发布清单与附件校验和。
+
+解包固定版本安装附件后，运行 `sha256sum -c SHA256SUMS`，再运行 `bash install.sh check` 和 `bash install.sh install`。安装脚本只接受新建或空目录，生成受限权限的配置，不安装 Docker，不升级已有实例；失败后保留配置，用 `bash install.sh diagnose` 查看有限状态。手工 Compose 路径见下方。
+
+## 获取部署文件
+
+从[产品仓库](https://github.com/JasperPengC/feronavi)下载 [`compose.yaml`](https://github.com/JasperPengC/feronavi/blob/v0.5.0/compose.yaml)，保存在单独的部署目录中。也可以在终端执行：
+
+```bash
+mkdir feronavi-deploy && cd feronavi-deploy && \
+  curl -fL https://raw.githubusercontent.com/JasperPengC/feronavi/v0.5.0/compose.yaml -o compose.yaml
+```
+
+该命令新建目录并下载 `v0.5.0` 标签对应的部署配置。后续命令都在这个目录执行；已有实例请按[备份与升级](/zh/docs/operations/)在原部署目录操作，并保留现有配置。
+
+## 生成数据库密码
+
+首次安装使用随机密码创建本地 `.env` 文件。以下命令不会覆盖已经存在的 `.env`。
+
+```bash
+(umask 077; test -e .env || echo "DB_PASSWORD=$(openssl rand -hex 24)" > .env)
+```
+
+若 `.env` 已存在，请确认其中设置了非空的 `DB_PASSWORD`。不要提交 `.env`，也不要将它放进公共网站。
+
+## 拉取并启动
+
+以下命令拉取预构建镜像并启动服务：
+
+```bash
+docker compose pull
+docker compose up -d --wait
+docker compose ps
+```
+
+系统包含应用、后台 worker、PostgreSQL 16 数据库与 Valkey 缓存。等待服务启动且健康检查通过后再继续。需要修改源码时，按[生产部署中的源码构建步骤](/zh/docs/deployment/#从源码构建)操作；只下载 Compose 文件不足以构建。
+
+## 完成安装向导
+
+在服务器本机打开 `http://127.0.0.1:3000/setup`，按照向导创建组织和管理员。首次登录后按提示修改管理员密码，再重新登录。
+
+远程服务器默认只绑定本机回环地址。你可以先通过 SSH 转发到本地：
+
+```bash
+ssh -L 3000:127.0.0.1:3000 your-user@your-server
+```
+
+保持该终端连接，在自己的浏览器访问 `http://127.0.0.1:3000/setup`。命令中的账号和服务器地址需要替换为实际值。
+
+## 创建第一项工作
+
+1. 登录后创建项目，设置项目名称和标识。
+2. 选择个人或团队起点；个人无需先添加成员，团队再添加成员并确认访问权限。
+3. 创建一个需求或任务，填写负责人、优先级与截止日期。
+4. 将需求拆成任务，在看板中更新状态，并发布项目方案文档。
+5. 按[测试与缺陷](/zh/docs/testing/)建立用例和测试计划；需要交付时，按[交付与发布](/zh/docs/delivery/)核对证据。
+
+接下来阅读[项目与计划](/zh/docs/projects/)。给团队开放访问前，完成[生产部署](/zh/docs/deployment/)中的 HTTPS、反向代理与备份配置。
+
+## 接入终端或 Agent
+
+实例可用后，可以安装 `feronavi-cli@0.1.0`，在终端查询任务、导出报告或准备修改计划。CLI 需要 Node.js 20 或更高版本，使用方法见 [CLI 指南](/zh/docs/cli/)。这不影响 Docker 部署主机无需 Node.js 的要求。
+
+连接支持 MCP 的 Agent 客户端请阅读 [MCP 接入](/zh/docs/mcp/)。CLI 使用 MCP 的 Code 模式，创建和更新需由用户核对计划并确认提交。
+
+## 查看启动日志
+
+```bash
+docker compose logs --tail=100 app worker
+```
+
+数据库连接失败时，先核对 `.env` 和服务状态；镜像拉取失败时检查 GitHub Container Registry 访问和镜像标签。
+
+首次任务见[完成首项工作](/zh/docs/first-use/)，已有数据见[文件导入与数据退出](/zh/docs/import-export/)。

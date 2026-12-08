@@ -1,0 +1,167 @@
+---
+title: Release notes
+description: Feronavi changes, image versions, and upgrade requirements.
+locale: en
+order: 4
+group: start
+---
+
+## v0.5.0 · First tasks and file import
+
+Version 0.5.0 is available for Linux amd64 and arm64. The GitHub release provides official artifacts, platform image digests, and checksums.
+
+- Fixed-version guided installation, limited diagnostics, and an installer archive. No Node.js on the installation host; accepts a new or empty Linux amd64 / arm64 directory. The release pipeline verifies fresh installations on native Linux runners for both architectures.
+- Personal and team onboarding, two small read-only examples, and honest partial or uncertain custom-template results.
+- Complete basic CSV/XLSX mappings, invalidated stale dry runs, row errors, loss confirmation, and rollback retaining subsequent edits.
+- Editable drafts for personal progress, team handoff, and knowledge-backed work, preserving project permissions and user confirmation.
+- Clear exports and full-backup boundaries, 0.4.1 upgrades and backup rollback into new volumes, retaining model history and usage.
+
+App/worker `0.5.0`, CLI `0.1.0`, MCP `0.2.0`, database `16-0.2.2`, and cache `8-0.1.1` have independent versions. See [quick start](/en/docs/quick-start/), [your first task](/en/docs/first-use/), and [import and exit](/en/docs/import-export/).
+
+Published release history follows.
+
+## v0.4.1 · CLI and integration improvements
+
+Released **December 5, 2026**. A standalone CLI brings task operations and reports to the terminal, letting scripts and agents use the platform’s Code mode.
+
+[View the GitHub release](https://github.com/JasperPengC/feronavi/releases/tag/v0.4.1)
+
+- **CLI 0.1.0:** Query projects, work items, and documents; generate iteration reports and inspect release checks. Discover Code capabilities, run scripts, inspect requests, and cancel pending steps.
+- **Confirm writes:** Creates and updates prepare a fixed plan. The terminal displays every step for a human to confirm with `yes`, then exposes actual receipts. Scripts can query and export but cannot confirm writes for the user.
+- **Identity and permissions:** Fixed Code identity revalidation for project-allowlisted tokens. CLI login, identity queries, and `--assignee me` use the actual identity while retaining the original scope.
+- **Configuration and security:** AI keys are bound to service URLs; a changed URL requires its key again. Email recovery uses the administrator-saved public URL. Hardened SSO browser-state binding and XLSX import resource limits, and updated security dependencies.
+- **Interface fixes:** Fixed background conversation updates, navigation after table creation, saving the MCP Code public URL, and mobile bulk-selection layout.
+
+### Historical installation artifacts
+
+| Component | Version or tag |
+| --- | --- |
+| Feronavi app and worker | `ghcr.io/feronavi/feronavi-app:0.4.1` |
+| PostgreSQL 16 database | `ghcr.io/feronavi/feronavi-db:16-0.2.1` |
+| Valkey 8 cache | `ghcr.io/feronavi/feronavi-cache:8-0.1.0` |
+| MCP stdio bridge | `feronavi-mcp@0.2.0` |
+| CLI | `feronavi-cli@0.1.0`, executable `feronavi` |
+| npm package runtime | Node.js 20 or later |
+| Validated image architecture | Linux x86-64 (amd64) |
+
+Use the pinned Compose file in the [quick start](/en/docs/quick-start/). The CLI and MCP bridge have independent versions. The release page includes source and package archives, installation and upgrade guides, a manifest, and SHA256SUMS.
+
+Upgrading from `0.4.0` retains database, cache, and MCP bridge versions. Still pause writes, back up completely, and verify restoration. Upgrades from `0.2.1` or `0.3.0` also need the updated database and cache configuration. Email recovery requires mail configuration and a valid `mcp.publicUrl`; supply the API key again after changing a model service URL. See [backups and upgrades](/en/docs/operations/).
+
+See the [CLI guide](/en/docs/cli/) for commands and the 0.4.0 project-allowlisted token limitation. MCP continues to offer Tools and Code modes; the CLI uses Code internally. **The entries below are historical. The current guide targets `0.5.0`; check the official release listing first.**
+
+## v0.4.0 · Code Mode and AI usage
+
+Released **December 3, 2026**. This release brings a shared Code Mode engine to external agents and the built-in assistant, plus a dedicated AI calls and usage page.
+
+[View the GitHub release](https://github.com/JasperPengC/feronavi/releases/tag/v0.4.0)
+
+- **Code Mode v1:** Combine business reads on the server and prepare fixed write plans. Users review every step before confirming; execution rechecks permissions and saves receipts. Tools remains available.
+- **Modes and compatibility:** New assistant conversations default to Tools; external MCP and npm stdio default to Code. Existing conversations retain their mode. The new bridge needs explicit `--mode tools` for older servers.
+- **AI calls and usage:** Record requests, tokens, duration, success rate, trends, and source distributions by the model and configuration revision used at call time. Filter and export CSV; missing usage remains unknown.
+- **Embedding changes:** Preview and confirm again before rebuilding. Switch only after a successful background rebuild; failure retains the old configuration and index.
+- **Recovery and accounting:** Persist usage before settlement, recover after database failure or restart, and avoid double counting. Fix duration loss from clock differences and preserve historical totals when restoring 0.3.0 backups.
+- **Deployment updates:** Updated production dependencies, database system packages, and cache image, with release checks for app, database, and cache images.
+
+### Release artifacts
+
+| Component | Version or tag |
+| --- | --- |
+| Feronavi app and worker | `ghcr.io/feronavi/feronavi-app:0.4.0` |
+| PostgreSQL 16 database | `ghcr.io/feronavi/feronavi-db:16-0.2.1` |
+| Valkey 8 cache | `ghcr.io/feronavi/feronavi-cache:8-0.1.0` |
+| MCP stdio bridge | `feronavi-mcp@0.2.0`, Node.js 20 or later |
+| Validated image architecture | Linux x86-64 (amd64) |
+
+For this historical version, installation files, source and bridge archives, and SHA256SUMS are available on the [v0.4.0 release page](https://github.com/JasperPengC/feronavi/releases/tag/v0.4.0). Its bridge version is `0.2.0`.
+
+Before upgrading from `0.2.1` or `0.3.0`, pause writes and back up the database, complete data volume, and configuration. Merge the updated database and cache configuration and preserve `ai-usage-pending`. Roll back into a separate database and volume; see the historical [v0.4.0 upgrade guide](https://github.com/JasperPengC/feronavi/blob/v0.4.0/UPGRADING.md).
+
+Release validation covers fresh installation, a separate worker, MCP Tools/Code, both upgrade paths and backup rollback, CSV exports, embedding changes, and usage recovery. Other architectures and physical mobile devices are outside the validated scope. Code Mode token savings vary by model and task; no fixed percentage is promised.
+
+See [Code Mode](/en/docs/code-mode/), [AI calls and usage](/en/docs/ai-usage/), and [MCP integration](/en/docs/mcp/).
+
+## v0.3.0 · Requirements, testing and delivery
+
+Released **November 26, 2026**. This release connects requirement changes, formal testing, delivery evidence, and project knowledge for software teams and their agents.
+
+[View the GitHub release](https://github.com/JasperPengC/feronavi/releases/tag/v0.3.0)
+
+- **Requirements and planning:** Product ownership, body revisions and diffs, change impact acknowledgment, parent and child tasks, plan scope, and structured progress.
+- **Testing and defects:** Cases and suites, plans with fixed case revisions, step execution, defects linked to failures, retests on new builds, and report exports that retain original failures.
+- **Code and delivery:** Link PRs, commits, CI, builds, and deployments. Candidates verify the same commit, trusted sources, test results, and scope states; missing evidence blocks completion.
+- **Agent collaboration:** The current Codex client has been validated for claiming tasks, reporting progress, publishing documents, and formal test execution, using shared permission, version, idempotency, and recovery rules.
+- **Project knowledge:** Nested folders, moving and archiving, standard and full-width reading/editing, collaborative bodies, and retrieval that respects permissions and archived scope.
+- **Interface and fixes:** Better plan and release entry points, complete lists, narrow screens, completed-work filtering, and setup layout. Fixes cover assignee editing, read-only entry points, document navigation, assistant confirmations, and backup restoration.
+
+### Installation and upgrades
+
+| Component | Version or tag |
+| --- | --- |
+| Feronavi app and worker | `ghcr.io/feronavi/feronavi-app:0.3.0` |
+| PostgreSQL 16 database image | `ghcr.io/feronavi/feronavi-db:16-0.2.0` (retained) |
+| MCP stdio bridge | `feronavi-mcp@0.1.1`, Node.js 20 or later |
+| Cache service | Separate `valkey/valkey:8-alpine` |
+| Validated image architecture | Linux x86-64 (amd64) |
+
+To install this historical release, use the [`v0.3.0` Compose file](https://github.com/JasperPengC/feronavi/blob/v0.3.0/compose.yaml) and fixed image tags. Existing `feronavi-mcp@0.1.0` connections remain compatible; rediscover tools after upgrading the server. Pin new configurations to `0.1.1`.
+
+Before upgrading from `0.2.1`, pause writes and back up the database and complete data volume. Startup applies migrations, captures current requirement bodies as baselines, and preserves custom workflows. Roll back into a separate database and volume; do not connect the old app to the migrated schema. See the [0.3.0 upgrade and recovery notes](https://github.com/JasperPengC/feronavi/blob/v0.3.0/UPGRADING.md).
+
+Validation covered Linux amd64 fresh installation, upgrade from `0.2.1`, full backup restoration, and rollback. A second real agent client, other architectures, enterprise governance, and IPD/ASPICE await future validation. Code Mode was still planned in that release and is available in 0.4.0. Configure GitHub sources and Webhooks separately in each project.
+
+See [work items and views](/en/docs/work-items/), [testing and defects](/en/docs/testing/), [delivery and releases](/en/docs/delivery/), and [project documentation](/en/docs/documents/).
+
+## v0.2.1 · Workspace and sign-in fixes
+
+Released **November 24, 2026**. This release improves workspace lists, session recovery, and workspace details.
+
+[View the GitHub release](https://github.com/JasperPengC/feronavi/releases/tag/v0.2.1)
+
+- **Open complete workspace lists.** “View all” in each of the four groups opens a complete list with pagination and accurate totals.
+- **Resume after signing in.** Expired sessions redirect to sign-in and return to the original page afterward. Switching accounts clears old caches and prevents pending requests from restoring the previous account's data.
+- **Refine workspace details.** The footer aligns with the main cards, personal to-do items only change color on hover, and checkboxes use a shared component.
+- **Community information.** The product's Chinese and English READMEs add a brief LINUX DO community section.
+
+### Installation details
+
+| Component | Version or tag |
+| --- | --- |
+| Feronavi app and worker | `ghcr.io/feronavi/feronavi-app:0.2.1` |
+| PostgreSQL 16 database image | `ghcr.io/feronavi/feronavi-db:16-0.2.0` (unchanged) |
+| MCP stdio bridge | `feronavi-mcp@0.1.0`, Node.js 20 or later (unchanged) |
+| Validated image architecture | Linux x86-64 (amd64) |
+
+To install this historical release, get its [`v0.2.1` Compose file](https://github.com/JasperPengC/feronavi/blob/v0.2.1/compose.yaml) and use fixed version tags. ARM64 users should keep their previously validated release; other architectures have not been validated for this version.
+
+**Upgrading from v0.2.0 only requires updating app and worker.** Back up the database and volumes, retain the deployment directory, Compose project name, and data volumes, then set `FERONAVI_VERSION=0.2.1` in the existing `.env`. Keep the database at `16-0.2.0`. See the [v0.2.1 release](https://github.com/JasperPengC/feronavi/releases/tag/v0.2.1) for historical installation and upgrade details.
+
+Configure email, IM, webhooks, and third-party services separately and verify delivery in your own environment.
+
+## v0.2.0 · Work together with your team and agents
+
+Released **November 20, 2026**. This release adds collaborative document editing and recovery after brief disconnections, with improvements to MCP, business updates, and backup restoration.
+
+[View the GitHub release](https://github.com/JasperPengC/feronavi/releases/tag/v0.2.0)
+
+### Write documents together
+
+Members can edit the same document at the same time, with automatic merging of body changes. Once a document has loaded, editing can continue through a brief disconnection and sync on reconnect. Recovery after closing the page depends on local browser storage.
+
+Save to publish the merged content, review version history, or restore a version when permitted. The assistant retrieves published, indexed content. See [project documentation](/en/docs/documents/) for the workflow.
+
+### Follow project changes as they happen
+
+Work-item, planning, and approval changes can sync across tabs and server instances. Structured fields use version checks, idempotency, and transactions to handle conflicts; automatic document-body merging does not apply to those fields.
+
+Updates and notifications respect access permissions. If concurrent edits conflict, read the current state before adjusting your change.
+
+### Agents follow the same project rules
+
+MCP exposes tools, resources, and prompts for reading context, acting after confirmation, and checking results after a write. The built-in assistant and external agents share business permission and audit rules.
+
+The published `feronavi-mcp@0.1.0` remains compatible. Its version does not need to match the product release. See [MCP integration](/en/docs/mcp/) for connection and discovery details.
+
+### Attachments, imports, and recovery
+
+This release improves attachment, import, notification, and backup recovery workflows, along with collaboration permission checks and error feedback. Release validation covered fresh image installations and upgrades from 0.1.0 to 0.2.0. Verify restoration with your own deployment data and configuration as well.

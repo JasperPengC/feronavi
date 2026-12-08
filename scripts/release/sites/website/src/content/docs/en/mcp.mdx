@@ -1,0 +1,163 @@
+---
+title: MCP integration
+description: Set up MCP so Codex, Claude Desktop, Cursor, and other clients can access your projects.
+locale: en
+order: 10
+group: agents
+---
+
+## Before connecting
+
+Prepare an HTTPS-accessible Feronavi instance and an API token issued by that instance. Create a token on the product’s **API tokens** page. Start with read-only access, then enable writes only when your tasks require them.
+
+Account permissions, project scope, IP restrictions, expiration, and revocation determine available capabilities. Replace both `https://feronavi.example.com` and `fero_xxx` in the examples.
+
+## Choose a transport
+
+MCP is the protocol agents use to connect to Feronavi. Feronavi offers two invocation modes: **Tools** calls business tools individually; **Code** uses restricted scripts to combine reads and prepare complete write plans for confirmation and submission. Both modes use MCP and share business permissions. See [Code Mode](/en/docs/code-mode/).
+
+Since Feronavi 0.4.0, Code Mode uses `/api/v1/mcp/code` and traditional Tools uses `/api/v1/mcp`. Both use Streamable HTTP. Remote MCP clients can use the full URL with Bearer authentication.
+
+For clients that require local stdio, use the `feronavi-mcp` bridge. Install Node.js 20 or later and npm on the machine running the bridge; the Feronavi source code is not required. The bridge forwards protocol requests, obtains tool descriptions from the server, and does not cache business data.
+
+```bash
+npx -y feronavi-mcp@0.2.0 --url https://feronavi.example.com --token fero_xxx
+```
+
+`feronavi-mcp` is published on npm. The current version is [`0.2.0`](https://www.npmjs.com/package/feronavi-mcp). You can also verify the command from a terminal:
+
+```bash
+npx -y feronavi-mcp@0.2.0 --help
+```
+
+Pin the version in client configuration to control upgrades. Version `0.2.0` defaults to Code Mode and requires a v1 handshake. For older servers such as 0.3.0, explicitly set `--mode tools` or `FERONAVI_MODE=tools`; handshake failure does not trigger automatic fallback. The older `0.1.1` bridge continues to use Tools and does not support Code Mode.
+
+## Use the CLI in a terminal
+
+Developers, scripts, and agents can use the standalone `feronavi-cli@0.1.0`, with executable name `feronavi`. It is a terminal client that connects through MCP’s Code mode, not a third invocation mode. It does not fall back to Tools.
+
+The CLI provides commands, JSON output, and terminal confirmation. `feronavi-mcp@0.2.0` provides stdio bridging. Choose the package for your client; their versions are independent. See the [CLI guide](/en/docs/cli/) for installation, token compatibility, and write confirmation.
+
+## Claude Desktop and Cursor
+
+Use this `mcpServers` structure in the Claude Desktop configuration or Cursor’s `.cursor/mcp.json`. Keep tokens in protected local configuration or environment variables.
+
+```json
+{
+  "mcpServers": {
+    "feronavi": {
+      "command": "npx",
+      "args": ["-y", "feronavi-mcp@0.2.0"],
+      "env": {
+        "FERONAVI_URL": "https://feronavi.example.com",
+        "FERONAVI_MODE": "code",
+        "FERONAVI_TOKEN": "fero_xxx"
+      }
+    }
+  }
+}
+```
+
+## VS Code
+
+Use the `servers` structure in `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "feronavi": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "feronavi-mcp@0.2.0"],
+      "env": {
+        "FERONAVI_URL": "https://feronavi.example.com",
+        "FERONAVI_MODE": "code",
+        "FERONAVI_TOKEN": "fero_xxx"
+      }
+    }
+  }
+}
+```
+
+## Codex and other clients
+
+Add this configuration to `~/.codex/config.toml`, then reconnect to MCP in Codex:
+
+```toml
+[mcp_servers.feronavi]
+command = "npx"
+args = ["-y", "feronavi-mcp@0.2.0"]
+
+[mcp_servers.feronavi.env]
+FERONAVI_URL = "https://feronavi.example.com"
+FERONAVI_MODE = "code"
+FERONAVI_TOKEN = "fero_xxx"
+```
+
+Replace the sample URL and token with your instance details. For other clients, add a remote server through the MCP configuration supported by your current version, or register the bridge as a stdio command. Client configuration fields differ; do not copy another client’s outer structure unchanged.
+
+After connecting, ask the agent to discover tools, list accessible projects, and read work items from a specific project. Confirm the instance, account, and scope before proceeding.
+
+## Discover tools, resources, and prompts
+
+The Tools endpoint exposes the following three kinds of MCP capabilities. Accounts, token scopes, and tool policies still decide which operations can run; discovery is not permission to execute.
+
+| Type | Content and purpose |
+| --- | --- |
+| Tools | Query, create, and update project data; use `tools/list` for the instance's current contracts |
+| Resources | `feronavi://guide/business-workflows` describes operation and confirmation rules; `feronavi://catalog/tools` provides the tool catalog |
+| Prompts | `analyze-project` analyzes a project; `deliver-work-item` plans delivery; `knowledge-grounded-answer` answers from project knowledge |
+
+Use `resources/list` and `resources/read` to discover and read resources, and `prompts/list` and `prompts/get` for prompts. Their visibility in the client depends on its MCP support. Reconnect and discover capabilities after a server upgrade instead of relying on an old tool list.
+
+Code Mode lists only `code.search`, `code.execute`, and `code.commit`. Search discovers business capabilities; plan and request resources expose confirmation details and receipts. Seeing three tools is expected. See [Code Mode](/en/docs/code-mode/) for the workflow.
+
+## Bridge configuration and timeouts
+
+Product v0.5.0 continues to use `feronavi-mcp@0.2.0`. Reconnect and discover capabilities after upgrading the server. Their versions are independent. This is an npm stdio bridge, not a marketplace plugin.
+
+`--url` is an instance root and preserves reverse-proxy prefixes before appending the selected MCP path. `--endpoint` is a complete endpoint used unchanged. Do not set both in the same configuration source; command-line options take precedence over environment variables. A complete traditional `/api/v1/mcp` endpoint also requires `--mode tools`.
+
+Generate a client configuration template with:
+
+```bash
+npx -y feronavi-mcp@0.2.0 --print-config --client codex \
+  --mode code --url https://feronavi.example.com --token fero_xxx
+```
+
+The `--client` value can be `codex`, `claude`, `cursor`, `vscode`, `windsurf`, `cline`, or `generic`. Generated output may contain the token; keep it in protected local configuration.
+
+Each JSON-RPC request is forwarded to the instance as a stateless POST. The default timeout is 120 seconds. Set `FERONAVI_REQUEST_TIMEOUT_MS` to an integer from 1 to 600000 milliseconds to change it. The bridge does not automatically replay writes. A timed-out write has an unknown outcome. In Code Mode, read `feronavi://code/requests/{requestId}` and full plan receipts before checking business state. In Tools, read the target and audit records. Do not blindly replay writes.
+
+## Query and update projects
+
+Start with a request like:
+
+> Review unfinished work in this iteration and group risks by owner. Propose changes first. After my confirmation, update statuses and assignments, then read back and verify the results.
+
+Agents use the same business services and permission rules as the product interface. Code Mode requires showing the full plan to the user and obtaining confirmation before committing its bound version and hash. External clients manage that confirmation experience. The built-in assistant uses proposal or full-plan confirmation cards.
+
+## Available business capabilities
+
+After connecting, read the identity, project, and task to check the token scope. When a write is needed, confirm one operation using the client's current approval settings, then read the comments and task to verify the result. Check Tools and Code mode separately, and repeat the checks after changing clients or permissions. Configuration examples do not replace a working connection, confirmation, and readback.
+
+| Area | Discoverable capabilities |
+| --- | --- |
+| Requirements and products | Product ownership, change proposals, review, application, and impact acknowledgment |
+| Formal testing | Cases and suites, pinned plans, step execution, failure defects, and retest reports |
+| Delivery and releases | Evidence, trusted sources, candidates, gate verification, and feedback |
+| Project documents | Nested folders, moving, archiving, publishing, and access-controlled retrieval |
+
+Tools and permissions come from the server. Updating the npm bridge alone does not grant permissions. Read context and versions first, obtain confirmation for writes, then read back to verify. Reread and reconfirm after a conflict; inspect actual objects before retrying uncertain outcomes.
+
+Test records and manual delivery evidence are self-reported and cannot replace trusted CI or deployment proof. Code Mode is available in 0.4.0; execution and historical reads still check current permissions. See [testing and defects](/en/docs/testing/) and [delivery and releases](/en/docs/delivery/).
+
+## Troubleshoot connections
+
+- Check that the client machine can reach the HTTPS endpoint for the selected mode.
+- Use `--mode tools` with an older server; do not combine a traditional Tools endpoint with Code mode.
+- Check token validity, expiration, revocation, and IP restrictions.
+- Check the token’s access level and project allowlist.
+- If a write result is unclear, query the current data before retrying.
+
+See [your first task](/en/docs/first-use/) for personal tasks, team handoffs, and knowledge-backed work. Check the connection with your client's configuration and permissions before working on a real project.

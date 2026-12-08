@@ -1,0 +1,147 @@
+---
+title: 备份与升级
+description: 备份数据库、附件和配置，升级 Feronavi，并在需要时恢复数据。
+locale: zh
+order: 16
+group: admin
+---
+
+## 备份完整的数据
+
+一个可恢复的备份需要包含数据库、应用数据卷中的附件与密钥，以及 Compose 和环境配置。只备份数据库不能恢复附件。
+
+备份本身也可能包含敏感信息，应保存在受控位置。采用外部附件存储时，还需要覆盖相应存储服务的数据与配置。
+
+## 在界面创建迁移备份
+
+有权限的管理员进入“系统自检 → 数据 → 系统数据备份与恢复”。
+
+1. 选择“安全迁移”或“加密完整迁移”，先检查页面列出的迁移范围与排除项。
+2. 设置并确认独立迁移密码；完整迁移包含敏感凭据，需要额外确认。
+3. 按页面要求验证管理员身份，提交备份任务。
+4. 等待状态变为“已完成”，在有效期内下载 `.fnbak` 备份包，并单独保存迁移密码。
+
+在尚未初始化的目标实例中，通过安装向导的恢复入口导入备份包。恢复后检查项目、附件与账号，并在“系统自检 → 数据”查看索引重建状态。
+
+迁移包的范围以导出前的预检列表为准。服务器灾备仍需保留数据库、数据卷、密钥与部署配置，不能只保留一份未验证的下载文件。
+
+## 检查现有实例
+
+升级前记录当前应用镜像标签、服务配置，并检查服务状态：
+
+```bash
+docker compose ps
+docker compose logs --tail=100 app worker
+```
+
+使用产品源码自带的备份工具，先检查相应版本的使用说明和输出位置。至少在独立环境验证一次恢复，不要只检查备份文件是否存在。
+
+## 升级到 v0.5.0
+
+本版应用与 worker 使用 `0.5.0`，数据库使用 `16-0.2.2`，缓存使用 `feronavi-cache:8-0.1.1`，MCP 桥接包为 `feronavi-mcp@0.2.0`。目标镜像平台为 Linux amd64 / arm64，不含32位ARM；实际验收范围以正式发布说明为准。
+
+独立 CLI 为 `feronavi-cli@0.1.0`，在客户端机器安装，使用方式见 [CLI 指南](/zh/docs/cli/)。
+
+### 从 v0.4.1 或 v0.4.0 升级
+
+数据库、缓存与 MCP 桥接包沿用原版本；应用与 worker 更新到 0.5.0。仍需执行下方的停写、完整备份、配置核对与恢复验证流程。
+
+升级后核对三个配置变化：邮件找回密码需要邮件服务和管理员保存的有效 `mcp.publicUrl`；更换模型服务地址时需重新提供 API Key；项目白名单令牌的 CLI 身份查询已修复，应保留原有令牌范围。
+
+### 从 v0.2.1 或 v0.3.0 升级
+
+新版本首次启动自动应用数据库迁移。从 0.2.1 升级时，尚无版本历史的需求会捕获当前正文为 `BASELINE`，不会补造原始编辑历史。从 0.3.0 升级时，已有需求版本、作者和正文完整保留。Code Mode 新表与历史记录策略随迁移创建，旧会话保持 Tools 模式。
+
+默认需求流程的“已验证”修正为完成类别，可参与版本完成核验。迁移只匹配未修改的默认流程，保留自定义状态、流转和审批。使用自定义流程时，在“项目设置 → 工作流”核对自己的验收终点是否属于完成类别。
+
+### 停写、备份与启动
+
+以下步骤适用于从 0.2.1、0.3.0、0.4.0 或 0.4.1 升级。
+
+1. 记录当前镜像版本和 ID，保留原部署目录、Compose 项目名、配置和数据卷。
+2. 安排维护窗口，让成员保存并同步文档，暂停写入。仅存于浏览器的离线编辑不在服务器备份中。
+3. 停止 app 和 worker，备份数据库、完整应用数据卷及部署配置，验证备份可恢复。
+4. 下载下方的 0.5.0 Compose 对照文件，合并应用、数据库和缓存镜像配置；保留原端口、卷名、项目名、数据库密码与自定义环境变量。旧 Compose 中固定的 Valkey 地址不会因新增环境变量而自动改变。
+5. 在原 `.env` 设置下方三个目标版本，再拉取 db、cache、app、worker 镜像，启动服务并等待迁移和健康检查完成。
+
+Linux 主机上的停写备份示例，在原 Compose 目录执行：
+
+```bash
+umask 077
+backup_dir="$(pwd)/backups/$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$backup_dir"
+chmod 700 "$backup_dir"
+docker compose stop app worker
+cp compose.yaml .env "$backup_dir/"
+docker compose exec -T db sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --format=custom --no-owner --no-privileges' > "$backup_dir/database.dump"
+docker compose run --rm --no-deps --user 0 --volume "$backup_dir:/backup" --entrypoint tar app -czf /backup/data.tar.gz -C /data .
+(cd "$backup_dir" && sha256sum database.dump data.tar.gz > SHA256SUMS && sha256sum -c SHA256SUMS)
+```
+
+逐条确认命令成功、归档非空，独立验证恢复后再升级。完整 `/data` 包含附件、主密钥、安装状态和 `ai-usage-pending` 用量日志，需要与数据库来自同一停写窗口。备份目录含敏感配置，限制访问并复制到独立存储；对象存储中的附件需要另外备份。
+
+更新原 `.env` 后，先用 `docker compose config --images` 核对应用、数据库和缓存的目标版本，再执行：
+
+```bash
+docker compose pull db cache app worker
+docker compose up -d --wait
+docker compose ps
+docker compose logs --tail=100 app worker
+```
+
+不要执行 `docker compose down --volumes`，不要重新初始化业务数据。
+
+### 较早版本与 Compose 配置
+
+本版升级说明覆盖从 `0.2.1`、`0.3.0`、`0.4.0` 和 `0.4.1` 升级到 `0.5.0`。更早实例先阅读其版本升级说明并在独立环境验证升级路径，再执行生产升级。
+
+升级时下载单独文件并与原配置比较，保留端口、代理、卷名和自定义环境变量：
+
+```bash
+curl -fL https://raw.githubusercontent.com/JasperPengC/feronavi/v0.5.0/compose.yaml -o compose.v0.5.0.yaml
+```
+
+核对原 `.env` 中的目标版本：
+
+```dotenv
+FERONAVI_VERSION=0.5.0
+FERONAVI_DB_VERSION=16-0.2.2
+FERONAVI_CACHE_VERSION=8-0.1.1
+```
+
+缓存改用包含系统安全更新的 Feronavi Valkey 8 镜像，保留原 AOF 数据格式及缓存卷。应用与 worker 使用相同版本。数据库仍基于 PostgreSQL 16，不要仅修改镜像标签跨越数据库主版本。完整发布说明见[更新说明](/zh/docs/releases/)。
+
+## 升级后验证
+
+检查 `/health` 返回 `ok: true` 和 `database: ok`，通过 `/api/v1/system/status` 核对版本。读取旧需求的正文基线，确认自定义工作流未变化；检查目录移动与归档、测试计划执行和发布门禁。索引重建完成后再验收检索。
+
+检查登录、项目读取、工作项修改、附件下载、通知和知识检索。 核对成员与项目角色、模板、自定义工作流、历史模型配置和调用统计；验证原密钥可解密凭据，实际附件字节与升级前一致。用两个账号编辑同一篇文档，确认保存后的正文、历史版本及短时断网后的同步。使用 MCP 的团队应验证工具、资源和提示词发现，并检查一次查询的授权范围。
+
+检查工作台四个分组的“查看全部”能进入完整列表，分页与总数正确。登录失效后应进入登录页，重新登录后返回原页面；切换账号后，列表应显示当前账号的数据。
+
+在助手中检查旧会话与新会话的模式，测试一次完整计划确认和回执读取；在 AI 调用与统计中检查历史汇总、新调用及向量重建状态。新版 stdio 桥默认 Code，连接旧平台时显式设置 `--mode tools`，见 [MCP 接入](/zh/docs/mcp/)。
+
+使用 CLI 时，检查 `feronavi auth status --json` 和项目内的 `work-item list --assignee me`，验证原有白名单令牌可用。使用邮件找回时确认登录页入口和恢复链接的公开域名正确；模型服务地址变更后验证新凭据。
+
+检查应用和 worker 日志。后台任务处于 queued 或 running 时尚未结束，请等待完成后检查结果。
+
+## 保留用量补记与计划记录
+
+模型用量先保存在 `DATA_DIR/ai-usage-pending`，再结算到数据库。app 与 worker 必须访问同一持久化目录；官方 Compose 已共享 `/data`。源码运行未配置 `DATA_DIR` 时默认的 `/tmp/feronavi-data` 不适合可靠持久化。
+
+数据库恢复后，worker 补记用量与配额，不重新请求模型；关闭所有 worker 会暂停补记。升级、备份和恢复时保留整个目录，不能当作缓存清理。损坏记录会隔离到 `quarantine`；核对数据库、卷与日志来源后处理，不要猜测 Token 改账。统计使用见 [AI 调用与统计](/zh/docs/ai-usage/)。
+
+备份恢复会更换部署代次，使旧待确认 Code 计划失效，运行中步骤可能标为未知。先核对实际业务与回执，再决定后续操作，不自动重放历史写入。
+
+## 恢复与回退
+
+迁移失败会阻止应用就绪，先检查日志和配置。已完成迁移后，不要把旧应用直接接到新数据库结构。
+
+1. 在独立目录和新的 Compose 项目中，使用升级前的 Compose、环境配置和应用版本，启动 db 与 cache。
+2. 将升级前的数据库备份恢复到新库，使用 `pg_restore --single-transaction --exit-on-error --clean --if-exists --no-owner --no-privileges`。
+3. 将同一备份窗口的应用数据归档恢复到新的数据卷，保留原属主和主密钥权限，不覆盖当前实例的数据。
+4. 启动旧版 app 与 worker，核对登录、需求、文档、附件、令牌和模型配置，通过后再切换反向代理。
+
+恢复期间只让一个实例接收业务写入和发送外部通知。手工 Compose 归档与源码运维工具的备份格式不同，按对应格式恢复，不混用。
+
+完整说明见产品仓库的 [0.5.0 升级与恢复说明](https://github.com/JasperPengC/feronavi/blob/v0.5.0/UPGRADING.md)。

@@ -1,0 +1,33 @@
+---
+title: File import and data exit
+description: Edit complete basic mappings, confirm a dry run, and distinguish rollback, exports, and instance backups.
+locale: en
+order: 7
+group: use
+---
+
+## Upload a file and select its source
+
+Open import in the target project and upload CSV or XLSX. A source choice only affects suggestions you can explicitly apply; it does not sign in to a third-party API. Check the file, target project, and expected data. Suggestions are not confirmed mappings.
+
+## Edit the complete basic mapping
+
+Edit fields, members, enums, the default type, and external IDs to match your data. Member candidates come from the target project. Restore access when members cannot be read rather than guessing identities. Add mappings for unknown source values; follow the displayed limit notice to add values beyond the initial list.
+
+External IDs identify source objects; they do not automatically restore all third-party relationships. Basic import does not promise lossless migration of attachments, comment history, permissions, approvals, or third-party workflows. Review the displayed losses before importing.
+
+## Dry run and confirm
+
+Dry runs report invalid enums, members, real calendar dates, and numbers by row. Check row numbers, original values, and errors, fix mappings, then run again. Any input change affecting the result invalidates the previous dry run and confirmation. Changes by another client also require renewed review.
+
+Confirm the stated losses before execution. Cancelling confirmation writes no data. Read an uncertain batch outcome before confirming again, and handle partial failures using the actual batch results.
+
+## Verify rollback
+
+Rollback separately counts items removed, retained after subsequent edits, retained without a safe baseline, and skipped because they were already deleted. It does not guarantee deletion of items edited later. Read the actual objects after execution. On a network failure, inspect the batch before retrying.
+
+## Exports and backups
+
+Work-item CSV respects current permissions and filters; project PDF provides actual statistics. They carry selected data out, excluding accounts, templates, workflows, attachments, and keys. They are not complete instance backups and do not promise lossless import into another product.
+
+Complete recovery uses a system migration backup, or a write-frozen backup of the database, full data volume, and deployment configuration. Safe migration and encrypted full migration carry different credentials; choose from the preflight list and save the recovery passphrase. Back up object-store attachments separately. See [backups and upgrades](/en/docs/operations/).

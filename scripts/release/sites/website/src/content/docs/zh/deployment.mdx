@@ -1,0 +1,109 @@
+---
+title: 生产部署
+description: 配置服务器、HTTPS 反向代理和持久化存储，供团队访问 Feronavi。
+locale: zh
+order: 3
+group: start
+---
+
+## 运行环境
+
+本指南对应 v0.5.0，支持 Linux amd64 / arm64（不含32位ARM）。各平台镜像摘要和验收记录见正式发布清单。数据库、附件、日志及备份都需要磁盘空间；CPU 与内存按成员数量、文档量和后台任务负载规划。
+
+按[快速开始](/zh/docs/quick-start/)获取本版 Compose。它固定使用应用 `0.5.0`、数据库 `16-0.2.2` 与缓存 `feronavi-cache:8-0.1.1`，无需在部署主机编译。请使用上述配套固定版本标签，避免混用历史单架构镜像。
+
+升级已有实例时，保留原有部署目录、Compose 项目名和数据卷；先阅读[备份与升级](/zh/docs/operations/)，不要按全新安装另建一套空实例。
+
+## 从源码构建
+
+需要修改产品源码时，在独立目录克隆本版，然后在仓库根目录构建：
+
+```bash
+git clone --branch v0.5.0 --depth 1 https://github.com/JasperPengC/feronavi.git feronavi-source
+cd feronavi-source
+(umask 077; test -e .env || echo "DB_PASSWORD=$(openssl rand -hex 24)" > .env)
+docker compose -f compose.yaml -f compose.source.yaml up -d --build --wait
+```
+
+首次构建需要下载依赖、基础镜像并编译数据库扩展。此命令用于新实例；已有部署先完成备份和迁移规划。
+
+## 端口和访问路径
+
+默认端口绑定为 `127.0.0.1:3000`。生产环境通过反向代理提供 HTTPS，不直接将应用端口开放到公网。
+
+下面的域名 `pm.example.com` 是示例，替换为自己的域名，并将 DNS 指向服务器。
+
+## 使用 Caddy 配置 HTTPS
+
+当 Caddy 直接运行在与 Feronavi 相同的主机上时，可以使用：
+
+```text
+pm.example.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:3000 {
+        flush_interval -1
+    }
+    request_body {
+        max_size 30MB
+    }
+}
+```
+
+公网域名满足证书签发条件时，Caddy 可以自动申请与续期证书。`flush_interval -1` 使流式响应及时传递。如果反向代理运行在容器或其他机器中，请按实际网络配置上游地址和可信代理网段。
+
+### 使用 nginx
+
+已有 nginx 的环境可以复用现有 TLS 配置。普通代理需要保留 Host 和转发协议；事件流入口需要关闭缓冲并使用更长的读取超时。
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_buffering off;
+    proxy_read_timeout 300s;
+}
+
+location /api/v1/events {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header Connection '';
+    proxy_buffering off;
+    proxy_read_timeout 3600s;
+}
+```
+
+## 配置服务
+
+| 配置项 | 用途 |
+| --- | --- |
+| `DB_PASSWORD` | 数据库密码，Compose 必须提供 |
+| `FERONAVI_VERSION` | 应用及 worker 镜像版本，本版 `0.5.0` |
+| `FERONAVI_DB_VERSION` | 数据库镜像版本，本版 `16-0.2.2` |
+| `FERONAVI_CACHE_VERSION` | Feronavi 缓存镜像版本，本版 `8-0.1.1` |
+| `APP_PORT` | 本机监听端口，默认 3000 |
+| `TRUSTED_PROXY_CIDRS` | 应用信任的代理地址范围 |
+| `VALKEY_MAXMEMORY` | 缓存内存上限，按机器资源规划 |
+
+`.env` 用于 Compose 变量替换。新增应用环境变量时，还需要将其加入对应服务的 `environment`，只写进 `.env` 不会自动传入容器。
+
+SMTP、模型和第三方集成通过管理界面配置。数据库与应用数据卷需要持久化。应用和 worker 使用同一版本以及同一持久化数据目录；官方 Compose 已共享 `/data`。模型用量补记依赖其中的 `ai-usage-pending`，应随完整数据卷备份，不能当作缓存清理。
+
+## 公开地址与凭据
+
+管理员在 MCP 接入设置中保存反向代理后的完整公开地址 `mcp.publicUrl`。邮件密码找回需要同时配置邮件服务和有效公开地址；恢复邮件使用该地址的 origin，不依赖请求中的 Host 或转发头。未配置有效公开地址时，登录页不提供邮件找回入口。
+
+从 0.4.1 起，更换 AI 模型服务地址时必须重新提供对应服务的 API Key，旧密钥不会自动发送到新地址。
+
+## 上线检查
+
+1. 使用 HTTPS 完成登录和一次状态流转。
+2. 用两个账号同时编辑同一篇文档，确认正文同步、保存和重新打开正常；再检查跨标签的任务更新、通知和助手流式输出。
+3. 上传附件并重新下载，确认代理大小限制合适。
+4. 检查审计记录能否识别真实客户端 IP。
+5. 创建并验证完整备份，见[备份与升级](/zh/docs/operations/)。
