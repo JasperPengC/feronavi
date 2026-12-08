@@ -5,10 +5,18 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 const script = resolve("scripts/install.sh");
-let root: string, directory: string, bin: string, compose: string, log: string;
+// 只暴露安装器和安全用例需要的基础命令；移除模拟工具后不能再命中宿主机的 Docker、ss 或 lsof。
+const shellTools = ["awk", "basename", "cat", "chmod", "cut", "df", "dirname", "env", "mkdir", "od", "rmdir", "sha256sum", "shasum", "sleep", "touch", "tr"].flatMap(name => {
+  const path = ["/usr/bin", "/bin", "/usr/sbin", "/sbin"].map(directory => join(directory, name)).find(existsSync);
+  return path ? [{name, path}] : [];
+});
+let root: string, directory: string, bin: string, shellBin: string, compose: string, log: string;
 beforeEach(() => {
   root = realpathSync(mkdtempSync(join(tmpdir(), "feronavi-install-test-")));directory = join(root, "installation with spaces");
   bin = join(root, "bin");mkdirSync(bin);log = join(root, "docker-calls");compose = join(root, "candidate.yaml");
+  shellBin = join(root, "shell-bin");mkdirSync(shellBin);
+  // 使用真实绝对路径执行，保留 macOS shasum 所需的原始脚本位置。
+  for (const {name, path} of shellTools) writeFileSync(join(shellBin, name), `#!/bin/sh\nexec '${path}' "$@"\n`, {mode:0o755});
   writeFileSync(compose, "services:\n  app: {image: fixture/app:0.5.0}\n  worker: {image: fixture/app:0.5.0}\n  db: {image: fixture/db:16-0.2.1}\n  cache: {image: fixture/cache:8-0.1.0}\n");
   writeFileSync(join(bin, "uname"), '#!/bin/sh\ncase "$1" in -s) echo "${FAKE_OS:-Linux}";; -m) echo "${FAKE_ARCH:-x86_64}";; esac\n', {mode:0o755});
   writeFileSync(join(bin, "ss"), '#!/bin/sh\nif [ "$FAKE_PORT_BUSY" = 1 ]; then echo LISTEN; fi\n', {mode:0o755});
@@ -41,7 +49,7 @@ esac
 afterEach(() => rmSync(root, {recursive:true,force:true}));
 function run(args: string[], env: Record<string,string> = {}) {
   return spawnSync("/bin/bash", [script,...args], {encoding:"utf8",timeout:12000,
-    env:{...process.env,LC_ALL:"C",PATH:`${bin}:/usr/bin:/bin:/usr/sbin:/sbin`,FAKE_DOCKER_LOG:log,...env}});
+    env:{...process.env,LC_ALL:"C",PATH:`${bin}:${shellBin}`,FAKE_DOCKER_LOG:log,...env}});
 }
 const options = () => ["--directory",directory,"--version","0.5.0","--port","43050","--compose-file",compose];
 describe("固定版本安装与只读诊断", () => {
@@ -61,6 +69,11 @@ describe("固定版本安装与只读诊断", () => {
   it("lsof 无匹配且无诊断时可检查，不创建配置", () => {
     rmSync(join(bin,"ss"));writeFileSync(join(bin,"lsof"),'#!/bin/sh\nexit 1\n',{mode:0o755});
     expect(run(["check",...options()]).status).toBe(0);expect(existsSync(directory)).toBe(false);
+  });
+  it("缺少 ss 和 lsof 时报告端口未知，不创建目录或配置", () => {
+    rmSync(join(bin,"ss"));
+    const result=run(["install",...options(),"--yes"]);
+    expect(result.status).not.toBe(0);expect(result.stderr).toMatch(/端口检查未知/u);expect(existsSync(directory)).toBe(false);
   });
   it("帮助跨平台可读，不启动 Docker 或创建目录", () => {
     const result=run(["--help"],{FAKE_OS:"Darwin"});
