@@ -2,13 +2,6 @@ name: release
 
 on:
   workflow_call:
-    secrets:
-      GHCR_RELEASE_TOKEN:
-        required: true
-      WEBSITE_RELEASE_TOKEN:
-        required: true
-      PROFILE_RELEASE_TOKEN:
-        required: true
 
 permissions:
   contents: read
@@ -17,71 +10,25 @@ env:
   NODE_VERSION: "24"
 
 jobs:
-  push_arch:
-    name: 发布候选镜像 (${{ matrix.arch }})
-    runs-on: ${{ matrix.runner }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: amd64
-            runner: ubuntu-24.04
-          - arch: arm64
-            runner: ubuntu-24.04-arm
-    env:
-      CANDIDATE_ARCH: ${{ matrix.arch }}
-      RELEASE_DIR: ${{ github.workspace }}/.cache/release
-      GHCR_RELEASE_USERNAME: ${{ github.repository_owner }}
-      GHCR_RELEASE_TOKEN: ${{ secrets.GHCR_RELEASE_TOKEN }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-      - uses: docker/setup-buildx-action@v3
-      - uses: actions/download-artifact@v4
-        with:
-          name: verified-images-${{ matrix.arch }}
-          path: ${{ env.RELEASE_DIR }}
-      - uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GHCR_RELEASE_TOKEN }}
-      - run: node scripts/release/pipeline.mjs push-arch
-      - uses: actions/upload-artifact@v4
-        with:
-          name: pushed-${{ matrix.arch }}
-          path: ${{ env.RELEASE_DIR }}/pushed-${{ matrix.arch }}.json
-          if-no-files-found: error
-          retention-days: 7
-
-  merge:
-    name: 合并双架构候选摘要
-    needs: push_arch
+  candidate_handoff:
+    name: 等待本机候选镜像
     runs-on: ubuntu-24.04
+    timeout-minutes: 130
     env:
       RELEASE_DIR: ${{ github.workspace }}/.cache/release
       RELEASE_INPUT_DIR: ${{ github.workspace }}/.cache/release-input
-      GHCR_RELEASE_USERNAME: ${{ github.repository_owner }}
-      GHCR_RELEASE_TOKEN: ${{ secrets.GHCR_RELEASE_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-      - uses: docker/setup-buildx-action@v3
       - uses: actions/download-artifact@v4
         with:
-          pattern: pushed-*
+          pattern: verified-record-*
           path: ${{ env.RELEASE_INPUT_DIR }}
-          merge-multiple: true
-      - uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GHCR_RELEASE_TOKEN }}
-      - run: node scripts/release/pipeline.mjs merge-candidates
+          merge-multiple: false
+      - name: 等待本机交接同一批镜像并匿名核对摘要
+        run: node scripts/release/pipeline.mjs await-candidates
       - uses: actions/upload-artifact@v4
         with:
           name: candidates
@@ -91,7 +38,7 @@ jobs:
 
   public_acceptance:
     name: 匿名安装复验 (${{ matrix.arch }})
-    needs: merge
+    needs: candidate_handoff
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
@@ -130,18 +77,13 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  publish:
-    name: 发布固定版本与 Release
+  prepare_assets:
+    name: 生成发布附件
     needs: public_acceptance
     runs-on: ubuntu-24.04
-    permissions:
-      contents: write
     env:
       RELEASE_DIR: ${{ github.workspace }}/.cache/release
       RELEASE_INPUT_DIR: ${{ github.workspace }}/.cache/release-input
-      GH_TOKEN: ${{ github.token }}
-      GHCR_RELEASE_USERNAME: ${{ github.repository_owner }}
-      GHCR_RELEASE_TOKEN: ${{ secrets.GHCR_RELEASE_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -149,7 +91,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-      - uses: docker/setup-buildx-action@v3
       - uses: actions/download-artifact@v4
         with:
           name: candidates
@@ -164,45 +105,13 @@ jobs:
           pattern: container-os-vulnerabilities-*
           path: ${{ env.RELEASE_INPUT_DIR }}
           merge-multiple: false
-      - uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GHCR_RELEASE_TOKEN }}
-      - run: node scripts/release/pipeline.mjs publish
+      - name: 打包并校验已验收版本的公开附件
+        run: node scripts/release/pipeline.mjs prepare-assets
       - uses: actions/upload-artifact@v4
         with:
-          name: publication
-          path: ${{ env.RELEASE_DIR }}/publication.json
-          if-no-files-found: error
-          retention-days: 30
-
-  sync_sites:
-    name: 同步官网与组织主页
-    needs: publish
-    runs-on: ubuntu-24.04
-    env:
-      GH_TOKEN: ${{ github.token }}
-      WEBSITE_RELEASE_TOKEN: ${{ secrets.WEBSITE_RELEASE_TOKEN }}
-      PROFILE_RELEASE_TOKEN: ${{ secrets.PROFILE_RELEASE_TOKEN }}
-      RELEASE_SITES_DIR: ${{ github.workspace }}/.cache/release-sites
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-      - name: 更新并核验组织主页
-        run: node scripts/release/sync-sites.mjs publish profile
-      - name: 更新官网并等待实际部署
-        run: node scripts/release/sync-sites.mjs publish website
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: site-publication
+          name: release-assets
           path: |
-            ${{ env.RELEASE_SITES_DIR }}/profile.json
-            ${{ env.RELEASE_SITES_DIR }}/website.json
-          if-no-files-found: ignore
-          retention-days: 30
+            ${{ env.RELEASE_DIR }}/assets/
+            ${{ env.RELEASE_DIR }}/asset-receipt.json
+          if-no-files-found: error
+          retention-days: 7

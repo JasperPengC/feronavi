@@ -27,24 +27,16 @@ env:
 jobs:
   release_preflight:
     runs-on: ubuntu-24.04
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-      - name: 正式发版前检查版本、固定标签与临时授权
+      - name: 正式构建前检查版本与公开固定标签
         if: github.event_name == 'push' && github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
-          GHCR_RELEASE_TOKEN: ${{ secrets.GHCR_RELEASE_TOKEN }}
-          GHCR_RELEASE_USERNAME: ${{ github.repository_owner }}
-          WEBSITE_RELEASE_TOKEN: ${{ secrets.WEBSITE_RELEASE_TOKEN }}
-          PROFILE_RELEASE_TOKEN: ${{ secrets.PROFILE_RELEASE_TOKEN }}
-        run: |
-          node scripts/release/pipeline.mjs preflight
-          node scripts/release/sync-sites.mjs preflight
+        run: node scripts/release/pipeline.mjs preflight
 
   # ── ① 工具链门禁：Node / pnpm 大版本不符即失败（避免"我这里能跑"）──
   toolchain:
@@ -143,7 +135,7 @@ jobs:
   # ── ③ 集成：真数据库（含分词与向量）+ 迁移 + 种子计数门禁 ────
   integration:
     needs: [toolchain, quality]
-    name: integration (${{ matrix.arch }})
+    name: 构建验收 (${{ matrix.arch }})
     strategy:
       fail-fast: false
       matrix:
@@ -366,6 +358,14 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
+      - name: 交接候选镜像身份供匿名复验
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-record-${{ matrix.arch }}
+          path: ${{ runner.temp }}/release/manifest.json
+          if-no-files-found: error
+          retention-days: 7
       - name: 失败时留日志
         if: failure()
         run: |
@@ -380,7 +380,4 @@ jobs:
   release:
     if: github.event_name == 'push' && github.ref_type == 'tag'
     needs: [integration]
-    permissions:
-      contents: write
     uses: ./.github/workflows/release.yml
-    secrets: inherit

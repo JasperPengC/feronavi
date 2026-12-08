@@ -57,6 +57,7 @@ describe('release site credential preflight', () => {
     const directory = mkdtempSync(join(tmpdir(), 'release-status-preflight-')); temps.push(directory);
     const config = JSON.parse(readFileSync('scripts/release/sites/manifest.json', 'utf8'));
     const calls = join(directory, 'calls.jsonl');
+    writeFileSync(calls, '');
     const preload = join(directory, 'preload.mjs');
     writeFileSync(preload, `
       import assert from 'node:assert/strict';
@@ -76,15 +77,15 @@ describe('release site credential preflight', () => {
         throw new Error('unexpected endpoint: ' + path);
       };
     `);
-    const result = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, 'scripts/release/sync-sites.mjs', 'preflight', 'website'], {
+    const entry = `import { syncSites } from './scripts/release/sync-sites.mjs';
+      await syncSites({ version: ${JSON.stringify(config.version)}, env: { GH_TOKEN: 'temporary-site-token' } }, 'preflight', 'website');`;
+    const result = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, '--input-type=module', '-e', entry], {
       encoding: 'utf8', env: {
-        PATH: process.env.PATH, GITHUB_ACTIONS: 'true', GITHUB_REPOSITORY: 'JasperPengC/feronavi',
-        GITHUB_EVENT_NAME: 'push', GITHUB_REF: `refs/tags/v${config.version}`, GITHUB_RUN_ATTEMPT: '1',
-        WEBSITE_RELEASE_TOKEN: 'temporary-site-token', TEST_BASE: config.sites.website.base,
+        PATH: process.env.PATH, TEST_BASE: config.sites.website.base,
         TEST_STATUS: String(statusCode), TEST_CALLS: calls,
       },
     });
-    return { result, paths: readFileSync(calls, 'utf8').trim().split('\n').map(line => JSON.parse(line)), base: config.sites.website.base };
+    return { result, paths: readFileSync(calls, 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line)), base: config.sites.website.base };
   }
 
   it('rejects a token that can write contents but cannot read private deployment statuses', () => {

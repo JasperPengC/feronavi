@@ -1,26 +1,27 @@
 # 发布维护
 
-正式版本由 `vX.Y.Z` 标签触发 `.github/workflows/ci.yml`。通过全部质量和两个原生平台验收后，同一运行调用 `release.yml` 完成候选镜像、匿名安装、正式 Release 和站点同步。`workflow_dispatch` 只验证，不发布。工作流只接受首次运行；失败后保留失败记录，集中修复并重新确认发布安排，不自动重跑或移动正式标签。
+正式版本由 `vX.Y.Z` 标签触发 `.github/workflows/ci.yml`。Actions 完成质量门禁、原生 AMD64/ARM64 构建和验收、候选镜像的匿名安装复验以及公开附件打包。本机用已有 GitHub 登录执行仓库内的发布交接脚本，发布同一批已验产物并同步官网和组织主页。无需创建个人 Token 或配置 Actions Secrets，本机凭据不会传入 Actions。
 
 ## 发布前
 
 - 核对版本、组件固定标签、更新说明和 `notes.md`，完成本地回归与审阅。
-- 准备 `sites/manifest.json`：记录官网和组织主页当前远端基线、完整公开文件清单/哈希与目标 Git tree；仅将变化后的公开文件保存到对应 overlay 目录。删除的内部文件只通过清单排除，不把其内容带进补丁或附件。同步若遇远端变化会停止。
-- 取得本版本的整批授权，再于临近发布时配置当次 `GHCR_RELEASE_TOKEN`、`WEBSITE_RELEASE_TOKEN`、`PROFILE_RELEASE_TOKEN`。Release 使用内置 `GITHUB_TOKEN`，不另存长期 Token。本机登录凭据不得自动复制到 Actions。GHCR 凭据用户名默认仓库 owner；专用账号需相应调整工作流用户名。
-- 确认 GHCR 的 app/db/cache 包已公开，账号能写这三个包；两个站点凭据分别能写各自仓库 main。只读预检能核对账号权限与基线，但不能完全证明 fine-grained Token 的 Contents 写范围，配置时必须明确核对。
-- 当次 GHCR classic PAT 仅需 `read:packages`、`write:packages`；官网 fine-grained PAT 限定 `JasperPengC/feronavi-website`，授予 `Contents: Read and write` 与 `Commit statuses: Read`；组织主页 fine-grained PAT 限定 `feronavi/.github`，授予 `Contents: Read and write`。官网是私有仓库，部署状态只读权限会在写入前对基线提交预检。
-- main 与版本标签统一推送，只由标签触发一次 CI，不额外 dispatch。
+- 准备 `sites/manifest.json`：记录官网和组织主页远端基线、完整公开文件清单与哈希、目标 Git tree；仅保存变化后的公开文件。远端基线变化时停止，不覆盖。
+- 使用 `gh auth status` 确认本机已有登录。该账号需有主仓和两个站点仓库写权限、三个 GHCR 镜像包写权限；私有官网还需读取 Commit statuses。需要重新登录时按浏览器提示授权，不在聊天或日志中粘贴凭据。
+- 在最终干净提交上运行 `node scripts/release/local-release.mjs preflight` 与 `node scripts/release/sync-sites.mjs preflight`，检查权限、固定标签/Release 不存在以及站点基线。
+- 取得本版本整批授权后，main 与版本标签原子推送，只触发一轮 CI，不额外 dispatch。`workflow_dispatch` 只验证，不发布。
 
-## 产物与发布顺序
+## 同一轮运行的交接
 
-原生 integration 只交接已验收镜像 tar.gz、文件哈希和公开扫描报告。后续任务逐项检查 commit、run、attempt、架构、镜像 ID、tar 哈希与 registry digest，不重新构建。候选标签用于匿名安装复验；两个架构都通过后才创建固定版本标签和 Release。固定版本已存在时拒绝覆盖。
+1. Actions 的两个原生 integration 任务完成所有既有门禁，导出已验收的三镜像 tar.gz、镜像身份和净化扫描报告。
+2. 两个平台都成功后，在同一干净提交上运行 `node scripts/release/local-release.mjs stage <runId>`。脚本从 GitHub API 核验标签、提交、首次运行和所有上游任务结果，下载该轮产物，逐项核对归档哈希和镜像 ID，再发布唯一候选标签并合并多架构摘要。镜像不重建。
+3. Actions 等待同轮候选镜像，匿名核对 registry 摘要与原始镜像记录，在两个原生平台分别拉取精确摘要并复验公开 CLI/MCP 包和四服务安装。随后打包源码、安装器、文档、公开 npm 归档、双架构扫描证据和发布清单。
+4. 同一轮 Actions 全部成功后，运行 `node scripts/release/local-release.mjs finalize <runId>`。脚本核验成功运行与所有回执，再检查 Actions 附件的白名单、大小和 SHA-256；本机不重新打包。固定版本存在时拒绝覆盖，公开附件匿名下载一致后才更新 app/latest 和 Release latest。
+5. 依次运行 `node scripts/release/sync-sites.mjs publish profile <runId>` 和 `node scripts/release/sync-sites.mjs publish website <runId>`。脚本核验成功运行和公开 Release，应用已审阅快照、检查基线、推送并回读结果；官网需完成 test/check/build，并等 Vercel 部署成功、线上发布页版本正确。
 
-npm CLI/MCP 版本独立维护，本流程只复用并校验已发布的包，不执行 npm publish。公开附件来自显式清单；不上传数据库、配置、业务日志或原始 inspect。
+npm CLI/MCP 版本独立维护，本流程复用并核验已发布包，不执行 npm publish。所有公开上传均为显式白名单；数据库、环境变量、原始容器配置和业务日志不会作为附件上传。
 
-固定镜像和 Release 附件发布后，匿名下载复核附件，再更新 app/latest 与 Release latest。最后同步组织主页及官网，官网沿用其 Vercel Git 集成；工作流等待部署成功并检查线上发布页。
+## 失败与收尾
 
-## 运行结束
+工作流与交接脚本只接受首次运行。任何门禁或远端写入失败立即停止；保留失败证据，集中修复并重新确认安排，不自动重跑、重试写入或移动正式标签。之前成功的部分写入可能仍存在，须按实际状态处理，不能声称整批完成。
 
-检查 Actions 各 job、两个平台镜像摘要、公开附件与校验和、官网和组织主页结果。失败不算整批成功；即使产品已发布，站点同步失败也须单独报告。
-
-无论成功或失败，删除本次临时 Actions Secrets，并撤销当次专用凭据；保留不含秘密的发布回执。删除 Secret 不会撤销已创建的 Token，撤销需在签发端完成。不要删除日常实例的数据或回退备份。
+结束后回读双架构镜像摘要、Release 附件和校验和、官网及组织主页。Docker 发布认证使用本机临时私有目录，脚本结束时清理；不创建需要用户记住和维护的长期发布 Secret。日常实例数据及回退备份不参与清理。
