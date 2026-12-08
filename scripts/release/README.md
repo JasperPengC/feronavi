@@ -8,6 +8,7 @@
 - 准备 `sites/manifest.json`：记录官网和组织主页当前远端基线、完整公开文件清单/哈希与目标 Git tree；仅将变化后的公开文件保存到对应 overlay 目录。删除的内部文件只通过清单排除，不把其内容带进补丁或附件。同步若遇远端变化会停止。
 - 取得本版本的整批授权，再于临近发布时配置当次 `GHCR_RELEASE_TOKEN`、`WEBSITE_RELEASE_TOKEN`、`PROFILE_RELEASE_TOKEN`。Release 使用内置 `GITHUB_TOKEN`，不另存长期 Token。本机登录凭据不得自动复制到 Actions。GHCR 凭据用户名默认仓库 owner；专用账号需相应调整工作流用户名。
 - 确认 GHCR 的 app/db/cache 包已公开，账号能写这三个包；两个站点凭据分别能写各自仓库 main。只读预检能核对账号权限与基线，但不能完全证明 fine-grained Token 的 Contents 写范围，配置时必须明确核对。
+- 当次 GHCR classic PAT 仅需 `read:packages`、`write:packages`；官网 fine-grained PAT 限定 `JasperPengC/feronavi-website`，授予 `Contents: Read and write` 与 `Commit statuses: Read`；组织主页 fine-grained PAT 限定 `feronavi/.github`，授予 `Contents: Read and write`。官网是私有仓库，部署状态只读权限会在写入前对基线提交预检。
 - main 与版本标签统一推送，只由标签触发一次 CI，不额外 dispatch。
 
 ## 产物与发布顺序

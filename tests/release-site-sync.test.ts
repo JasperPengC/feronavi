@@ -2,8 +2,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { pathToFileURL } from 'node:url';
 
 const temps: string[] = [];
 const git = (cwd: string, ...args: string[]) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
@@ -48,5 +49,53 @@ describe('release site snapshot', () => {
   it('rejects an unreviewed resulting tree', async () => {
     const f = fixture(); f.spec.tree = 'a'.repeat(40);
     const { applySnapshot } = await implementation(); expect(() => applySnapshot(f.checkout, f.overlay, f.spec)).toThrow(/tree/);
+  });
+});
+
+describe('release site credential preflight', () => {
+  function runPreflight(statusCode: number) {
+    const directory = mkdtempSync(join(tmpdir(), 'release-status-preflight-')); temps.push(directory);
+    const config = JSON.parse(readFileSync('scripts/release/sites/manifest.json', 'utf8'));
+    const calls = join(directory, 'calls.jsonl');
+    const preload = join(directory, 'preload.mjs');
+    writeFileSync(preload, `
+      import assert from 'node:assert/strict';
+      import { appendFileSync } from 'node:fs';
+      globalThis.fetch = async (url, options) => {
+        assert.equal(options.method ?? 'GET', 'GET', 'preflight must not write');
+        assert.equal(options.headers.Authorization, 'Bearer temporary-site-token');
+        const path = new URL(url).pathname;
+        appendFileSync(process.env.TEST_CALLS, JSON.stringify(path) + '\\n');
+        if (path === '/repos/JasperPengC/feronavi-website') return Response.json({ permissions: { push: true } });
+        if (path.endsWith('/git/ref/heads/main')) return Response.json({ object: { sha: process.env.TEST_BASE } });
+        if (path === '/repos/JasperPengC/feronavi-website/commits/' + process.env.TEST_BASE + '/status') {
+          return Number(process.env.TEST_STATUS) === 200
+            ? Response.json({ sha: process.env.TEST_BASE, statuses: [] })
+            : Response.json({ message: 'Resource not accessible by personal access token' }, { status: Number(process.env.TEST_STATUS) });
+        }
+        throw new Error('unexpected endpoint: ' + path);
+      };
+    `);
+    const result = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, 'scripts/release/sync-sites.mjs', 'preflight', 'website'], {
+      encoding: 'utf8', env: {
+        PATH: process.env.PATH, GITHUB_ACTIONS: 'true', GITHUB_REPOSITORY: 'JasperPengC/feronavi',
+        GITHUB_EVENT_NAME: 'push', GITHUB_REF: `refs/tags/v${config.version}`, GITHUB_RUN_ATTEMPT: '1',
+        WEBSITE_RELEASE_TOKEN: 'temporary-site-token', TEST_BASE: config.sites.website.base,
+        TEST_STATUS: String(statusCode), TEST_CALLS: calls,
+      },
+    });
+    return { result, paths: readFileSync(calls, 'utf8').trim().split('\n').map(line => JSON.parse(line)), base: config.sites.website.base };
+  }
+
+  it('rejects a token that can write contents but cannot read private deployment statuses', () => {
+    const { result } = runPreflight(403);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('403');
+  });
+
+  it('checks the same deployment-status endpoint on the reviewed base before publishing', () => {
+    const { result, paths, base } = runPreflight(200);
+    expect(result.status, result.stderr).toBe(0);
+    expect(paths).toContain(`/repos/JasperPengC/feronavi-website/commits/${base}/status`);
   });
 });

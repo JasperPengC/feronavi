@@ -32,6 +32,12 @@ for (const name of targets) {
     assert(repo.permissions?.push, `${name}: token account lacks repository push permission`);
     const ref = await api(`repos/${expected.repository}/git/ref/heads/main`, token);
     assert.equal(ref.object.sha, spec.base, `${name}: remote baseline changed`);
+    if (name === 'website') {
+      // Private repositories require Commit statuses: Read in addition to Contents.
+      const status = await api(`repos/${expected.repository}/commits/${spec.base}/status`, token);
+      assert.equal(status.sha, spec.base, 'website: deployment status does not match reviewed baseline');
+      assert(Array.isArray(status.statuses), 'website: invalid deployment status response');
+    }
     // Fine-grained token scopes are not fully returned by this read-only API.
     console.log(`${name}: repository identity and reviewed baseline verified`);
     continue;
