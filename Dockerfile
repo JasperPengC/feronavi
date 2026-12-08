@@ -16,13 +16,14 @@ ARG NODE_VERSION=24
 ARG RUNTIME_VARIANT=alpine3.24
 
 # ── ① 全量依赖（含 dev，供构建）────────────────────────────────
-FROM node:${NODE_VERSION}-bookworm-slim AS deps
+# JS/静态资源在构建机生成；生产原生依赖仍在目标架构安装。
+FROM --platform=$BUILDPLATFORM node:${NODE_VERSION}-bookworm-slim AS deps
 WORKDIR /app
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY patches ./patches
 ARG NPM_REGISTRY=https://registry.npmjs.org
-RUN pnpm install --frozen-lockfile --registry=${NPM_REGISTRY}
+RUN COREPACK_NPM_REGISTRY=${NPM_REGISTRY} pnpm install --frozen-lockfile --registry=${NPM_REGISTRY}
 
 # 开发容器：保留开发依赖和包管理器，源码由工作区挂载。
 FROM deps AS development
@@ -48,7 +49,7 @@ RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY patches ./patches
 ARG NPM_REGISTRY=https://registry.npmjs.org
-RUN pnpm install --frozen-lockfile --prod --registry=${NPM_REGISTRY}
+RUN COREPACK_NPM_REGISTRY=${NPM_REGISTRY} pnpm install --frozen-lockfile --prod --registry=${NPM_REGISTRY}
 
 # ── ④ 运行 ────────────────────────────────────────────────────
 FROM node:${NODE_VERSION}-${RUNTIME_VARIANT} AS runner

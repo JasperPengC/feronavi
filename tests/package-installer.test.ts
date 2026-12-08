@@ -47,8 +47,10 @@ describe("固定版本安装附件", () => {
       expect(readFileSync(join(stage,"install.sh"),"utf8")).toContain('DEFAULT_VERSION="0.5.0"');
       const compose=readFileSync(join(stage,"compose.yaml"),"utf8");expect(compose).toContain("FERONAVI_VERSION:-0.5.0");
       expect(compose).toContain("FERONAVI_DB_VERSION:-16-0.2.1");expect(compose).toContain("FERONAVI_CACHE_VERSION:-8-0.1.0");
-      const manifest=JSON.parse(readFileSync(join(stage,"manifest.json"),"utf8")) as {version:string;files:{path:string;sha256:string}[]};
+      const manifest=JSON.parse(readFileSync(join(stage,"manifest.json"),"utf8")) as {version:string;platforms:string[];files:{path:string;sha256:string}[]};
       expect(manifest.version).toBe("0.5.0");
+      expect(manifest.platforms).toEqual(["linux/amd64","linux/arm64"]);
+      expect(readFileSync(join(stage,"README.txt"),"utf8")).toContain("Linux amd64 / arm64");
       for(const file of manifest.files)expect(createHash("sha256").update(readFileSync(join(stage,file.path))).digest("hex")).toBe(file.sha256);
       const sums=readFileSync(join(stage,"SHA256SUMS"),"utf8");expect(sums).toContain("manifest.json");
       expect(readFileSync(bundle+".sha256","utf8")).toContain(createHash("sha256").update(readFileSync(bundle)).digest("hex"));

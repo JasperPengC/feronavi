@@ -5,7 +5,7 @@ import {tmpdir} from "node:os";
 import {join,resolve} from "node:path";
 import {expect,it} from "vitest";
 
-it.each([false,true])("首容器前失败也清自己项目，清理失败单独保留 %s", cleanupFails => {
+it.each([{cleanupFails:false,arch:"amd64",engine:"x86_64"},{cleanupFails:true,arch:"amd64",engine:"x86_64"},{cleanupFails:false,arch:"arm64",engine:"aarch64"}])("首容器前失败也清自己项目，清理失败单独保留 $arch/$cleanupFails", ({cleanupFails,arch,engine}) => {
   const root=realpathSync(mkdtempSync(join(tmpdir(),"feronavi-install-runner-")));
   try {
     const bin=join(root,"bin");mkdirSync(bin);mkdirSync(join(root,"scripts"));
@@ -15,8 +15,8 @@ it.each([false,true])("首容器前失败也清自己项目，清理失败单独
     writeFileSync(join(bin,"docker"),`#!/bin/sh
 printf '%s\\n' "$*" >> "$FIXTURE_LOG"
 case "$1" in
- image) case "$*" in *Os*) echo linux/amd64;; *) echo sha256:fixture;; esac;;
- info) echo linux/x86_64;;
+ image) case "$*" in *Os*) echo linux/${arch};; *) echo sha256:fixture;; esac;;
+ info) echo linux/${engine};;
  run)
   parent=""; directory=""
   while [ "$#" -gt 0 ]; do

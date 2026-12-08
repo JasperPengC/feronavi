@@ -15,8 +15,8 @@ beforeEach(() => {
   writeFileSync(join(bin, "docker"), `#!/bin/sh
 printf '%s\\n' "$*" >> "$FAKE_DOCKER_LOG"
 case "$1" in
-  info) [ "$FAKE_MODE" = engine-fail ] && exit 1; echo 'linux|x86_64'; exit 0;;
-  image) echo linux/amd64; exit 0;;
+  info) [ "$FAKE_MODE" = engine-fail ] && exit 1; echo "linux|\${FAKE_ENGINE_ARCH:-x86_64}"; exit 0;;
+  image) echo "\${FAKE_IMAGE_PLATFORM:-linux/amd64}"; exit 0;;
   compose)
     command=""
     for arg in "$@"; do case "$arg" in version|config|pull|up|ps) command="$arg"; break;; esac; done
@@ -70,9 +70,19 @@ describe("固定版本安装与只读诊断", () => {
   it.each([["mystery"],["check","--bad"],["check","--port","0"],["check","--port","65536"],["check","--port","999999999999999999"],["check","--version","latest"],["check","--version","0.5.0;touch hacked"],["check","--directory"]])("非法命令/参数先拒绝且不写入 %j", args => {
     expect(run(args).status).not.toBe(0);expect(existsSync(directory)).toBe(false);expect(existsSync(log)).toBe(false);
   });
-  it.each([{FAKE_OS:"Darwin"},{FAKE_ARCH:"arm64"},{FAKE_MODE:"engine-fail"},{FAKE_PORT_BUSY:"1"}])("前置环境失败不创建安装配置 %j", env => {
+  it.each([{FAKE_OS:"Darwin"},{FAKE_ARCH:"armv7l"},{FAKE_ENGINE_ARCH:"riscv64"},{FAKE_MODE:"engine-fail"},{FAKE_PORT_BUSY:"1"}])("前置环境失败不创建安装配置 %j", env => {
     expect(run(["install",...options(),"--yes"],env).status).not.toBe(0);expect(existsSync(directory)).toBe(false);
     if(existsSync(log))expect(readFileSync(log,"utf8")).not.toMatch(/pull|up -d/u);
+  });
+  it.each(["aarch64", "arm64"])("Linux %s 引导安装接受 ARM64 引擎与镜像", arch => {
+    const result=run(["install",...options(),"--skip-pull","--yes"],{FAKE_ARCH:arch,FAKE_ENGINE_ARCH:arch,FAKE_IMAGE_PLATFORM:"linux/arm64"});
+    expect(result.status,result.stderr).toBe(0);expect(result.stdout).toContain("Linux arm64");
+    expect(readFileSync(log,"utf8")).toContain("up -d --pull never");
+  });
+  it("ARM64 引擎拒绝混入 amd64 候选，且不写安装配置", () => {
+    const result=run(["install",...options(),"--skip-pull","--yes"],{FAKE_ARCH:"aarch64",FAKE_ENGINE_ARCH:"aarch64",FAKE_IMAGE_PLATFORM:"linux/amd64"});
+    expect(result.status).not.toBe(0);expect(result.stderr).toMatch(/镜像.*架构/u);expect(existsSync(directory)).toBe(false);
+    expect(readFileSync(log,"utf8")).not.toMatch(/pull|up -d/u);
   });
   it.each([".env","compose.yaml",".feronavi-installed","any-user-file"])("已有 %s 不覆盖，并提供升级入口", filename => {
     mkdirSync(directory);writeFileSync(join(directory,filename),"existing-user-data");

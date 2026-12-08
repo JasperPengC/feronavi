@@ -246,13 +246,13 @@ bash scripts/install.sh install --directory "$PWD/feronavi-install" --version 0.
 bash scripts/install.sh diagnose --directory "$PWD/feronavi-install"
 ```
 
-引导入口仅接受 Linux amd64，默认绑定 `127.0.0.1:3000`，可用 `--port` 改端口；只有 app、worker、db、cache 全部健康才报告成功。脚本不安装 Docker，不覆盖非空目录，不自动升级或删除数据卷。固定版本安装附件包含脚本、Compose、`manifest.json` 和 `SHA256SUMS`，使用前先校验；附件是否已发布以正式发布页清单为准。已有手工 Compose 安装继续按原项目名执行 `docker compose ps`，升级与恢复见 [UPGRADING.md](UPGRADING.md)。
+引导入口接受 Linux amd64 和 ARM64（aarch64），默认绑定 `127.0.0.1:3000`，可用 `--port` 改端口；只有 app、worker、db、cache 全部健康才报告成功。脚本不安装 Docker，不覆盖非空目录，不自动升级或删除数据卷。固定版本安装附件包含脚本、Compose、`manifest.json` 和 `SHA256SUMS`，使用前先校验；附件是否已发布以正式发布页清单为准。已有手工 Compose 安装继续按原项目名执行 `docker compose ps`，升级与恢复见 [UPGRADING.md](UPGRADING.md)。
 
 引导安装已在 Linux amd64 容器连接 Docker Engine 的环境完成实装核验；原生全新 Linux 宿主机尚未完成独立验收。解包安装附件后运行 `sha256sum -c SHA256SUMS`，再从附件目录运行 `bash install.sh check` 和 `bash install.sh install`。
 
 0.4.1 的邮件密码找回同时要求邮件配置和管理员保存的公开 MCP 地址（`mcp.publicUrl`）。请在 MCP 接入设置中保存反向代理后的完整地址；找回邮件使用该地址的 origin，不采用请求的 Host 或转发头。缺少有效公开地址时，登录页不提供邮件找回入口。更换 AI 模型服务地址时，也需要重新提供对应服务的 API Key。
 
-上述命令拉取应用 `ghcr.io/feronavi/feronavi-app:0.5.0` 与数据库 `ghcr.io/feronavi/feronavi-db:16-0.2.1`，缓存镜像为 `ghcr.io/feronavi/feronavi-cache:8-0.1.0`，在官方 Valkey 8 上安装系统安全更新；配套 MCP 桥接包为 `feronavi-mcp@0.2.0`。预构建镜像已验证 **Linux x86-64（amd64）**；其他架构尚未完成验收。0.5.0 升级、备份及回退见[升级说明](UPGRADING.md)，执行前请先确认目标产物已经正式发布。
+上述命令拉取应用 `ghcr.io/feronavi/feronavi-app:0.5.0` 与数据库 `ghcr.io/feronavi/feronavi-db:16-0.2.2`，缓存镜像为 `ghcr.io/feronavi/feronavi-cache:8-0.1.1`，在官方 Valkey 8 上安装系统安全更新；配套 MCP 桥接包为 `feronavi-mcp@0.2.0`。0.5.0 的目标镜像平台为 **Linux amd64 / arm64**，不含32位ARM；实际已完成的验收范围以正式发布说明为准。0.5.0 升级、备份及回退见[升级说明](UPGRADING.md)，执行前请先确认目标产物已经正式发布。
 
 给团队开放访问前，请按[生产部署指南](https://feronavi.com/zh/docs/deployment/)配置 HTTPS 反向代理；升级已有实例前，请按[备份与升级指南](https://feronavi.com/zh/docs/operations/)备份数据库和数据卷，并核对数据库镜像的迁移要求。远程服务器的首次访问和启动排查见[快速开始](https://feronavi.com/zh/docs/quick-start/)。
 

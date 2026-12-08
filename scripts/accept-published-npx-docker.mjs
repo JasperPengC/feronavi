@@ -37,15 +37,18 @@ const project = `feronavi-npx-${randomBytes(6).toString("hex")}`;
 const image = process.env.DEPLOY_IMAGE ?? "feronavi-npx-accept:20261118";
 const dbImage = process.env.DEPLOY_DB_IMAGE ?? "feronavi-db:npx-accept-20261118";
 const cacheImage = process.env.DEPLOY_CACHE_IMAGE;
+const platform = process.env.DEPLOY_PLATFORM;
+assert.ok(platform === undefined || ['linux/amd64', 'linux/arm64'].includes(platform), 'DEPLOY_PLATFORM 必须为 linux/amd64 或 linux/arm64');
+const platformOverride = platform ? { platform } : {};
 const password = randomBytes(24).toString("hex");
 const initialPassword = randomBytes(24).toString("hex");
 const env = { ...process.env, DB_PASSWORD: randomBytes(24).toString("hex"), APP_PORT: "0" };
 const override = join(temp, "override.json");
 await writeFile(override, JSON.stringify({ services: {
-  app: { image, environment: { IPGEO_UPDATE_INTERVAL_MS: "0", UPDATE_CHECK_INTERVAL_MS: "0" }, healthcheck: { interval: "2s" } },
-  worker: { image, environment: { JOB_WORKER_INTERVAL_MS: "1000" } },
-  db: { image: dbImage, healthcheck: { interval: "2s" } },
-  cache: { ...(cacheImage ? { image: cacheImage } : {}), healthcheck: { interval: "2s" } },
+  app: { image, ...platformOverride, environment: { IPGEO_UPDATE_INTERVAL_MS: "0", UPDATE_CHECK_INTERVAL_MS: "0" }, healthcheck: { interval: "2s" } },
+  worker: { image, ...platformOverride, environment: { JOB_WORKER_INTERVAL_MS: "1000" } },
+  db: { image: dbImage, ...platformOverride, healthcheck: { interval: "2s" } },
+  cache: { ...(cacheImage ? { image: cacheImage } : {}), ...platformOverride, healthcheck: { interval: "2s" } },
 } }));
 const composeArgs = ["compose", "--project-name", project, "--env-file", "/dev/null", "-f", join(root, "compose.yaml"), "-f", override];
 const compose = async (...args) => {
@@ -75,6 +78,12 @@ try {
   const inspected = JSON.parse((await exec("docker", ["image", "inspect", image], { maxBuffer: 1024 * 1024 })).stdout)[0];
   check("Docker 应用镜像使用非 root 用户", inspected.Config.User === "1000:1000");
   await compose("up", "--detach", "--wait", "--wait-timeout", "180");
+  if (platform) for (const service of ['app', 'worker', 'db', 'cache']) {
+    const id = await compose('ps', '-q', service);
+    const container = JSON.parse((await exec('docker', ['inspect', id])).stdout)[0];
+    const deployed = JSON.parse((await exec('docker', ['image', 'inspect', container.Image])).stdout)[0];
+    check(`${service} 镜像架构与目标一致`, `${deployed.Os}/${deployed.Architecture}` === platform, platform);
+  }
   const binding = await compose("port", "app", "3000");
   assert.match(binding, /^127\.0\.0\.1:\d+$/u); base = `http://${binding}`;
   check("Docker 全新数据卷未初始化", (await json("/setup/state")).initialized === false);
@@ -303,7 +312,7 @@ try {
   try { await compose("down", "--volumes", "--remove-orphans", "--timeout", "15"); } catch { process.exitCode = 1; }
   const remaining = (await exec("docker", ["ps", "-aq", "--filter", `label=com.docker.compose.project=${project}`])).stdout.trim();
   check("本轮 Docker 容器已清理", !remaining);
-  await writeFile(join(out, "report.json"), JSON.stringify({ project, image, packageSpec, packageSource, checks: checks.map(check => ({ ...check, name: localPackage ? check.name.replaceAll("发布后的 npx", "本地候选 npx").replaceAll("发布 npx", "本地候选 npx") : check.name })), failure: failure ?? null }, null, 2));
+  await writeFile(join(out, "report.json"), JSON.stringify({ project, image, platform, packageSpec, packageSource, checks: checks.map(check => ({ ...check, name: localPackage ? check.name.replaceAll("发布后的 npx", "本地候选 npx").replaceAll("发布 npx", "本地候选 npx") : check.name })), failure: failure ?? null }, null, 2));
   await rm(temp, { recursive: true, force: true });
 }
 process.exitCode ||= checks.every(item => item.pass) ? 0 : 1;

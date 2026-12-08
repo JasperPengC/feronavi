@@ -147,10 +147,15 @@ if [ "$action" = diagnose ]; then
   diagnose; exit $?
 fi
 empty_directory || die '目录已有安装或其他文件；拒绝覆盖。请按 UPGRADING.md 备份、升级或恢复。'
-[ "$(uname -s)" = Linux ] && [ "$(uname -m)" = x86_64 ] || die '首版引导安装仅验收 Linux amd64；当前系统/架构不适用'
+[ "$(uname -s)" = Linux ] || die '引导安装需要 Linux amd64 或 arm64；当前系统不适用'
+case "$(uname -m)" in x86_64|amd64|aarch64|arm64) ;; *) die '引导安装需要 Linux amd64 或 arm64；当前架构不适用';; esac
 command -v docker >/dev/null 2>&1 || die '缺少 Docker；请先安装 Docker Engine 和 Compose，本脚本不提权安装'
 engine=$(docker info --format '{{.OSType}}|{{.Architecture}}' 2>/dev/null) || die 'Docker 引擎不可用；未创建安装配置'
-case "$engine" in 'linux|x86_64'|'linux|amd64') ;; *) die '需要可用的 Linux amd64 Docker 引擎';; esac
+case "$engine" in
+  'linux|x86_64'|'linux|amd64') engine_arch=amd64 ;;
+  'linux|aarch64'|'linux|arm64') engine_arch=arm64 ;;
+  *) die '需要可用的 Linux amd64 或 arm64 Docker 引擎' ;;
+esac
 docker compose version --short >/dev/null 2>&1 || die 'Docker Compose 不可用'
 if command -v ss >/dev/null 2>&1; then
   listeners=$(ss -H -ltn "sport = :$port" 2>/dev/null) || die '端口检查未知；未创建安装配置'
@@ -183,11 +188,11 @@ if [ "$skip_pull" -eq 1 ]; then
   [ -n "$images" ] || die '候选镜像清单为空'
   for image in $images; do
     platform=$(docker image inspect "$image" --format '{{.Os}}/{{.Architecture}}' 2>/dev/null) || die '本地候选镜像缺失；未创建安装配置'
-    [ "$platform" = linux/amd64 ] || die '本地候选镜像必须为 Linux amd64'
+    [ "$platform" = "linux/$engine_arch" ] || die "本地候选镜像架构必须与 Docker 引擎一致：Linux $engine_arch"
   done
   printf '%s\n' '镜像访问：显式候选本地镜像已核对，不拉取。'
 else printf '%s\n' '镜像访问：将由安装拉取阶段实际核实；只读检查尚未验证远端可达。'; fi
-printf '检查完成：Linux amd64；固定版本 %s；127.0.0.1:%s；项目 %s\n' "$version" "$port" "$project_name"
+printf '检查完成：Linux %s；固定版本 %s；127.0.0.1:%s；项目 %s\n' "$engine_arch" "$version" "$port" "$project_name"
 [ "$action" = check ] && exit 0
 printf '%s\n' '安装计划：创建限制权限的配置 → 拉取固定镜像 → 启动四服务 → 等待全部健康。失败保留配置与诊断，不自动删除数据卷。'
 if [ "$approved" -eq 0 ]; then
