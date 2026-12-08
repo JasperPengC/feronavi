@@ -52,11 +52,17 @@ for (const name of targets) {
   const overlay = join(import.meta.dirname, 'sites', name);
   applySnapshot(checkout, overlay, spec);
   if (name === 'website') {
-    for (const args of [['ci'], ['test'], ['run', 'check'], ['run', 'build']]) execFileSync('npm', args, { cwd: checkout, stdio: 'inherit', env: process.env });
+    const buildEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/(?:TOKEN|SECRET|PASSWORD|GIT_CONFIG)/u.test(key)));
+    for (const args of [['ci'], ['test'], ['run', 'check'], ['run', 'build']]) execFileSync('npm', args, { cwd: checkout, stdio: 'inherit', env: buildEnv });
   }
+  git(checkout, 'diff', '--exit-code');
+  assert.equal(git(checkout, 'write-tree'), spec.tree, 'site build changed reviewed index');
   git(checkout, 'config', 'user.name', 'github-actions[bot]');
   git(checkout, 'config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com');
-  git(checkout, 'commit', '-m', `docs: 同步 ${version} 正式发布与双架构安装说明`);
+  assert.match(spec.sourceCommit, /^[a-f0-9]{40}$/u);
+  assert(spec.author?.name && spec.author?.email && !/[\r\n<>]/u.test(spec.author.name + spec.author.email), 'invalid reviewed author');
+  // 保留已审阅文案的作者归属；Actions 仅作为发布提交者。
+  git(checkout, 'commit', '--author', `${spec.author.name} <${spec.author.email}>`, '-m', `docs: 同步 ${version} 正式发布与双架构安装说明`);
   const commit = git(checkout, 'rev-parse', 'HEAD');
   const current = await api(`repos/${expected.repository}/git/ref/heads/main`, token);
   assert.equal(current.object.sha, spec.base, `${name}: remote changed during validation`);

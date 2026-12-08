@@ -526,6 +526,11 @@
       "liveMarkers": {
         "zh": "0.5.0 已发布",
         "en": "Version 0.5.0 is available"
+      },
+      "sourceCommit": "e633ad0fd13258df95399c0470c7ed58c1ee9d91",
+      "author": {
+        "name": "GlowStorm",
+        "email": "22812729+Storm-Starlight@users.noreply.github.com"
       }
     },
     "profile": {
@@ -539,7 +544,12 @@
           "sha256": "c41e453bda0f38fb56ce949ebb31e69bc60b07405b0e939c19a91c4c0b43c06f",
           "overlay": true
         }
-      ]
+      ],
+      "sourceCommit": "e6cdf341cbc61935c5d762759e6bbde7e394d522",
+      "author": {
+        "name": "GlowStorm",
+        "email": "22812729+Storm-Starlight@users.noreply.github.com"
+      }
     }
   }
 }
