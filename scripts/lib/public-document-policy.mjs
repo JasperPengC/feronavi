@@ -10,9 +10,18 @@ const screenshotNames = [
 ];
 export const publicScreenshotPaths = new Set(screenshotNames.map(name => "docs/screenshots/" + name + ".png"));
 const extraUserDocuments = new Set(["docker/cache/README.md", "scripts/fixtures/README.md"]);
+// 发布流水线所需的公开说明与已审阅站点内容；新增内部资料仍默认拒绝。
+const releaseDocuments = new Set([
+  'scripts/release/README.md', 'scripts/release/notes.md',
+  'scripts/release/sites/profile/profile/README.md', 'scripts/release/sites/website/README.md',
+  ...['zh', 'en'].flatMap(locale => [
+    'deployment', 'faq', 'first-use', 'import-export', 'mcp', 'operations', 'overview', 'quick-start', 'releases',
+  ].map(page => `scripts/release/sites/website/src/content/docs/${locale}/${page}.mdx`)),
+]);
 
 export function isPublicDocumentationPath(name) {
   if (publicScreenshotPaths.has(name)) return true;
+  if (releaseDocuments.has(name)) return true;
   if (/(?:^|\/)docs\//i.test(name)) return false;
   return publicUserDocuments.includes(name) || extraUserDocuments.has(name)
     || /^packages\/[^/]+\/README(?:\.en)?\.md$/.test(name)

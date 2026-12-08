@@ -61,6 +61,22 @@ describe("研发资料的公开边界", () => {
     }
   });
 
+  it("公开发布快照只放行列明的用户页面，邻近内部文档仍阻断", () => {
+    const directory = mkdtempSync(join(tmpdir(), "feronavi-public-release-"));
+    try {
+      execFileSync("git", ["init", "--quiet"], { cwd: directory });
+      for (const name of ["scripts/release/notes.md", "scripts/release/sites/website/src/content/docs/zh/releases.mdx"]) {
+        mkdirSync(dirname(join(directory, name)), { recursive: true }); writeFileSync(join(directory, name), "public fixture\n");
+      }
+      execFileSync("git", ["add", "--all"], { cwd: directory });
+      const check = () => spawnSync(process.execPath, [resolve("scripts/check-public-docs.mjs")], { cwd: directory, encoding: "utf8" });
+      expect(check().status).toBe(0);
+      writeFileSync(join(directory, "scripts/release/sites/website/src/content/docs/zh/private-audit.mdx"), "private\n");
+      execFileSync("git", ["add", "--all"], { cwd: directory });
+      expect(check().status).toBe(1);
+    } finally { rmSync(directory, { recursive: true, force: true }); }
+  });
+
   it("用户指南、许可证及展示截图通过 Git 公开门禁", () => {
     const directory = mkdtempSync(join(tmpdir(), "feronavi-public-allowed-"));
     try {
