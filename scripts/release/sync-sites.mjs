@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { applySnapshot, git, hash, safePath } from "./site-snapshot.mjs";
+import { checkIdentity, readJson } from "./context.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 const config = JSON.parse(
@@ -81,12 +82,39 @@ export async function syncSites(ctx, command, name) {
       continue;
     }
     assert.equal(command, "publish");
+    const publication = await readJson(join(ctx.dir, "publication.json"));
+    checkIdentity(publication, ctx);
+    assert.equal(publication.release?.tag, `v${version}`);
+    assert.equal(
+      publication.release?.url,
+      `https://github.com/JasperPengC/feronavi/releases/tag/v${version}`,
+    );
+    assert(
+      Number.isSafeInteger(publication.release?.id) &&
+        publication.release.id > 0,
+    );
     const release = await api(
       `repos/JasperPengC/feronavi/releases/tags/v${version}`,
       token,
     );
     assert.equal(release.draft, false);
     assert.equal(release.prerelease, false);
+    assert.equal(
+      release.id,
+      publication.release.id,
+      "publication Release ID mismatch",
+    );
+    assert.equal(release.tag_name, publication.release.tag);
+    assert.equal(release.html_url, publication.release.url);
+    const latest = await api(
+      "repos/JasperPengC/feronavi/releases/latest",
+      token,
+    );
+    assert.equal(
+      latest.id,
+      publication.release.id,
+      "publication is no longer latest",
+    );
     const directory = resolve(
       process.env.RELEASE_SITES_DIR ??
         `.cache/release-sites/${ctx.identity.runId}`,

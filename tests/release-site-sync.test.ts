@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -98,5 +98,50 @@ describe('release site credential preflight', () => {
     const { result, paths, base } = runPreflight(200);
     expect(result.status, result.stderr).toBe(0);
     expect(paths).toContain(`/repos/JasperPengC/feronavi-website/commits/${base}/status`);
+  });
+});
+
+describe('release site publication handoff', () => {
+  function runPublish(change: 'missing' | 'run' | 'commit' | 'release' | 'latest' | 'valid') {
+    const directory = mkdtempSync(join(tmpdir(), 'release-site-handoff-')); temps.push(directory);
+    const identity = { schema: 1, commitSha: 'a'.repeat(40), version: '0.5.0', runId: '12345', attempt: 1 };
+    const url = 'https://github.com/JasperPengC/feronavi/releases/tag/v0.5.0';
+    const publication = { ...identity, release: { id: 42, tag: 'v0.5.0', url } };
+    if (change === 'run') publication.runId = '12344';
+    if (change === 'commit') publication.commitSha = 'b'.repeat(40);
+    if (change === 'release') publication.release.id = 41;
+    if (change !== 'missing') writeFileSync(join(directory, 'publication.json'), JSON.stringify(publication));
+    const marker = join(directory, 'git-called');
+    const bin = join(directory, 'bin'); mkdirSync(bin);
+    writeFileSync(join(bin, 'git'), '#!/bin/sh\nprintf invoked > "$TEST_GIT_MARKER"\nexit 1\n', { mode: 0o755 });
+    const preload = join(directory, 'preload.mjs');
+    writeFileSync(preload, `
+      globalThis.fetch = async (url, options) => {
+        if ((options.method ?? 'GET') !== 'GET') throw new Error('unexpected remote write');
+        const path = new URL(url).pathname;
+        if (!path.startsWith('/repos/JasperPengC/feronavi/releases/')) throw new Error('unexpected request');
+        return Response.json({ id: path.endsWith('/latest') && process.env.TEST_CHANGED_LATEST === '1' ? 41 : 42,
+          tag_name: 'v0.5.0', html_url: ${JSON.stringify(url)}, draft: false, prerelease: false });
+      };
+    `);
+    const ctx = { version: '0.5.0', dir: directory, identity, env: { GH_TOKEN: 'existing-login' } };
+    const entry = `import { syncSites } from './scripts/release/sync-sites.mjs';
+      await syncSites(${JSON.stringify(ctx)}, 'publish', 'profile');`;
+    const result = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, '--input-type=module', '-e', entry], {
+      encoding: 'utf8', env: { PATH: bin, TEST_GIT_MARKER: marker, TEST_CHANGED_LATEST: change === 'latest' ? '1' : '0', RELEASE_SITES_DIR: join(directory, 'sites') },
+    });
+    return { result, gitCalled: existsSync(marker) };
+  }
+
+  it.each(['missing', 'run', 'commit', 'release', 'latest'] as const)('blocks site changes for %s publication completion evidence', change => {
+    const { result, gitCalled } = runPublish(change);
+    expect(result.status).not.toBe(0);
+    expect(gitCalled, result.stderr).toBe(false);
+  });
+
+  it('allows site checkout only after matching final publication evidence and current latest', () => {
+    const { result, gitCalled } = runPublish('valid');
+    expect(gitCalled, result.stderr).toBe(true);
+    expect(result.stderr).toContain('git operation failed');
   });
 });
